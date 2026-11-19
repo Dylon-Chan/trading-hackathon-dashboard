@@ -100,6 +100,20 @@ describe("live handler", () => {
     expect(((await refreshed.json()) as Dashboard).generatedAt).toBe(clock);
   });
 
+  it("tries a first sync that ended in an error again a minute later, not fifteen", async () => {
+    const api = fakeQoder(mutableWorld());
+    api.intercept = (url) => (url.pathname.endsWith("/sessions") ? new Response("", { status: 401 }) : null);
+    let clock: number = evening;
+    const handler = handlerOf(api, memoryStore(), { now: () => clock });
+    const failed = (await (await handler(get("/dashboard.json"))).json()) as Dashboard;
+    expect(failed.sources.map((source) => source.error)).toEqual([null, "unauthorised"]);
+
+    api.intercept = () => null;
+    clock += 2 * MINUTE;
+    const recovered = (await (await handler(get("/dashboard.json"))).json()) as Dashboard;
+    expect(recovered.sources.map((source) => source.error)).toEqual([null, null]);
+  });
+
   it("answers 304 to a matching If-None-Match, weak or strong, and 200 to another", async () => {
     const handler = handlerOf(fakeQoder(mutableWorld()), memoryStore());
     const etag = (await handler(get("/dashboard.json"))).headers.get("etag") ?? "";

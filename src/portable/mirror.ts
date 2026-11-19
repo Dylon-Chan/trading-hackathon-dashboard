@@ -158,7 +158,8 @@ class Transport {
       if (attempt > 0) {
         const exponential = BACKOFF_BASE_MS * 2 ** (attempt - 1) + Math.random() * BACKOFF_BASE_MS;
         const wait = Math.min(BACKOFF_CAP_MS, Math.max(exponential, retryAfterMs));
-        if (Date.now() + wait >= this.deadline) throw new MirrorError("out-of-time", null, route);
+        // A Retry-After longer than the budget fails every pass the same way, so it is reported, not resumed.
+        if (Date.now() + wait >= this.deadline) throw Date.now() + retryAfterMs >= this.deadline ? failure : new MirrorError("out-of-time", null, route);
         await this.#sleep(wait);
       }
       const outcome = await this.#slot(async () => {

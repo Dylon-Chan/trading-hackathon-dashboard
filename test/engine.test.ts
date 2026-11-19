@@ -160,6 +160,11 @@ describe("refresh cadence", () => {
     expect(refreshInterval(books, (next - minutes(180)) as Instant)).toBe(minutes(15));
   });
 
+  it("refreshes every minute while a source reports an error", () => {
+    const failing = openBooks(fixtureEvidence({ sources: [{ source: "memory-store", syncedAt: null, error: "unreachable" }, { source: "sessions", syncedAt: evening, error: null }] }), config, evening);
+    expect(refreshInterval(failing, (next - minutes(180)) as Instant)).toBe(minutes(1));
+  });
+
   it("refreshes every minute while a session is running", () => {
     const evidence = fixtureEvidence();
     const [head, ...rest] = evidence.runs.sessions as Record<string, unknown>[];

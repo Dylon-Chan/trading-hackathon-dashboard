@@ -151,15 +151,30 @@ describe("mirror", () => {
     expect(mirrored.runs.runs).toEqual(direct.runs.runs);
   });
 
-  it("gives up a retry whose backoff would end past the budget", async () => {
+  it("stops at the budget, with no error, when a retry's backoff would end past it", async () => {
+    sleeps.length = 0;
+    const api = fakeQoder(world);
+    api.intercept = (url) => (url.pathname.endsWith("/memories") ? new Response("", { status: 503 }) : null);
+    const writer = await mirrorOf(tempDir(), api).writer(60_000);
+    const result = await writer?.sync(300);
+    await writer?.release();
+    expect(result?.complete).toBe(false);
+    expect(result?.sources.find((status) => status.source === "memory-store")).toMatchObject({ error: null, syncedAt: null });
+    expect(sleeps).toEqual([]);
+  });
+
+  it("reports rate-limited when Qoder asks for a wait longer than the budget, since every pass would stop there", async () => {
     sleeps.length = 0;
     const api = fakeQoder(world);
     api.intercept = (url) => (url.pathname.endsWith("/memories") ? new Response("", { status: 429, headers: { "retry-after": "30" } }) : null);
     const writer = await mirrorOf(tempDir(), api).writer(60_000);
     const result = await writer?.sync(5_000);
     await writer?.release();
-    expect(result?.complete).toBe(false);
-    expect(result?.sources.map((status) => status.error)).toEqual([null, null]);
+    expect(result?.complete).toBe(true);
+    expect(result?.sources.map((status) => [status.source, status.error])).toEqual([
+      ["memory-store", "rate-limited"],
+      ["sessions", null],
+    ]);
     expect(sleeps).toEqual([]);
   });
 
