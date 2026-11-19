@@ -26,7 +26,7 @@ export class PublishRefused extends Error {}
 const REDACTED_TOKEN = "[redacted]";
 
 /** A strong ETag: the first 128 bits of the body's SHA-256, quoted. */
-export async function etagOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+async function etagOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return `"${Array.from(hash.subarray(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("")}"`;
 }
