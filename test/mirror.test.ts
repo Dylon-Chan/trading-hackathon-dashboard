@@ -129,6 +129,29 @@ describe("mirror", () => {
     expect(full).toEqual(world.events.get(entryId));
   });
 
+  it("keeps asking for a log the listing calls idle until the log itself shows the session stopped", async () => {
+    const cacheDir = tempDir();
+    const entryId = "sess_00vvxam40yxvk8up84yk";
+    const full = world.events.get(entryId) ?? [];
+    const events = new Map(world.events);
+    events.set(entryId, full.slice(0, -1));
+    const api = fakeQoder({ ...world, events });
+    const eventCalls = (from: number): number => api.requests.slice(from).filter((request) => request.url.pathname.endsWith(`/sessions/${entryId}/events`)).length;
+    await mirrorOf(cacheDir, api).sync();
+    let before = api.requests.length;
+    await mirrorOf(cacheDir, api).sync();
+    expect(eventCalls(before)).toBe(1);
+
+    events.set(entryId, full);
+    before = api.requests.length;
+    await mirrorOf(cacheDir, api).sync();
+    expect(eventCalls(before)).toBe(1);
+    before = api.requests.length;
+    await mirrorOf(cacheDir, api).sync();
+    expect(eventCalls(before)).toBe(0);
+    expect(JSON.parse(readFileSync(join(cacheDir, "v1", "sessions", entryId, "events.json"), "utf8"))).toEqual(full);
+  });
+
   it("retries a 429 with backoff that honours Retry-After", async () => {
     sleeps.length = 0;
     const api = fakeQoder(world);

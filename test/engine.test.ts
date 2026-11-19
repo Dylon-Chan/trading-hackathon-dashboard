@@ -212,17 +212,18 @@ describe("static export", () => {
     return dir;
   }
 
-  it("writes data.js with every resource, loads it first, and turns a self-contained bundle into a classic script", async () => {
+  it("writes data.js with the dashboard and the pages by date, loads it first, and turns a self-contained bundle into a classic script", async () => {
     const out = join(tempDir(), "site");
     const report = await writeSite(published, webBuild('var a=1;document.title="x";'), out);
     expect(report).toEqual({ resources: 3, opensFromDisk: true });
     const html = readFileSync(join(out, "index.html"), "utf8");
     expect(html.indexOf('<script src="data.js"></script>')).toBeLessThan(html.indexOf('<script defer src="./assets/index-abc.classic.js"></script>'));
     expect(html).not.toContain("crossorigin");
-    const window: { __DASHBOARD__?: Record<string, unknown> } = {};
+    const window: { __DASHBOARD__?: unknown; __DECISIONS__?: Record<string, unknown> } = {};
     runInNewContext(readFileSync(join(out, "data.js"), "utf8"), { window });
-    expect(Object.keys(window.__DASHBOARD__ ?? {})).toEqual(published.paths());
-    expect(window.__DASHBOARD__?.["dashboard.json"]).toEqual(JSON.parse(readFileSync(join(out, "data", "dashboard.json"), "utf8")));
+    expect(window.__DASHBOARD__).toEqual(JSON.parse(readFileSync(join(out, "data", "dashboard.json"), "utf8")));
+    expect(Object.keys(window.__DECISIONS__ ?? {})).toEqual(["2026-11-17", "2026-11-18"]);
+    expect(window.__DECISIONS__?.["2026-11-18"]).toEqual(JSON.parse(readFileSync(join(out, "data", "decisions", "2026-11-18.json"), "utf8")));
     expect(readFileSync(join(out, "data.js"), "utf8")).not.toContain(TOKEN);
   });
 

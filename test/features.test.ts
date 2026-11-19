@@ -3,7 +3,7 @@ import { FEATURES, type FeatureId, type FeatureViews } from "../src/contract/das
 import type { SessionDate } from "../src/contract/time";
 import { openBooks, type RawEvidence } from "../src/core/books";
 import { DERIVE, deriveDashboard } from "../src/core/features";
-import { EMPTY_EVIDENCE, at, fixtureEvidence, healthySources, pinnedConfig } from "./helpers/fixtures";
+import { EMPTY_EVIDENCE, at, capturedSession, fixtureEvidence, healthySources, pinnedConfig } from "./helpers/fixtures";
 
 const config = pinnedConfig();
 const evening = at("2026-11-18T22:00:00-05:00");
@@ -241,5 +241,53 @@ describe("edge cases", () => {
     expect(view("metrics", open).trades.closed).toBe(2);
     expect(view("trades", open).rows).toHaveLength(3);
     expect(view("funnel", open).days.find((day) => day.date === day17)?.stages.at(-1)?.records).toBe(0);
+  });
+});
+
+describe("an open position", () => {
+  const evidence = fixtureEvidence();
+  const executor = capturedSession("entry_with_executor");
+  const executorEvents = executor.threadEvents.get(executor.threads.find((thread) => thread.name === "trader-executor")?.id ?? "") ?? [];
+  const watchdogRun = "sess_synthetic_watchdog";
+  const events = new Map(evidence.runs.events);
+  events.delete(capturedSession("wd_last").id);
+  events.set(watchdogRun, executorEvents);
+  const session = {
+    id: watchdogRun,
+    source_type: "schedule",
+    template: { name: "trader-watchdog" },
+    status: "idle",
+    title: "trader-watchdog",
+    stats: { active_seconds: 60 },
+    usage: { total_credits: 0 },
+    created_at: "2026-11-18T17:03:50Z",
+  };
+  const open = openBooks(
+    {
+      ...evidence,
+      memory: evidence.memory.filter(
+        (file) => file.path !== "trader/journal/2026-11-18/watchdog.1435.jsonl" && !/watchdog\/2026-11-18T1[2-5]\d\d\//.test(file.path),
+      ),
+      runs: { ...evidence.runs, sessions: [session, ...evidence.runs.sessions], events },
+    },
+    config,
+    evening,
+  );
+
+  it("live: weight, stop, distance to stop and the open trade, from the broker's own numbers", () => {
+    const live = view("live", open);
+    expect(live).toMatchObject({ runId: watchdogRun, equity: 100215.866 });
+    expect(live.positions).toHaveLength(1);
+    const [ttwo] = live.positions;
+    expect(ttwo).toMatchObject({ ticker: "US.TTWO", qty: 41, price: 218, costPrice: 221.13, unrealisedPnlUsd: -128.33, stop: { price: 215.39, source: "plan" }, tradeId: "2026-11-18:US.TTWO" });
+    expect(ttwo?.weight).toBeCloseTo(8938 / 100215.866, 12);
+    expect(ttwo?.distanceToStop).toBeCloseTo((218 - 215.39) / 218, 12);
+  });
+
+  it("limits: usage read from the position, not only the day's peak", () => {
+    const gauge = (id: string) => view("limits", open).gauges.find((candidate) => candidate.id === id);
+    expect(gauge("largest-position")?.usage).toBeCloseTo(8938 / 100215.866, 12);
+    expect(gauge("gross-exposure")?.usage).toBeCloseTo(8938 / 100215.866, 12);
+    expect(gauge("open-positions")?.usage).toBe(1);
   });
 });

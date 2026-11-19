@@ -24,14 +24,33 @@ export interface FakeQoder {
   readonly maxInFlight: () => number;
 }
 
+/**
+ * A session the fixtures hold no log for gets the shortest log a real one has: running at its start,
+ * idle once its active seconds are spent. That end is the same one the readers infer without a log.
+ */
+function minimalLog(session: unknown): readonly unknown[] {
+  const fields = session as { id: string; created_at: string; stats?: { active_seconds?: number } };
+  const start = Date.parse(fields.created_at);
+  const end = new Date(start + (fields.stats?.active_seconds ?? 0) * 1000).toISOString();
+  return [
+    { id: `${fields.id}_running`, type: "session.status_running", processed_at: fields.created_at },
+    { id: `${fields.id}_idle`, type: "session.status_idle", processed_at: end, stop_reason: { type: "end_turn" } },
+  ];
+}
+
 /** The fixture evidence as a live Forward API would serve it: `{ data, first_id, last_id, has_more }` pages. */
 export function worldFrom(evidence: RawEvidence): World {
   const asArray = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : []);
+  const events = new Map(evidence.runs.events);
+  for (const session of evidence.runs.sessions) {
+    const id = idOf(session, 0);
+    if (!events.has(id)) events.set(id, minimalLog(session));
+  }
   return {
     memories: evidence.memory.map((file, index) => ({ id: `mem_${String(index).padStart(4, "0")}`, path: file.path, content: file.content })),
     sessions: evidence.runs.sessions,
     threads: new Map([...evidence.runs.threads].map(([id, body]) => [id, asArray(body)])),
-    events: evidence.runs.events,
+    events,
     threadEvents: evidence.runs.threadEvents,
     schedules: evidence.runs.schedules,
   };

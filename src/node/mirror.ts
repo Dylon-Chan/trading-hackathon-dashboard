@@ -351,8 +351,15 @@ function statusesOf(stored: StoredStatus, hasCredentials: boolean): readonly Sou
   });
 }
 
-/** Events past the last one the file holds. Each page is saved before the next is asked for, so a failure loses nothing already fetched. */
-async function extendEvents(cache: Cache, transport: Transport, file: string, path: string, route: string): Promise<void> {
+const typeSchema = z.object({ type: z.string() });
+
+/**
+ * Events past the last one the file holds. Each page is saved before the next is asked for, so a failure
+ * loses nothing already fetched. Returns whether the log itself says the session stopped: its last
+ * session-level status is not `running`. A listing that says `idle` is not trusted alone, because a log
+ * marked final is never fetched again.
+ */
+async function extendEvents(cache: Cache, transport: Transport, file: string, path: string, route: string): Promise<boolean> {
   let events = await cache.readJson(file, z.array(z.unknown()), []);
   const last = idSchema.safeParse(events.at(-1));
   if (events.length === 0) await cache.writeJson(file, events);
@@ -361,6 +368,12 @@ async function extendEvents(cache: Cache, transport: Transport, file: string, pa
     events = [...events, ...page];
     await cache.writeJson(file, events);
   }
+  const statuses = events.flatMap((event) => {
+    const parsed = typeSchema.safeParse(event);
+    return parsed.success && parsed.data.type.startsWith("session.status_") ? [parsed.data.type] : [];
+  });
+  const lastStatus = statuses.at(-1);
+  return lastStatus !== undefined && lastStatus !== "session.status_running";
 }
 
 export function openMirror(options: MirrorOptions): Mirror {
@@ -419,9 +432,10 @@ export function openMirror(options: MirrorOptions): Mirror {
           await cache.writeJson(cache.sessionFile(id, "threads.json"), threads);
           if (need.settled) done.threads = true;
         }
+        let logStopped = need.settled;
         if ((need.events || startedEvents) && done.events !== true) {
-          await extendEvents(cache, api, cache.sessionFile(id, "events.json"), `/sessions/${id}/events`, "/sessions/{id}/events");
-          if (need.settled) done.events = true;
+          logStopped = await extendEvents(cache, api, cache.sessionFile(id, "events.json"), `/sessions/${id}/events`, "/sessions/{id}/events");
+          if (need.settled && logStopped) done.events = true;
         }
         if (need.threadEvents && done.threadEvents !== true) {
           const threads = await cache.readJson(cache.sessionFile(id, "threads.json"), z.array(z.unknown()), []);
@@ -435,7 +449,7 @@ export function openMirror(options: MirrorOptions): Mirror {
               "/sessions/{id}/threads/{thread}/events",
             );
           }
-          if (need.settled) done.threadEvents = true;
+          if (need.settled && logStopped) done.threadEvents = true;
         }
       } catch (error) {
         if (!gone(error)) throw error;
