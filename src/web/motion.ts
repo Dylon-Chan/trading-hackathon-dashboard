@@ -11,6 +11,9 @@ import { useFeed } from "./data";
 /** Seconds, because `motion` takes seconds. The CSS tokens carry the same figures in milliseconds. */
 export const DURATION = { instant: 0.09, quick: 0.12, fast: 0.14, base: 0.22, slow: 0.42, draw: 0.9 } as const;
 
+/** For a value that must change with no travel. */
+export const IMMEDIATE = { duration: 0 } as const;
+
 export const EASE = { out: [0.2, 0.8, 0.2, 1], inOut: [0.65, 0, 0.35, 1] } as const;
 
 export interface SpringSpec {
@@ -30,6 +33,8 @@ export function overshoot(spring: SpringSpec): number {
   const ratio = spring.damping / (2 * Math.sqrt(spring.stiffness));
   return ratio >= 1 ? 0 : Math.exp((-Math.PI * ratio) / Math.sqrt(1 - ratio * ratio));
 }
+
+export const DELAY = { tooltip: 0.15 } as const;
 
 export const STAGGER = {
   item: 0.035,
@@ -96,6 +101,39 @@ export function watchMotionPreference(): void {
 /** `false` renders the end state with no entrance, which is what reduced motion needs. */
 export function useStart<Start extends object>(start: Start): Start | false {
   return useReducedMotion() ? false : start;
+}
+
+// ── Route change ────────────────────────────────────────────────────────────────────────────────
+
+export interface PageSwap<Page extends string> {
+  /** The page whose content is on screen. It lags `target` while the old page fades out. */
+  readonly shown: Page;
+  readonly leaving: boolean;
+}
+
+/**
+ * The old page fades out, then the new one enters. A timer ends the fade, not the animation, so a hidden tab
+ * (which runs no frames) swaps at once and can never be left showing a stale page. So does reduced motion.
+ */
+export function usePageSwap<Page extends string>(target: Page): PageSwap<Page> {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(target);
+  const changing = target !== shown;
+  const still = reduced || (typeof document !== "undefined" && document.visibilityState !== "visible");
+  if (changing && still) setShown(target);
+  useEffect(() => {
+    if (!changing || still) return undefined;
+    const swap = (): void => {
+      setShown(target);
+    };
+    const timer = window.setTimeout(swap, DURATION.quick * 1000);
+    document.addEventListener("visibilitychange", swap);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", swap);
+    };
+  }, [changing, still, target]);
+  return { shown: changing && still ? target : shown, leaving: changing && !still };
 }
 
 // ── Grid order ──────────────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { m } from "motion/react";
+import { useId, type ReactNode } from "react";
+import { Indicator } from "./Motion";
 import styles from "./PillTabs.module.css";
 
 export interface TabOption<Value extends string> {
@@ -8,6 +10,7 @@ export interface TabOption<Value extends string> {
   readonly mono?: boolean;
 }
 
+/** The ink pill is one element that springs to whichever tab is selected. Each group has its own, so it never flies to another group. */
 export function PillTabs<Value extends string>(props: {
   readonly options: readonly TabOption<Value>[];
   readonly value: Value;
@@ -15,44 +18,14 @@ export function PillTabs<Value extends string>(props: {
   readonly label?: string;
 }): ReactNode {
   const { options, value, onChange, label } = props;
-  const trackRef = useRef<HTMLDivElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  const selectedRef = useRef<HTMLButtonElement | null>(null);
-
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    const indicator = indicatorRef.current;
-    if (track === null || indicator === null) return;
-    const place = (): void => {
-      const selected = selectedRef.current;
-      if (selected === null) {
-        indicator.style.width = "0px";
-        return;
-      }
-      indicator.style.width = `${selected.offsetWidth}px`;
-      indicator.style.transform = `translateX(${selected.offsetLeft}px)`;
-    };
-    place();
-    const frame = requestAnimationFrame(() => {
-      indicator.dataset["animate"] = "";
-    });
-    const observer = new ResizeObserver(place);
-    observer.observe(track);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  }, [value, options]);
-
+  const group = useId();
   return (
-    <div className={styles["track"]} ref={trackRef} role="group" aria-label={label}>
-      <span className={styles["indicator"]} ref={indicatorRef} aria-hidden="true" />
+    <m.div layoutScroll className={styles["track"]} role="group" aria-label={label}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
           <button
             key={option.value}
-            ref={selected ? selectedRef : undefined}
             type="button"
             className={`${styles["tab"] ?? ""}${option.mono === true ? " num" : ""}`}
             aria-pressed={selected}
@@ -61,10 +34,11 @@ export function PillTabs<Value extends string>(props: {
               onChange(option.value);
             }}
           >
-            {option.label}
+            <Indicator id={group} active={selected} className={styles["indicator"] ?? ""} />
+            <span className={styles["label"]}>{option.label}</span>
           </button>
         );
       })}
-    </div>
+    </m.div>
   );
 }

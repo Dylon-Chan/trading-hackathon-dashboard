@@ -16,25 +16,21 @@
 
 .indicator {
   position: absolute;
-  top: var(--s-1);
-  bottom: var(--s-1);
-  left: 0;
-  width: 0;
+  inset: 0;
+  z-index: 0;
   background: var(--ink);
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-raised);
   pointer-events: none;
 }
 
-.indicator[data-animate] {
-  transition:
-    transform var(--m-base) var(--ease-out),
-    width var(--m-base) var(--ease-out);
+.label {
+  position: relative;
+  z-index: 1;
 }
 
 .tab {
   position: relative;
-  z-index: 1;
   flex: none;
   height: 32px;
   padding: 0 14px;

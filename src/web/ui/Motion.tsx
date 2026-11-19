@@ -1,6 +1,6 @@
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig, useTransform } from "motion/react";
 import { Children, isValidElement, useState, type ReactNode } from "react";
-import { DURATION, EASE, EnterIndex, SPRING, entranceDelay, useEnterIndex, useLive, useReducedMotion, useStart, useTweened } from "../motion";
+import { DURATION, EASE, IMMEDIATE, EnterIndex, SPRING, entranceDelay, useEnterIndex, useLive, useReducedMotion, useStart, useTweened } from "../motion";
 import { cx } from "./cx";
 import styles from "./Motion.module.css";
 
@@ -26,9 +26,9 @@ export function Ordered({ children }: { readonly children: ReactNode }): ReactNo
 
 const RISE_PX = 10;
 
-/** A card's entrance: it rises 10px and fades in, later the further along the grid it sits. */
-export function Enter({ className, children }: { readonly className?: string; readonly children: ReactNode }): ReactNode {
-  const delay = entranceDelay(useEnterIndex());
+/** A card's entrance: it rises 10px and fades in, later the further along the grid it sits. `order` places a panel's second and third card after its first. */
+export function Enter({ className, order = 0, children }: { readonly className?: string; readonly order?: number; readonly children: ReactNode }): ReactNode {
+  const delay = entranceDelay(useEnterIndex() + order);
   const initial = useStart({ opacity: 0, y: RISE_PX });
   return (
     <m.div
@@ -37,6 +37,15 @@ export function Enter({ className, children }: { readonly className?: string; re
       animate={{ opacity: 1, y: 0 }}
       transition={{ opacity: { duration: DURATION.base, ease: EASE.out, delay }, y: { ...SPRING.soft, delay } }}
     >
+      {children}
+    </m.div>
+  );
+}
+
+/** Holds a page while it leaves: it fades out fast, and comes back at once so the next page's cards run their own entrance. */
+export function Stage({ leaving, children }: { readonly leaving: boolean; readonly children: ReactNode }): ReactNode {
+  return (
+    <m.div animate={{ opacity: leaving ? 0 : 1 }} transition={leaving ? { duration: DURATION.quick, ease: EASE.out } : IMMEDIATE}>
       {children}
     </m.div>
   );

@@ -1,14 +1,17 @@
 import { LayoutGrid, List, Moon, ShieldCheck, Sun, SunMoon, TrendingUp, Workflow, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { m } from "motion/react";
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import type { SessionDate } from "../../contract/time";
 import { useDashboard, useNow, useSelectedDate } from "../data";
 import { formatDay } from "../format";
+import { DELAY, DURATION, EASE, SPRING, useStart } from "../motion";
 import { PAGES, type PageId, type PageSpec } from "../pages";
 import { hrefFor, useRoute } from "../route";
 import { dataChip, daysWithData, type ChipTone } from "../session";
 import { cycleTheme, useTheme, type Theme } from "../theme";
-import { Age } from "./Text";
+import { Indicator, Presence } from "./Motion";
 import { PillTabs } from "./PillTabs";
+import { Age } from "./Text";
 import styles from "./Shell.module.css";
 
 const ICONS: Readonly<Record<PageSpec["icon"], LucideIcon>> = {
@@ -28,16 +31,81 @@ const CHIP_NAMES: Readonly<Record<ChipTone, string>> = {
 
 const THEME_ICONS: Readonly<Record<Theme, LucideIcon>> = { light: Sun, dark: Moon, system: SunMoon };
 
+/** A tooltip shows for a mouse resting on the item or a keyboard focus on it, and not for a touch. */
+function useTip(): { readonly shown: boolean; readonly handlers: Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave" | "onFocus" | "onBlur"> } {
+  const [shown, setShown] = useState(false);
+  return {
+    shown,
+    handlers: {
+      onPointerEnter: (event) => {
+        if (event.pointerType === "mouse") setShown(true);
+      },
+      onPointerLeave: () => {
+        setShown(false);
+      },
+      onFocus: (event) => {
+        if (event.currentTarget.matches(":focus-visible")) setShown(true);
+      },
+      onBlur: () => {
+        setShown(false);
+      },
+    },
+  };
+}
+
+/** Springs out 6px after a short rest, and leaves at once. */
+function Tip({ shown, children }: { readonly shown: boolean; readonly children: ReactNode }): ReactNode {
+  const initial = useStart({ opacity: 0, x: -6, y: "-50%" });
+  return (
+    <Presence>
+      {shown ? (
+        <m.span
+          key="tip"
+          className={styles["tip"]}
+          aria-hidden="true"
+          initial={initial}
+          animate={{ opacity: 1, x: 0, y: "-50%", transition: { ...SPRING.snappy, delay: DELAY.tooltip } }}
+          exit={{ opacity: 0, y: "-50%", transition: { duration: DURATION.instant } }}
+        >
+          {children}
+        </m.span>
+      ) : null}
+    </Presence>
+  );
+}
+
 function ThemeControl(): ReactNode {
   const theme = useTheme();
   const Icon = THEME_ICONS[theme];
+  const tip = useTip();
   return (
-    <button type="button" className={styles["item"]} aria-label={`Theme, ${theme}`} onClick={cycleTheme}>
+    <button type="button" className={styles["item"]} aria-label={`Theme, ${theme}`} onClick={cycleTheme} {...tip.handlers}>
       <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-      <span className={styles["tip"]} aria-hidden="true">
-        Theme
-      </span>
+      <Tip shown={tip.shown}>Theme</Tip>
     </button>
+  );
+}
+
+function RailItem({ id, active }: { readonly id: PageId; readonly active: boolean }): ReactNode {
+  const route = useRoute();
+  const tip = useTip();
+  const spec = PAGES[id];
+  const Icon = ICONS[spec.icon];
+  return (
+    <a className={styles["item"]} href={hrefFor(spec.path, route)} aria-current={active ? "page" : undefined} aria-label={spec.title} {...tip.handlers}>
+      <Indicator id="rail-disc" active={active} className={styles["disc"] ?? ""} />
+      <Icon className={styles["icon"]} size={20} strokeWidth={1.75} aria-hidden="true" />
+      <Tip shown={tip.shown}>{spec.title}</Tip>
+    </a>
+  );
+}
+
+function Title({ text }: { readonly text: string }): ReactNode {
+  const initial = useStart({ opacity: 0, x: -6 });
+  return (
+    <m.h1 className={styles["title"]} initial={initial} animate={{ opacity: 1, x: 0 }} transition={{ duration: DURATION.base, ease: EASE.out }}>
+      {text}
+    </m.h1>
   );
 }
 
@@ -91,8 +159,8 @@ function useStuck(): readonly [boolean, RefObject<HTMLDivElement | null>] {
   return [stuck, sentinel];
 }
 
-export function Shell({ page, children }: { readonly page: PageId; readonly children: ReactNode }): ReactNode {
-  const route = useRoute();
+/** `page` is where the reader is going, so the rail answers at once. `shown` is the page still on screen, so the title changes with the content. */
+export function Shell({ page, shown, children }: { readonly page: PageId; readonly shown: PageId; readonly children: ReactNode }): ReactNode {
   const [stuck, sentinel] = useStuck();
   return (
     <>
@@ -100,27 +168,18 @@ export function Shell({ page, children }: { readonly page: PageId; readonly chil
       <a className={styles["skip"]} href="#content" onClick={(event) => { event.preventDefault(); document.getElementById("content")?.focus(); }}>
         Skip to content
       </a>
-      <nav className={styles["rail"]} aria-label="Pages">
+      <m.nav layoutRoot className={styles["rail"]} aria-label="Pages">
         <div className={styles["group"]}>
-          {(Object.keys(PAGES) as PageId[]).map((id) => {
-            const spec = PAGES[id];
-            const Icon = ICONS[spec.icon];
-            return (
-              <a key={id} className={styles["item"]} href={hrefFor(spec.path, route)} aria-current={id === page ? "page" : undefined} aria-label={spec.title}>
-                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                <span className={styles["tip"]} aria-hidden="true">
-                  {spec.title}
-                </span>
-              </a>
-            );
-          })}
+          {(Object.keys(PAGES) as PageId[]).map((id) => (
+            <RailItem key={id} id={id} active={id === page} />
+          ))}
         </div>
         <ThemeControl />
-      </nav>
+      </m.nav>
       <header className={styles["bar"]} data-stuck={stuck}>
         <div className={styles["header"]}>
           <div className={styles["titleBox"]}>
-            <h1 className={styles["title"]}>{PAGES[page].title}</h1>
+            <Title key={shown} text={PAGES[shown].title} />
           </div>
           <div className={styles["controls"]}>
             <DayPills />

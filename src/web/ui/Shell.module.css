@@ -30,7 +30,6 @@
   background: var(--rail);
   border-radius: 28px;
   box-shadow: var(--shadow-rail);
-  view-transition-name: rail;
 }
 
 .group {
@@ -57,21 +56,35 @@ button.item {
   color: var(--rail-icon);
   text-decoration: none;
   border-radius: 50%;
-  transition:
-    color var(--m-fast) var(--ease-out),
-    background-color var(--m-fast) var(--ease-out);
+  transition: color var(--m-fast) var(--ease-out);
+}
+
+/* The active disc is one element that springs between items, so it sits behind the icons. */
+.disc {
+  position: absolute;
+  inset: 0;
+  background: var(--rail-disc);
+  border-radius: 50%;
+  box-shadow: var(--shadow-raised);
+}
+
+.icon {
+  position: relative;
+  transition: transform var(--m-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
   .item:hover {
     color: var(--rail-icon-hover);
   }
+
+  .item:hover .icon {
+    transform: scale(1.08);
+  }
 }
 
 .item[aria-current='page'] {
   color: var(--rail-disc-ink);
-  background: var(--rail-disc);
-  box-shadow: var(--shadow-raised);
 }
 
 .item:focus-visible {
@@ -91,23 +104,6 @@ button.item {
   background: var(--ink);
   border-radius: var(--r-pill);
   box-shadow: var(--elev-3);
-  opacity: 0;
-  transform: translate(-4px, -50%);
-  transition:
-    opacity var(--m-fast) var(--ease-out),
-    transform var(--m-fast) var(--ease-out);
-}
-
-.item:focus-visible .tip {
-  opacity: 1;
-  transform: translate(0, -50%);
-}
-
-@media (hover: hover) {
-  .item:hover .tip {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
 }
 
 .sentinel {

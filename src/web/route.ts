@@ -1,7 +1,6 @@
 /** The query lives after the `#` so a static host and a `file://` export keep working, and so `?sample` in `location.search` survives navigation. */
 
 import { useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
 
 export interface Route {
   readonly path: string;
@@ -33,45 +32,12 @@ function notify(): void {
   });
 }
 
-let shownPath: string | null = null;
-
-/** A transition waits for a rendered frame, so a page that stops painting never finishes one. */
-const TRANSITION_GUARD_MILLISECONDS = 500;
-
 function onHashChange(): void {
-  const next = parseHash(location.hash).path;
-  const changed = shownPath !== null && next !== shownPath;
-  shownPath = next;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!changed || reduced || !("startViewTransition" in document) || document.visibilityState !== "visible") {
-    notify();
-    return;
-  }
-  let applied = false;
-  const apply = (): void => {
-    if (applied) return;
-    applied = true;
-    flushSync(notify);
-  };
-  const transition = document.startViewTransition(apply);
-  const guard = window.setTimeout(() => {
-    apply();
-    transition.skipTransition();
-  }, TRANSITION_GUARD_MILLISECONDS);
-  // `ready` rejects whenever a transition is skipped, by the guard or by a newer navigation.
-  void transition.ready.catch(() => undefined);
-  void transition.finished
-    .catch(() => undefined)
-    .finally(() => {
-      window.clearTimeout(guard);
-    });
+  notify();
 }
 
 function subscribe(listener: () => void): () => void {
-  if (listeners.size === 0) {
-    shownPath = currentRoute().path;
-    window.addEventListener("hashchange", onHashChange);
-  }
+  if (listeners.size === 0) window.addEventListener("hashchange", onHashChange);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

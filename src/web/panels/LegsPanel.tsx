@@ -13,7 +13,7 @@ const STATE: Readonly<Record<"ok" | "watch" | "invalidated", { readonly tone: La
 
 export const LegsPanel: PanelComponent<"legs"> = ({ view, span, error }) => (
   <>
-    {view.legs.map((leg) => {
+    {view.legs.map((leg, order) => {
       const { reachable, documented } = leg;
       const rule =
         reachable.cumulativeRAtOrBelow === null
@@ -24,6 +24,7 @@ export const LegsPanel: PanelComponent<"legs"> = ({ view, span, error }) => (
           key={leg.leg}
           title={LEG_LABELS[leg.leg]}
           span={(span / 2) as 3}
+          order={order}
           error={error}
           aside={<StatusLamp tone={STATE[leg.state].tone}>{STATE[leg.state].word}</StatusLamp>}
         >

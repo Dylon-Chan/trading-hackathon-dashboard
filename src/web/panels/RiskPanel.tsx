@@ -105,7 +105,7 @@ export const RiskPanel: PanelComponent<"risk"> = ({ view, doc, size, span, rows,
       <Card title={FEATURES.risk.title} span={3} error={error}>
         <RiskState view={view} />
       </Card>
-      <Card title="Halts and stops" span={6} error={error}>
+      <Card title="Halts and stops" span={6} order={1} error={error}>
         {view.halts.length === 0 ? (
           <p className={styles["flat"]}>None</p>
         ) : (
@@ -123,7 +123,7 @@ export const RiskPanel: PanelComponent<"risk"> = ({ view, doc, size, span, rows,
           />
         )}
       </Card>
-      <Card title="Drawdown ladder" span={3} error={error}>
+      <Card title="Drawdown ladder" span={3} order={2} error={error}>
         <Ladder view={view} />
       </Card>
     </>
