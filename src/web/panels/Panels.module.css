@@ -264,3 +264,35 @@
   color: var(--muted);
   font-size: var(--t-label);
 }
+
+.reconcile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-6);
+}
+
+@media (width < 900px) {
+  .reconcile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.reconcileGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.reconcileTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--t-body);
+  font-weight: 500;
+}
+
+.reconcileNone {
+  color: var(--muted);
+}

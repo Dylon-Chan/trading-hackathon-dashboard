@@ -7,6 +7,7 @@ import { LEG_LABELS, symbolOf } from "../labels";
 import type { PanelComponent } from "../panels";
 import { Card, Clock, DataTable, Signed, Untrusted } from "../ui";
 import styles from "./Panels.module.css";
+import { ReconciliationCard } from "./ReconciliationCard";
 
 const CHECK_LABELS: Readonly<Record<TradeCheck, string>> = {
   "exit-logged-twice": "Exit logged twice",
@@ -40,6 +41,8 @@ export const TradesPanel: PanelComponent<"trades"> = ({ view, doc, span, rows, e
       </>
     ),
   }));
+  const metrics = doc.features.metrics;
+  const reporter = metrics.state === "empty" || metrics.view === null ? null : metrics.view.reporter;
   return (
     <>
       <Card title={FEATURES.trades.title} span={span} rows={rows} error={error}>
@@ -86,6 +89,7 @@ export const TradesPanel: PanelComponent<"trades"> = ({ view, doc, span, rows, e
           ]}
         />
       </Card>
+      <ReconciliationCard reporter={reporter} reconciliation={view.reconciliation} error={error} />
       <Card title="P&L per trade" span={6} error={error} {...(bars.length === 0 ? { empty: "No closed trades yet" } : {})}>
         {bars.length === 0 ? null : <BarChart bars={bars} height={300} label="Net profit and loss per closed trade" />}
       </Card>
