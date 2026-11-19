@@ -439,11 +439,13 @@ export function openMirror(options: MirrorOptions): Mirror {
       options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
       budgetMs === undefined ? Number.POSITIVE_INFINITY : Date.now() + budgetMs,
     );
-    const complete =
-      (await syncSource("memory-store", () => syncMemory(transport, credentials.memoryStoreId), stored)) &&
-      (await syncSource("sessions", () => syncSessions(transport), stored));
+    // The two sources share no key, so their list pages overlap instead of adding up before any detail is fetched.
+    const finished = await Promise.all([
+      syncSource("memory-store", () => syncMemory(transport, credentials.memoryStoreId), stored),
+      syncSource("sessions", () => syncSessions(transport), stored),
+    ]);
     await writeJson(store, STATUS, stored);
-    return { complete, sources: statusesOf(stored, true) };
+    return { complete: finished.every(Boolean), sources: statusesOf(stored, true) };
   }
 
   return {
