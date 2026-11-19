@@ -63,6 +63,14 @@ summary {
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+  animation: focus-in var(--m-fast) var(--ease-out) 1;
+}
+
+/* The ring settles in from 6px out. */
+@keyframes focus-in {
+  from {
+    outline-offset: 6px;
+  }
 }
 
 :focus:not(:focus-visible) {

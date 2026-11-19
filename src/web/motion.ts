@@ -176,15 +176,16 @@ export function useLive(value: number, text: string = String(value)): Live {
   return { token: next.token, direction: next.direction };
 }
 
-/** Counts the times `key` changed after the first render. Nothing fires on mount, so a signal keyed on it never plays for a value that was already there. */
+/** Counts the times `key` changed. A key that goes from null to a value is its first sight, not news, so it adds nothing. */
 export function useChangeToken(key: string | number | null): number {
   const [held, setHeld] = useState({ key, token: 0 });
-  if (held.key !== key) setHeld({ key, token: held.token + 1 });
+  if (held.key !== key) setHeld({ key, token: held.key === null ? held.token : held.token + 1 });
   return held.token;
 }
 
 export function usePollToken(): number {
-  return useChangeToken(useFeed().epoch);
+  const { epoch } = useFeed();
+  return useChangeToken(epoch === 0 ? null : epoch);
 }
 
 /** First sight of a figure counts up from zero inside this. A spring from zero to a six-figure equity would still be creeping at one second. */

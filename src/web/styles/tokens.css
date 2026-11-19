@@ -25,6 +25,8 @@
   --scrim: color-mix(in srgb, var(--ink) 30%, transparent);
   /* A translucent ground for the sticky header, so the page reads through it. */
   --ground-glass: color-mix(in srgb, var(--bg) 78%, transparent);
+  /* The top of the lead card: the surface, 3 percent lighter. */
+  --surface-lit: color-mix(in srgb, var(--surface), white 3%);
   /* The wash a row carries when it arrives live. Neutral, because gain and loss colours are for gain and loss. */
   --arrive: color-mix(in srgb, var(--ink) 9%, transparent);
   /* The band of the skeleton shimmer: 20 percent lighter than the block it crosses. */

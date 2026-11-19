@@ -49,24 +49,31 @@ function Entry({ entry, doc, index, height, arrived }: { readonly entry: Display
   );
 }
 
+/** Mounts once the day's lines exist, so what is already there is not mistaken for what arrived. */
+function Feed({ entries, doc, scope }: { readonly entries: readonly DisplayRow[]; readonly doc: Dashboard; readonly scope: string }): ReactNode {
+  const arrivals = useArrivals(entries.map((entry) => entry.id), scope);
+  const height = useMediaQuery(NARROW) ? NARROW_ROW_HEIGHT : ROW_HEIGHT;
+  return (
+    <ul className={styles["feed"]} aria-label={TITLE} style={{ height: entries.length * height }}>
+      {entries.map((entry, index) => (
+        <Entry key={entry.id} entry={entry} doc={doc} index={index} height={height} arrived={arrivals.has(entry.id)} />
+      ))}
+    </ul>
+  );
+}
+
 export function LatestPanel({ doc, span }: { readonly doc: Dashboard; readonly span: Span }): ReactNode {
   const [selected] = useSelectedDate();
   const { data: page } = useDecisionPage(selected);
-  const entries = latestDecisions(page?.rows ?? []);
-  const arrivals = useArrivals(entries.map((entry) => entry.id), selected ?? "");
-  const height = useMediaQuery(NARROW) ? NARROW_ROW_HEIGHT : ROW_HEIGHT;
   const panel = doc.features.decisions;
   const error = panel.state === "error" ? panel.source : null;
   if (selected === null || panel.state === "empty") return <Card title={TITLE} span={span} error={error} empty="No decisions yet" />;
   if (page === null) return <Card title={TITLE} span={span} error={error} loading />;
+  const entries = latestDecisions(page.rows);
   if (entries.length === 0) return <Card title={TITLE} span={span} error={error} empty="No decisions yet" />;
   return (
     <Card title={TITLE} span={span} error={error} to={hrefForDate("/decisions", selected)}>
-      <ul className={styles["feed"]} aria-label={TITLE} style={{ height: entries.length * height }}>
-        {entries.map((entry, index) => (
-          <Entry key={entry.id} entry={entry} doc={doc} index={index} height={height} arrived={arrivals.has(entry.id)} />
-        ))}
-      </ul>
+      <Feed entries={entries} doc={doc} scope={selected} />
     </Card>
   );
 }

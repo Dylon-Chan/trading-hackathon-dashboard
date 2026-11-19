@@ -76,29 +76,40 @@ export function DataTable<Row>(props: {
             const delay = rowDelay(index);
             const expanded = open.has(key);
             const lines = stacked.filter((column) => column.empty?.(row) !== true);
+            const cells = (
+              <>
+                {detail === undefined ? null : (
+                  <td className={cx(styles["td"], styles["toggleCell"])}>
+                    <button type="button" className={styles["toggle"]} aria-expanded={expanded} aria-label="Show details" onClick={() => { toggle(key); }}>
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                  </td>
+                )}
+                {inline.map((column, index) => (
+                  <td key={index} className={cx(styles["td"], column.align === "end" && styles["end"], column.mono === true && "num", column.nowrap === true && styles["nowrap"])}>
+                    {column.cell(row)}
+                  </td>
+                ))}
+              </>
+            );
             return (
               <Fragment key={key}>
-                <m.tr
-                  className={cx(styles["row"], arrived && styles["arrived"])}
-                  data-open={detail !== undefined && expanded}
-                  data-stacked={lines.length > 0}
-                  initial={arrived ? drop : delay === null ? false : fade}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={arrived ? SPRING.soft : { duration: DURATION.base, ease: EASE.out, delay: delay ?? 0 }}
-                >
-                  {detail === undefined ? null : (
-                    <td className={cx(styles["td"], styles["toggleCell"])}>
-                      <button type="button" className={styles["toggle"]} aria-expanded={expanded} aria-label="Show details" onClick={() => { toggle(key); }}>
-                        <ChevronRight size={16} aria-hidden="true" />
-                      </button>
-                    </td>
-                  )}
-                  {inline.map((column, index) => (
-                    <td key={index} className={cx(styles["td"], column.align === "end" && styles["end"], column.mono === true && "num", column.nowrap === true && styles["nowrap"])}>
-                      {column.cell(row)}
-                    </td>
-                  ))}
-                </m.tr>
+                {delay === null && !arrived ? (
+                  <tr className={styles["row"]} data-open={detail !== undefined && expanded} data-stacked={lines.length > 0}>
+                    {cells}
+                  </tr>
+                ) : (
+                  <m.tr
+                    className={cx(styles["row"], arrived && styles["arrived"])}
+                    data-open={detail !== undefined && expanded}
+                    data-stacked={lines.length > 0}
+                    initial={arrived ? drop : fade}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={arrived ? SPRING.soft : { duration: DURATION.base, ease: EASE.out, delay: delay ?? 0 }}
+                  >
+                    {cells}
+                  </m.tr>
+                )}
                 {lines.length === 0 ? null : (
                   <tr className={styles["stackRow"]}>
                     <td className={styles["td"]} colSpan={span}>

@@ -63,3 +63,8 @@
 .age {
   white-space: nowrap;
 }
+
+.ageReserved {
+  display: inline-block;
+  min-width: 10ch;
+}

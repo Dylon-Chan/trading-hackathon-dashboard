@@ -61,14 +61,16 @@ export function Clock({ at, calendar, withDate = false, seconds = false }: { rea
   );
 }
 
-export function Age({ since }: { readonly since: Instant | null }): ReactNode {
+/** `reserve` holds the width of the longest age, "10 min ago", so a refresh does not move what sits beside it. */
+export function Age({ since, reserve = false }: { readonly since: Instant | null; readonly reserve?: boolean }): ReactNode {
   const now = useNow(15);
-  if (since === null) return <span>never</span>;
+  const className = cx(styles["age"], reserve && styles["ageReserved"]);
+  if (since === null) return <span className={className}>never</span>;
   const { value, unit } = ageParts(Math.max(0, (now - since) / 1000));
   return value === null ? (
-    <span className={styles["age"]}>just now</span>
+    <span className={className}>just now</span>
   ) : (
-    <span className={styles["age"]}>
+    <span className={className}>
       <span className="num">{value}</span> {unit} ago
     </span>
   );

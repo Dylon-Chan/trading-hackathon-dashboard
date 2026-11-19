@@ -5,9 +5,41 @@
 
 .fail { fill: var(--loss); }
 
-/* A session still running breathes until it finishes. */
-.running {
-  animation: breathe var(--loop-breathe) ease-in-out infinite;
+/* Backwards fill keeps a mark hidden until its delay. The pop is for a run that appeared live. */
+.markIn {
+  animation: mark-in var(--m-base) var(--ease-out) backwards;
+}
+
+.markPop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mark-pop var(--m-base) var(--ease-out) backwards;
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mark-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* A session still running breathes until it finishes, after its entrance. */
+.running.markIn {
+  animation:
+    mark-in var(--m-base) var(--ease-out) backwards,
+    breathe var(--loop-breathe) ease-in-out infinite;
+}
+
+.running.markPop {
+  animation:
+    mark-pop var(--m-base) var(--ease-out) backwards,
+    breathe var(--loop-breathe) ease-in-out infinite;
 }
 
 @keyframes breathe {
@@ -16,11 +48,20 @@
   }
 }
 
+/* The soft ring around a run that appeared live. It fades once and stays invisible, so reduced motion shows nothing. */
 .arrival {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2;
+  opacity: 0;
   pointer-events: none;
+  animation: arrival-ring var(--m-slow) var(--ease-out) 1;
+}
+
+@keyframes arrival-ring {
+  from {
+    opacity: 0.6;
+  }
 }
 .setup { fill: var(--muted); }
 

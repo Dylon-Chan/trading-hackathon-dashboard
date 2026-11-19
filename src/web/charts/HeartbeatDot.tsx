@@ -24,7 +24,7 @@ export function HeartbeatDot({ heartbeat }: { readonly heartbeat: Heartbeat }): 
         <>
           {" "}
           <span className="sr-only">last run </span>
-          <Age since={heartbeat.lastBeatAt} />
+          <Age since={heartbeat.lastBeatAt} reserve />
         </>
       )}
     </StatusLamp>

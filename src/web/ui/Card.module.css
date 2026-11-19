@@ -23,7 +23,7 @@
 }
 
 .hero {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--surface), white 3%), var(--surface));
+  background: linear-gradient(to bottom, var(--surface-lit), var(--surface));
   box-shadow: var(--elev-2);
 }
 
