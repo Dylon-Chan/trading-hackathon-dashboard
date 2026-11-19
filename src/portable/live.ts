@@ -30,7 +30,7 @@ export { memoryStore, type CacheStore, type Lease } from "./store";
 export interface LiveHandlerOptions {
   /** The Qoder personal access token, from the host's secret store. */
   readonly pat: string;
-  /** The paper account id to mask in published text. Null masks only what the redactor finds by shape. */
+  /** The paper account id to mask in published text. Null leaves it unmasked in agent text, and the account label reads "Paper". */
   readonly accountId: string | null;
   readonly store: CacheStore;
   /** Wall-clock budget for one invocation's sync. Keep it a few seconds under the host's time limit. Default 20 000. */

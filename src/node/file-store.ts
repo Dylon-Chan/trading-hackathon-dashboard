@@ -3,7 +3,7 @@ import { mkdir, open, readFile, readdir, rename, stat, unlink, writeFile } from 
 import { dirname, join } from "node:path";
 import type { CacheStore, Lease } from "../portable/store";
 
-/** What a lease file left by an older build, which wrote no expiry, is good for. */
+/** How long a lease file from an older build, which wrote no expiry, counts as held. */
 const LEGACY_LEASE_MS = 10 * 60_000;
 
 /**
