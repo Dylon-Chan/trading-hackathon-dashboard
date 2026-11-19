@@ -81,7 +81,7 @@ describe("features on the 19 Nov fixture, seen on the evening of 18 Nov", () => 
     expect(gauge("largest-position")?.usage).toBe(0);
     expect(gauge("largest-position")?.peak).toBeGreaterThan(0.09);
     expect(gauge("orders-today")?.usage).toBe(4);
-    expect(gauge("distinct-tickers")).toMatchObject({ usage: 3, sense: "at-least", status: "near" });
+    expect(gauge("distinct-tickers")).toMatchObject({ usage: 3, sense: "at-least", status: "ok" });
     expect(gauge("risk-per-trade")?.usage).toBeCloseTo(235.34 / 100345.186, 9);
     expect(gauge("risk-per-trade")?.status).toBe("near");
   });

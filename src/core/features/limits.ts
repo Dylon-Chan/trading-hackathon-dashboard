@@ -24,8 +24,7 @@ function statusOf(usage: number | null, sense: LimitGauge["sense"], bounds: read
     if (values.some((value) => usage > value + EPSILON)) return "breached";
     return usage >= NEAR * Math.min(...values) - EPSILON ? "near" : "ok";
   }
-  if (values.some((value) => usage < value - EPSILON)) return "breached";
-  return usage < Math.max(...values) / NEAR - EPSILON ? "near" : "ok";
+  return values.some((value) => usage < value - EPSILON) ? "near" : "ok";
 }
 
 /**
@@ -41,7 +40,8 @@ function statusOf(usage: number | null, sense: LimitGauge["sense"], bounds: read
  *   risk-per-trade    max over focus-date trades of riskUsd / day open   bound: design riskPerTrade
  * peak   = the same formula over every observation of the focus date
  * status = unknown when usage is null; breached past any bound; near at ≥ 90% of the tightest; else ok
- *          (mirrored for at-least)
+ *          at-least: ok once the minimum is met, near while it is still short. A minimum over the whole
+ *          competition cannot be breached before the last session.
  */
 export function deriveLimits(books: Books): LimitsView {
   const { config } = books;
