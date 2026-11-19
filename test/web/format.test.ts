@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { loadFormat } from "./load";
+import { instantFromIso, parseSessionDate } from "../../src/contract/time";
+import * as format from "../../src/web/format";
 
-const format = await loadFormat();
+function instant(iso: string) {
+  const parsed = instantFromIso(iso);
+  if (parsed === null) throw new Error(iso);
+  return parsed;
+}
+
+function day(text: string) {
+  const parsed = parseSessionDate(text);
+  if (parsed === null) throw new Error(text);
+  return parsed;
+}
 
 describe("signed figures", () => {
   it("prefix every non-zero figure with a sign and use a true minus", () => {
@@ -38,10 +49,10 @@ describe("times and ages", () => {
   });
 
   it("shows exchange time, not the browser's", () => {
-    const at = Date.parse("2026-11-18T17:05:33Z");
+    const at = instant("2026-11-18T17:05:33Z");
     expect(format.formatClock(at, "America/New_York")).toBe("12:05");
     expect(format.formatClock(at, "America/New_York", true)).toBe("12:05:33");
-    expect(format.formatDay("2026-11-07")).toBe("Nov 7");
+    expect(format.formatDay(day("2026-11-07"))).toBe("Nov 7");
   });
 
   it("turns an issue code into a sentence", () => {

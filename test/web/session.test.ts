@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { instantFromIso } from "../../src/contract/time";
-import { loadSample, loadSession } from "./load";
-
-const session = await loadSession();
-const sample = await loadSample();
+import * as session from "../../src/web/session";
+import * as sample from "../fixtures/dashboard.sample";
+import type { SampleName } from "../fixtures/dashboard.sample";
 
 function at(iso: string) {
   const instant = instantFromIso(iso);
@@ -29,7 +28,7 @@ describe("market hours", () => {
 });
 
 describe("the data chip", () => {
-  const tone = (name: string, unreachable = false) => {
+  const tone = (name: SampleName, unreachable = false) => {
     const { dashboard, now } = sample.sampleScenario(name);
     return session.dataChip(dashboard, now, unreachable).tone;
   };

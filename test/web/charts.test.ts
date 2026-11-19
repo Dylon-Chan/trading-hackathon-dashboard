@@ -3,10 +3,13 @@ import { MILESTONES } from "../../src/contract/dashboard";
 import type { EquityView } from "../../src/contract/dashboard";
 import type { Run } from "../../src/contract/vocabulary";
 import { instantFromIso } from "../../src/contract/time";
-import { loadCharts, loadSample } from "./load";
+import { barPath } from "../../src/web/charts/BarChart";
+import { equityPoints } from "../../src/web/charts/EquityChart";
+import { hopSeries } from "../../src/web/charts/hops";
+import { laneOf } from "../../src/web/charts/PipelineTimeline";
+import { sessionFraction } from "../../src/web/charts/time";
+import * as sample from "../fixtures/dashboard.sample";
 
-const charts = await loadCharts();
-const sample = await loadSample();
 const { dashboard } = sample.sampleScenario("closed");
 
 function equityView(): EquityView {
@@ -17,7 +20,7 @@ function equityView(): EquityView {
 
 describe("equity points", () => {
   const view = equityView();
-  const { points, width } = charts.equityPoints(view.days, dashboard.calendar, view.startEquity);
+  const { points, width } = equityPoints(view.days, dashboard.calendar, view.startEquity);
 
   it("collapses overnight: each session is one unit wide and the gap between them is small", () => {
     expect(width).toBeGreaterThan(2);
@@ -51,24 +54,24 @@ describe("equity points", () => {
       if (instant === null) throw new Error(clock);
       return instant;
     };
-    expect(charts.sessionFraction(at("09:30:00"), dashboard.calendar)).toBe(0);
-    expect(charts.sessionFraction(at("12:45:00"), dashboard.calendar)).toBe(0.5);
-    expect(charts.sessionFraction(at("16:00:00"), dashboard.calendar)).toBe(1);
-    expect(charts.sessionFraction(at("16:40:00"), dashboard.calendar)).toBe(1);
+    expect(sessionFraction(at("09:30:00"), dashboard.calendar)).toBe(0);
+    expect(sessionFraction(at("12:45:00"), dashboard.calendar)).toBe(0.5);
+    expect(sessionFraction(at("16:00:00"), dashboard.calendar)).toBe(1);
+    expect(sessionFraction(at("16:40:00"), dashboard.calendar)).toBe(1);
   });
 });
 
 describe("bars", () => {
   it("rounds the data end and leaves the baseline square, whichever way the bar points", () => {
-    const up = charts.barPath(0, 100, 50, 24, 4);
+    const up = barPath(0, 100, 50, 24, 4);
     expect(up.startsWith("M0,100L0,54Q0,50")).toBe(true);
     expect(up.endsWith("L24,100Z")).toBe(true);
-    const down = charts.barPath(0, 100, 150, 24, 4);
+    const down = barPath(0, 100, 150, 24, 4);
     expect(down.startsWith("M0,100L0,146Q0,150")).toBe(true);
   });
 
   it("does not round past the bar's own height", () => {
-    expect(charts.barPath(0, 100, 99, 24, 4)).toContain("Q0,99 1,99");
+    expect(barPath(0, 100, 99, 24, 4)).toContain("Q0,99 1,99");
   });
 });
 
@@ -81,7 +84,7 @@ describe("the pipeline lanes", () => {
 
   it("puts every run in a lane, and setup checks only in the setup lane", () => {
     for (const run of runs()) {
-      const lane = charts.laneOf(run);
+      const lane = laneOf(run);
       expect(["scout", "entries", "spy_close", "watchdog", "report", "setup"]).toContain(lane);
       expect(run.provenance === "setup-check").toBe(lane === "setup");
     }
@@ -89,14 +92,14 @@ describe("the pipeline lanes", () => {
 
   it("files prepare with scout and an unknown kind with the setup checks", () => {
     const base = runs()[0] as Run;
-    expect(charts.laneOf({ ...base, kind: "prepare", provenance: "trading" })).toBe("scout");
-    expect(charts.laneOf({ ...base, kind: "unknown", provenance: "trading" })).toBe("setup");
+    expect(laneOf({ ...base, kind: "prepare", provenance: "trading" })).toBe("scout");
+    expect(laneOf({ ...base, kind: "unknown", provenance: "trading" })).toBe("setup");
   });
 });
 
 describe("hop series", () => {
   it("assigns every milestone but the last to a series", () => {
-    const assigned = MILESTONES.map((milestone) => charts.hopSeries(milestone));
+    const assigned = MILESTONES.map((milestone) => hopSeries(milestone));
     expect(assigned.slice(0, -1).every((series) => series !== null)).toBe(true);
     expect(assigned.at(-1)).toBeNull();
     expect(new Set(assigned.filter((series) => series !== null)).size).toBe(4);

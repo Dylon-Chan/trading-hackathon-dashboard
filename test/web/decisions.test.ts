@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SessionDate } from "../../src/contract/time";
-import { loadDecisions, loadSample } from "./load";
-
-const { collapseSkips, parseDecisionFilter } = await loadDecisions();
-const sample = await loadSample();
+import { parseDecisionFilter } from "../../src/web/filter";
+import { collapseSkips } from "../../src/web/panels/DecisionsPanel";
+import * as sample from "../fixtures/dashboard.sample";
 const page = sample.sampleScenario("closed").decisionPages.find((entry) => entry.date === "2026-11-18");
 if (page === undefined) throw new Error("no 18 Nov page");
 

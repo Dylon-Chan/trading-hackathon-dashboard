@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Dashboard, DecisionPage, FeatureId, FeatureViews } from "../../src/contract/dashboard";
 import { FEATURES, decisionsPath } from "../../src/contract/dashboard";
 import { sessionInFocus } from "../../src/contract/time";
-import { loadSample } from "./load";
+import * as sample from "../fixtures/dashboard.sample";
 
 function view<Id extends FeatureId>(dashboard: Dashboard, id: Id): FeatureViews[Id] {
   const panel = dashboard.features[id];
@@ -11,7 +11,6 @@ function view<Id extends FeatureId>(dashboard: Dashboard, id: Id): FeatureViews[
   return panel.view;
 }
 
-const sample = await loadSample();
 const closed = sample.sampleScenario("closed");
 
 describe("sample scenarios", () => {
@@ -23,7 +22,7 @@ describe("sample scenarios", () => {
   });
 
   it("puts the clock inside the focus session of the data it describes", () => {
-    for (const name of ["closed", "live", "stale", "error"]) {
+    for (const name of ["closed", "live", "stale", "error"] as const) {
       const { dashboard, now } = sample.sampleScenario(name);
       expect(sessionInFocus(now, dashboard.calendar)).toBe(dashboard.focus);
     }
