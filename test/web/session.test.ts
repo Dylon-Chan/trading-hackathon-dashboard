@@ -58,3 +58,22 @@ describe("session days", () => {
     expect(session.daysWithData(sample.sampleScenario("empty").dashboard).size).toBe(0);
   });
 });
+
+describe("the day selected by default", () => {
+  const { dashboard } = sample.sampleScenario("closed");
+  const nextDay = dashboard.calendar.sessions.find((date) => date > "2026-11-18");
+
+  it("is the focus session when it has data", () => {
+    expect(session.defaultDay(dashboard)).toBe("2026-11-18");
+  });
+
+  it("is the newest session with data when the focus has none yet", () => {
+    expect(nextDay).toBeDefined();
+    expect(session.defaultDay({ ...dashboard, focus: nextDay ?? null })).toBe("2026-11-18");
+  });
+
+  it("is the focus session when no day has data", () => {
+    const empty = sample.sampleScenario("empty").dashboard;
+    expect(session.defaultDay(empty)).toBe(empty.focus);
+  });
+});

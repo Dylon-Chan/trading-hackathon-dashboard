@@ -8,6 +8,7 @@ import { decisionsPath, type Dashboard, type DecisionFilter, type DecisionPage }
 import { parseSessionDate, type Instant, type SessionDate } from "../contract/time";
 import { parseDecisionFilter } from "./filter";
 import { patchParams, useRoute } from "./route";
+import { defaultDay } from "./session";
 import type * as SampleFixture from "../../test/fixtures/dashboard.sample";
 
 declare global {
@@ -210,7 +211,7 @@ export function useSelectedDate(): readonly [SessionDate | null, (date: SessionD
   const { data: dashboard } = useDashboard();
   const requested = params.get("date");
   const parsed = requested === null ? null : parseSessionDate(requested);
-  const selected = parsed !== null && dashboard?.calendar.sessions.includes(parsed) === true ? parsed : (dashboard?.focus ?? null);
+  const selected = parsed !== null && dashboard?.calendar.sessions.includes(parsed) === true ? parsed : dashboard === null ? null : defaultDay(dashboard);
   const select = useCallback((date: SessionDate) => {
     patchParams({ date });
   }, []);

@@ -24,6 +24,13 @@ export function daysWithData(doc: Dashboard): ReadonlySet<SessionDate> {
   return days;
 }
 
+/** The newest session at or before the focus that has anything to show. After midnight the focus is a day with nothing in it yet. */
+export function defaultDay(doc: Dashboard): SessionDate | null {
+  const withData = daysWithData(doc);
+  const latest = doc.calendar.sessions.filter((date) => withData.has(date) && (doc.focus === null || date <= doc.focus)).at(-1);
+  return latest ?? doc.focus;
+}
+
 export type ChipTone = "live" | "stale" | "closed";
 
 export interface DataChip {
