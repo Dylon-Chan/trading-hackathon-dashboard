@@ -7,10 +7,11 @@
  *       second instance over the same store, which starts with nothing in memory.
  *   (b) a warm call sends nothing to Qoder, and a matching If-None-Match gets 304
  *   (c) the function's dashboard agrees with the Node engine's on every panel, apart from
- *       `generatedAt` and sync times. The engine starts from an empty cache too: the mirror keeps the
- *       event log of each Watchdog run it saw as the latest, so a cache that has run all day holds
- *       logs a cold sync never fetches. Both then refresh at once, on one frozen clock moved past any
- *       refresh interval, and try again a few times if Qoder changed between the two syncs.
+ *       `generatedAt` and sync times. The engine starts from an empty cache too, and syncs after each
+ *       cold call: the mirror keeps the event log of each Watchdog run it saw as the latest, so two
+ *       caches that synced at different times can hold different logs. Both then refresh at once, on
+ *       one frozen clock moved past any refresh interval, and try again a few times if Qoder changed
+ *       between the two syncs.
  *   (d) no response byte holds the token or the account id
  *   (e) every request to Qoder was a GET with no body
  * `--store-delay-ms` makes every store operation wait that long first, to stand in for a database. It
@@ -201,9 +202,14 @@ function comparable(document: Dashboard): unknown {
   return { ...rest, sources: sources.map(({ source, error }) => ({ source, error })) };
 }
 
+const engineCache = mkdtempSync(join(tmpdir(), "verify-function-"));
+process.on("exit", () => rmSync(engineCache, { recursive: true, force: true }));
+const engine = await openEngine({ ...options, cacheDir: engineCache, now: clock, log: () => undefined });
+
 let cold: Call | undefined;
 for (let index = 1; index <= MAX_COLD_CALLS && cold?.status !== 200; index += 1) {
   cold = await call(`cold ${index}`, "dashboard.json");
+  await engine.refresh();
   if (cold.status !== 200 && cold.status !== 503) break;
 }
 const coldCalls = calls.filter((entry) => entry.label.startsWith("cold"));
@@ -222,33 +228,26 @@ if (cold?.status === 200) {
     row(`(b) decisions/${focus}.json`, "200", String(page.status), page.status === 200);
   }
 
-  const engineCache = mkdtempSync(join(tmpdir(), "verify-function-"));
-  try {
-    const engine = await openEngine({ ...options, cacheDir: engineCache, now: clock, log: () => undefined });
-    await engine.refresh();
-    let functionDoc = JSON.parse(warm.body) as Dashboard;
-    let engineDoc: Dashboard | null = null;
-    let attempts = 0;
-    while (attempts < COMPARE_ATTEMPTS) {
-      attempts += 1;
-      offset += PAST_ANY_CADENCE_MS;
-      frozen = Date.now() + offset;
-      const [refreshed] = await Promise.all([call(`compare ${attempts}`, "dashboard.json"), engine.refresh()]);
-      functionDoc = JSON.parse(refreshed.body) as Dashboard;
-      engineDoc = JSON.parse(new TextDecoder().decode(engine.current().get("dashboard.json")?.body)) as Dashboard;
-      if (isDeepStrictEqual(functionDoc.features, engineDoc.features) && isDeepStrictEqual(comparable(functionDoc), comparable(engineDoc))) break;
-    }
-    const tried = `${attempts} attempt(s)`;
-    for (const id of Object.keys(FEATURES) as FeatureId[]) {
-      const same = isDeepStrictEqual(functionDoc.features[id], engineDoc?.features[id]);
-      row(`(c) panel ${id}`, "same as the engine", same ? `same, ${functionDoc.features[id].state}` : `differs after ${tried}`, same);
-      if (!same) diagnostics.push(...differences(functionDoc.features[id], engineDoc?.features[id], id));
-    }
-    const rest = engineDoc !== null && isDeepStrictEqual(comparable(functionDoc), comparable(engineDoc));
-    row("(c) rest of the document", "same as the engine", rest ? `same, ${tried}` : `differs after ${tried}`, rest);
-  } finally {
-    rmSync(engineCache, { recursive: true, force: true });
+  let functionDoc = JSON.parse(warm.body) as Dashboard;
+  let engineDoc: Dashboard | null = null;
+  let attempts = 0;
+  while (attempts < COMPARE_ATTEMPTS) {
+    attempts += 1;
+    offset += PAST_ANY_CADENCE_MS;
+    frozen = Date.now() + offset;
+    const [refreshed] = await Promise.all([call(`compare ${attempts}`, "dashboard.json"), engine.refresh()]);
+    functionDoc = JSON.parse(refreshed.body) as Dashboard;
+    engineDoc = JSON.parse(new TextDecoder().decode(engine.current().get("dashboard.json")?.body)) as Dashboard;
+    if (isDeepStrictEqual(functionDoc.features, engineDoc.features) && isDeepStrictEqual(comparable(functionDoc), comparable(engineDoc))) break;
   }
+  const tried = `${attempts} attempt(s)`;
+  for (const id of Object.keys(FEATURES) as FeatureId[]) {
+    const same = isDeepStrictEqual(functionDoc.features[id], engineDoc?.features[id]);
+    row(`(c) panel ${id}`, "same as the engine", same ? `same, ${functionDoc.features[id].state}` : `differs after ${tried}`, same);
+    if (!same) diagnostics.push(...differences(functionDoc.features[id], engineDoc?.features[id], id));
+  }
+  const rest = engineDoc !== null && isDeepStrictEqual(comparable(functionDoc), comparable(engineDoc));
+  row("(c) rest of the document", "same as the engine", rest ? `same, ${tried}` : `differs after ${tried}`, rest);
 
   frozen = null;
   const refreshed = (entry: Call, asked: Instant): boolean => entry.status === 200 && (JSON.parse(entry.body) as Dashboard).generatedAt >= asked;
