@@ -283,11 +283,11 @@ const SOURCES = ["memory-store", "sessions"] as const satisfies readonly SourceS
 const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 
 type Final = z.infer<typeof finalSchema>;
+type StoredStatus = Record<SourceStatus["source"], { syncedAt: Instant | null; error: SourceStatus["error"] }>;
 /** The store as `read` uses it: each call checks the read's budget first. */
 type Gate = Pick<CacheStore, "read" | "list">;
 
 class ReadOutOfTime extends Error {}
-type StoredStatus = Record<SourceStatus["source"], { syncedAt: Instant | null; error: SourceStatus["error"] }>;
 
 async function readJson<T>(store: Pick<CacheStore, "read">, key: string, schema: z.ZodType<T>, fallback: T): Promise<T> {
   const text = await store.read(key);
