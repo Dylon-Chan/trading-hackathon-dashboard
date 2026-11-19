@@ -1,0 +1,58 @@
+{
+  "name": "trading-hackathon-dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env node_modules/vite/bin/vite.js",
+    "build": "vite build && vite build --ssr",
+    "start": "node --env-file-if-exists=.env dist/server/server.js",
+    "export": "node --env-file-if-exists=.env dist/server/export.js",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "verify:live": "tsx --env-file-if-exists=.env scripts/verify-live.ts",
+    "config:pin": "tsx scripts/pin-trading-config.ts",
+    "config:check": "tsx scripts/pin-trading-config.ts --check",
+    "cache:prune": "tsx scripts/prune-cache.ts",
+    "check:bundle": "tsx scripts/check-bundle.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/urbanist": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.0",
+    "@hono/node-server": "^2.1.9",
+    "@tanstack/react-query": "^5.108.0",
+    "@tanstack/react-router": "^1.170.46",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
+    "hono": "^4.13.19",
+    "lucide-react": "^1.74.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@hono/vite-dev-server": "^0.26.1",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  }
+}
