@@ -39,18 +39,34 @@ function notify(): void {
 
 let shownPath: string | null = null;
 
+/** A transition waits for a rendered frame, so a page that stops painting never finishes one. */
+const TRANSITION_GUARD_MILLISECONDS = 500;
+
 function onHashChange(): void {
   const next = parseHash(location.hash).path;
   const changed = shownPath !== null && next !== shownPath;
   shownPath = next;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (changed && !reduced && "startViewTransition" in document) {
-    document.startViewTransition(() => {
-      flushSync(notify);
-    });
+  if (!changed || reduced || !("startViewTransition" in document) || document.visibilityState !== "visible") {
+    notify();
     return;
   }
-  notify();
+  let applied = false;
+  const apply = (): void => {
+    if (applied) return;
+    applied = true;
+    flushSync(notify);
+  };
+  const transition = document.startViewTransition(apply);
+  const guard = window.setTimeout(() => {
+    apply();
+    transition.skipTransition();
+  }, TRANSITION_GUARD_MILLISECONDS);
+  void transition.finished
+    .catch(() => undefined)
+    .finally(() => {
+      window.clearTimeout(guard);
+    });
 }
 
 function subscribe(listener: () => void): () => void {

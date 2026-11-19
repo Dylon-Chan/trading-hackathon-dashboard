@@ -93,12 +93,25 @@ summary {
 }
 
 ::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-new(root),
+::view-transition-old(page),
+::view-transition-new(page) {
   animation-duration: var(--m-out);
   animation-timing-function: var(--m-ease);
 }
 
+::view-transition-group(page),
+::view-transition-group(rail) {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
