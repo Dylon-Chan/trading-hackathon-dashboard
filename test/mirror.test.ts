@@ -57,6 +57,7 @@ async function sync(mirror: Mirror): Promise<readonly SourceStatus[]> {
 }
 
 const world = worldFrom(fixtureEvidence());
+const countKeys = async (store: { list: (prefix: string) => Promise<readonly string[]> }): Promise<number> => (await store.list("v1/")).length;
 const wantedMemories = world.memories.filter((memory) => isMirrored(memory.path)).length;
 const isContentFetch = (url: URL): boolean => /\/memories\/[^/]+$/.test(url.pathname);
 const isDetailFetch = (url: URL): boolean => /\/sessions\/[^/]+\//.test(url.pathname);
@@ -99,6 +100,54 @@ describe("mirror", () => {
     expect(mirrored.trades).toEqual(direct.trades);
     expect(mirrored.runs.runs).toEqual(direct.runs.runs);
     expect(mirrored.account).toEqual(direct.account);
+  });
+
+  it("reads each memory file and each complete session file once per mirror, and every other key on each read", async () => {
+    const cacheDir = tempDir();
+    await sync(mirrorOf(cacheDir, fakeQoder(world)));
+    const files = fileStore(cacheDir);
+    const read: string[] = [];
+    const counted = { ...files, read: (key: string) => (read.push(key), files.read(key)) };
+    const mirror = openMirror({ store: counted, credentials: null, wanted: isMirrored, detailNeeds: () => new Map(), executorThreads: () => [], now: () => evening });
+
+    const open = (await files.list("v1/sessions/")).find((key) => key.endsWith("/events.json")) ?? "";
+    const openId = open.split("/")[2] ?? "";
+    const final = JSON.parse((await files.read("v1/sessions/final.json")) ?? "{}") as Record<string, Record<string, boolean>>;
+    await files.write("v1/sessions/final.json", JSON.stringify({ ...final, [openId]: { ...final[openId], events: false } }));
+
+    const first = await mirror.read();
+    const firstKeys = read.splice(0);
+    await files.write(open, JSON.stringify([{ id: "evt_new", type: "session.status_running" }]));
+
+    const second = await mirror.read();
+    const secondKeys = read.splice(0);
+    expect(secondKeys.some((key) => key.startsWith("v1/memory/blobs/"))).toBe(false);
+    expect(secondKeys.length).toBeLessThan(firstKeys.length / 4);
+    expect(secondKeys).toContain(open);
+    expect(second.memory).toEqual(first.memory);
+    expect(second.runs.events.get(openId)).toEqual([{ id: "evt_new", type: "session.status_running" }]);
+  });
+
+  it("resolves null once a read's budget is gone, and the next read continues from what it kept", async () => {
+    const cacheDir = tempDir();
+    await sync(mirrorOf(cacheDir, fakeQoder(world)));
+    const files = fileStore(cacheDir);
+    let reads = 0;
+    const slow = {
+      ...files,
+      read: async (key: string) => {
+        reads += 1;
+        await new Promise((resolve) => setTimeout(resolve, 2));
+        return files.read(key);
+      },
+    };
+    const mirror = openMirror({ store: slow, credentials: null, wanted: isMirrored, detailNeeds: () => new Map(), executorThreads: () => [], now: () => evening });
+    expect(await mirror.read(5)).toBeNull();
+    const partial = reads;
+    expect(partial).toBeGreaterThan(0);
+    const whole = await mirror.read();
+    expect(openBooks(whole, config, evening).trades).toEqual(openBooks(await mirrorOf(cacheDir, null).read(), config, evening).trades);
+    expect(reads - partial).toBeLessThan(await countKeys(files));
   });
 
   it("resumes an interrupted sync without fetching anything twice", async () => {

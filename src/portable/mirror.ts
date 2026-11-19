@@ -59,8 +59,15 @@ export interface Mirror {
    * everything that must not interleave with another writer, and release it when done.
    */
   writer(ttlMs: number): Promise<MirrorWriter | null>;
-  /** Everything mirrored so far. Reads only the store, so it works offline. */
+  /**
+   * Everything mirrored so far. Reads only the store, so it works offline. The memory files and the
+   * session files `final.json` marks complete never change, so each is read once per mirror.
+   *
+   * With a budget, it starts no store read once `budgetMs` has gone and resolves null. What it read
+   * is kept, so the next call continues from there.
+   */
   read(): Promise<RawEvidence>;
+  read(budgetMs: number): Promise<RawEvidence | null>;
 }
 
 export interface MirrorWriter extends Lease {
@@ -276,9 +283,13 @@ const SOURCES = ["memory-store", "sessions"] as const satisfies readonly SourceS
 const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 
 type Final = z.infer<typeof finalSchema>;
+/** The store as `read` uses it: each call checks the read's budget first. */
+type Gate = Pick<CacheStore, "read" | "list">;
+
+class ReadOutOfTime extends Error {}
 type StoredStatus = Record<SourceStatus["source"], { syncedAt: Instant | null; error: SourceStatus["error"] }>;
 
-async function readJson<T>(store: CacheStore, key: string, schema: z.ZodType<T>, fallback: T): Promise<T> {
+async function readJson<T>(store: Pick<CacheStore, "read">, key: string, schema: z.ZodType<T>, fallback: T): Promise<T> {
   const text = await store.read(key);
   if (text === null) return fallback;
   try {
@@ -293,7 +304,7 @@ function writeJson(store: CacheStore, key: string, value: unknown): Promise<void
   return store.write(key, JSON.stringify(value));
 }
 
-async function readStatus(store: CacheStore): Promise<StoredStatus> {
+async function readStatus(store: Pick<CacheStore, "read">): Promise<StoredStatus> {
   const stored = await readJson(store, STATUS, statusSchema, {});
   const one = (source: SourceStatus["source"]): StoredStatus[SourceStatus["source"]] => {
     const entry = stored[source];
@@ -442,6 +453,7 @@ export function openMirror(options: MirrorOptions): Mirror {
   }
 
   async function sync(budgetMs?: number): Promise<SyncResult> {
+    const deadline = budgetMs === undefined ? Number.POSITIVE_INFINITY : Date.now() + budgetMs;
     const stored = await readStatus(store);
     if (credentials === null) return { complete: true, sources: statusesOf(stored, false) };
     const transport = new Transport(
@@ -449,7 +461,7 @@ export function openMirror(options: MirrorOptions): Mirror {
       credentials.pat,
       options.fetch ?? fetch,
       options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
-      budgetMs === undefined ? Number.POSITIVE_INFINITY : Date.now() + budgetMs,
+      deadline,
     );
     // The two sources share no key, so their list pages overlap instead of adding up before any detail is fetched.
     const finished = await Promise.all([
@@ -460,52 +472,96 @@ export function openMirror(options: MirrorOptions): Mirror {
     return { complete: finished.every(Boolean), sources: statusesOf(stored, true) };
   }
 
+  const blobs = new Map<string, string>();
+  const settled = new Map<string, readonly unknown[]>();
+
+  async function readMemory(gate: Gate): Promise<StoreFile[]> {
+    const index = Object.entries(await readJson(gate, MEMORY_INDEX, memoryIndexSchema, {}));
+    const files = await mapConcurrently(index, async ([path, { id, sha256 }]): Promise<StoreFile | null> => {
+      const key = blobKey(id, sha256);
+      const content = blobs.get(key) ?? (await gate.read(key));
+      if (content === null) return null;
+      blobs.set(key, content);
+      return { path, content };
+    });
+    const named = new Set(index.map(([, { id, sha256 }]) => blobKey(id, sha256)));
+    for (const key of blobs.keys()) if (!named.has(key)) blobs.delete(key);
+    return files.filter((file) => file !== null);
+  }
+
+  async function readRuns(gate: Gate): Promise<RawEvidence["runs"]> {
+    // final.json is read before the files it vouches for: a session's files are written before it is marked complete.
+    const [final, listed] = await Promise.all([readJson(gate, FINAL, finalSchema, {}), gate.list(SESSIONS)]);
+    const files = listed.flatMap((key) => {
+      const match = SESSION_FILE.exec(key);
+      if (match === null) return [];
+      const file = match[2] as string;
+      const part = file === "threads.json" ? "threads" : file === "events.json" ? "events" : "threadEvents";
+      return [{ key, id: match[1] as string, file, threadId: match[3] ?? null, part } as const];
+    });
+    files.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    const [contents, sessions, schedules] = await Promise.all([
+      mapConcurrently(files, async ({ key, id, part }) => {
+        const held = settled.get(key);
+        if (held !== undefined) return held;
+        const items = await readJson(gate, key, z.array(z.unknown()), []);
+        if (final[id]?.[part] === true) settled.set(key, items);
+        return items;
+      }),
+      readJson(gate, SESSION_INDEX, z.array(z.unknown()), []),
+      readJson(gate, SCHEDULES, z.array(z.unknown()), []),
+    ]);
+    const present = new Set(files.map((file) => file.key));
+    for (const key of settled.keys()) if (!present.has(key)) settled.delete(key);
+    const threads = new Map<string, unknown>();
+    const events = new Map<string, readonly unknown[]>();
+    const threadEvents = new Map<string, Map<string, readonly unknown[]>>();
+    files.forEach(({ id, file, threadId }, position) => {
+      const items = contents[position] ?? [];
+      if (file === "threads.json") threads.set(id, items);
+      else if (file === "events.json") events.set(id, items);
+      else if (threadId !== null) {
+        const byThread = threadEvents.get(id) ?? new Map<string, readonly unknown[]>();
+        byThread.set(threadId, items);
+        threadEvents.set(id, byThread);
+      }
+    });
+    return { sessions, threads, events, threadEvents, schedules };
+  }
+
+  function read(): Promise<RawEvidence>;
+  function read(budgetMs: number): Promise<RawEvidence | null>;
+  async function read(budgetMs?: number): Promise<RawEvidence | null> {
+    const until = budgetMs === undefined ? Number.POSITIVE_INFINITY : Date.now() + budgetMs;
+    const open = (): void => {
+      if (Date.now() >= until) throw new ReadOutOfTime();
+    };
+    const gate: Gate = {
+      read: async (key) => {
+        open();
+        return store.read(key);
+      },
+      list: async (prefix) => {
+        open();
+        return store.list(prefix);
+      },
+    };
+    try {
+      const [memory, runs, stored] = await Promise.all([readMemory(gate), readRuns(gate), readStatus(gate)]);
+      return { memory, runs, sources: statusesOf(stored, credentials !== null) };
+    } catch (error) {
+      if (error instanceof ReadOutOfTime) return null;
+      throw error;
+    }
+  }
+
   return {
     async writer(ttlMs) {
       const lease = await store.lease(WRITER_LEASE, ttlMs);
       return lease === null ? null : { sync, release: () => lease.release() };
     },
 
-    async read() {
-      const index = Object.entries(await readJson(store, MEMORY_INDEX, memoryIndexSchema, {}));
-      const memory = (
-        await mapConcurrently(index, async ([path, { id, sha256 }]): Promise<StoreFile | null> => {
-          const content = await store.read(blobKey(id, sha256));
-          return content === null ? null : { path, content };
-        })
-      ).filter((file) => file !== null);
-
-      const files = (await store.list(SESSIONS)).flatMap((key) => {
-        const match = SESSION_FILE.exec(key);
-        return match === null ? [] : [{ key, id: match[1] as string, file: match[2] as string, threadId: match[3] ?? null }];
-      });
-      files.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-      const contents = await mapConcurrently(files, (file) => readJson(store, file.key, z.array(z.unknown()), []));
-      const threads = new Map<string, unknown>();
-      const events = new Map<string, readonly unknown[]>();
-      const threadEvents = new Map<string, Map<string, readonly unknown[]>>();
-      files.forEach(({ id, file, threadId }, position) => {
-        const items = contents[position] ?? [];
-        if (file === "threads.json") threads.set(id, items);
-        else if (file === "events.json") events.set(id, items);
-        else if (threadId !== null) {
-          const byThread = threadEvents.get(id) ?? new Map<string, readonly unknown[]>();
-          byThread.set(threadId, items);
-          threadEvents.set(id, byThread);
-        }
-      });
-      return {
-        memory,
-        runs: {
-          sessions: await readJson(store, SESSION_INDEX, z.array(z.unknown()), []),
-          threads,
-          events,
-          threadEvents,
-          schedules: await readJson(store, SCHEDULES, z.array(z.unknown()), []),
-        },
-        sources: statusesOf(await readStatus(store), credentials !== null),
-      };
-    },
+    read,
   };
 }
 
