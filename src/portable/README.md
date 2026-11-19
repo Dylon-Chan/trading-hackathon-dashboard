@@ -23,7 +23,7 @@ Returns `(request: Request) => Promise<Response>`. Throws a `TypeError` when `pa
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `pat` | `string` | required | The Qoder personal access token. The handler sends it only in the `Authorization` header of requests to Qoder. The redactor removes it from published text, and a document that still holds it is not published. |
-| `accountId` | `string \| null` | required | The Moomoo paper account id. Published text shows it as `••` and its last two digits. `null` masks nothing beyond the account label. |
+| `accountId` | `string \| null` | required | The Moomoo paper account id. Published text shows it as `••` and its last two digits. With `null`, agent text that quotes the id shows it in full, and the account label reads `Paper`. |
 | `store` | `CacheStore` | required | Where the mirror and the publication live. |
 | `budgetMs` | `number` | `20000` | Wall-clock time one request may spend syncing from Qoder. Set it a few seconds below the host's function time limit. Reading the store, deriving and writing the publication come after it. |
 | `allowOrigin` | `string \| null` | `null` | Sent as `access-control-allow-origin`, with `access-control-expose-headers: etag`. Set it only when the page and the data have different origins. |
