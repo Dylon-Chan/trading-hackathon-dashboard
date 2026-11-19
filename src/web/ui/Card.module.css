@@ -119,11 +119,29 @@
   gap: var(--s-3);
 }
 
+/* A band 20 percent lighter than the block crosses it, once every 1.4s. */
 .skeleton > span {
+  position: relative;
   display: block;
   height: 16px;
+  overflow: hidden;
   border-radius: var(--r-pill);
   background: var(--surface-2);
+}
+
+.skeleton > span::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+  transform: translateX(-100%);
+  animation: shimmer var(--loop-shimmer) linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 .skeleton > span:nth-child(2) {

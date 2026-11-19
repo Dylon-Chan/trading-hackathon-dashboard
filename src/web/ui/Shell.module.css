@@ -91,6 +91,17 @@ button.item {
   outline-color: var(--rail-icon-hover);
 }
 
+.keycap {
+  margin-left: var(--s-2);
+  padding: 0 var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  opacity: 0.72;
+  border: 1px solid color-mix(in srgb, var(--bg) 45%, transparent);
+  border-radius: 4px;
+}
+
 .tip {
   position: absolute;
   top: 50%;

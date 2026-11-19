@@ -8,7 +8,7 @@ import { formatNumber, formatSeconds, humanise } from "../format";
 import { AGENT_LABELS } from "../labels";
 import type { PanelComponent } from "../panels";
 import { patchParams, useRoute } from "../route";
-import { Card, Clock, DataTable, Stat, StatusLamp, Untrusted } from "../ui";
+import { Card, Clock, DataTable, Presence, Stat, StatusLamp, Untrusted } from "../ui";
 import styles from "./Panels.module.css";
 import { RunDetail, RunSheet, outcomeTone } from "./RunSheet";
 
@@ -35,6 +35,7 @@ export const PipelinePanel: PanelComponent<"pipeline"> = ({ view, doc, span, row
       <ChartTable label="Runs" open fill>
         <DataTable<Run>
           label="Runs"
+          scope={day.date}
           fill
           rows={day.runs}
           rowKey={(run) => run.id}
@@ -64,7 +65,7 @@ export const PipelinePanel: PanelComponent<"pipeline"> = ({ view, doc, span, row
           />
         </ChartTable>
       )}
-      {open === null ? null : <RunSheet run={open} calendar={doc.calendar} onClose={onClose} />}
+      <Presence>{open === null ? null : <RunSheet key="sheet" run={open} calendar={doc.calendar} onClose={onClose} />}</Presence>
     </Card>
   );
 };

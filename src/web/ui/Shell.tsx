@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type 
 import type { SessionDate } from "../../contract/time";
 import { useDashboard, useNow, useSelectedDate } from "../data";
 import { formatDay } from "../format";
+import { PAGE_KEYS, useShortcuts } from "../keys";
 import { DELAY, DURATION, EASE, SPRING, usePollToken, useStart } from "../motion";
 import { PAGES, type PageId, type PageSpec } from "../pages";
 import { hrefFor, useRoute } from "../route";
@@ -81,12 +82,20 @@ function ThemeControl(): ReactNode {
   return (
     <button type="button" className={styles["item"]} aria-label={`Theme, ${theme}`} onClick={cycleTheme} {...tip.handlers}>
       <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-      <Tip shown={tip.shown}>Theme</Tip>
+      <Tip shown={tip.shown}>
+        Theme
+        <Keycap>t</Keycap>
+      </Tip>
     </button>
   );
 }
 
-function RailItem({ id, active }: { readonly id: PageId; readonly active: boolean }): ReactNode {
+/** The key that does what the control does, in a small mono cap after its name. */
+function Keycap({ children }: { readonly children: string }): ReactNode {
+  return <kbd className={styles["keycap"]}>{children}</kbd>;
+}
+
+function RailItem({ id, active, keycap }: { readonly id: PageId; readonly active: boolean; readonly keycap: string }): ReactNode {
   const route = useRoute();
   const tip = useTip();
   const spec = PAGES[id];
@@ -95,7 +104,10 @@ function RailItem({ id, active }: { readonly id: PageId; readonly active: boolea
     <a className={styles["item"]} href={hrefFor(spec.path, route)} aria-current={active ? "page" : undefined} aria-label={spec.title} {...tip.handlers}>
       <Indicator id="rail-disc" active={active} className={styles["disc"] ?? ""} />
       <Icon className={styles["icon"]} size={20} strokeWidth={1.75} aria-hidden="true" />
-      <Tip shown={tip.shown}>{spec.title}</Tip>
+      <Tip shown={tip.shown}>
+        {spec.title}
+        <Keycap>{keycap}</Keycap>
+      </Tip>
     </a>
   );
 }
@@ -166,6 +178,7 @@ function useStuck(): readonly [boolean, RefObject<HTMLDivElement | null>] {
 /** `page` is where the reader is going, so the rail answers at once. `shown` is the page still on screen, so the title changes with the content. */
 export function Shell({ page, shown, children }: { readonly page: PageId; readonly shown: PageId; readonly children: ReactNode }): ReactNode {
   const [stuck, sentinel] = useStuck();
+  useShortcuts();
   return (
     <>
       <div className={styles["sentinel"]} ref={sentinel} aria-hidden="true" />
@@ -174,8 +187,8 @@ export function Shell({ page, shown, children }: { readonly page: PageId; readon
       </a>
       <m.nav layoutRoot className={styles["rail"]} aria-label="Pages">
         <div className={styles["group"]}>
-          {(Object.keys(PAGES) as PageId[]).map((id) => (
-            <RailItem key={id} id={id} active={id === page} />
+          {(Object.keys(PAGES) as PageId[]).map((id, index) => (
+            <RailItem key={id} id={id} active={id === page} keycap={PAGE_KEYS[index] ?? ""} />
           ))}
         </div>
         <ThemeControl />

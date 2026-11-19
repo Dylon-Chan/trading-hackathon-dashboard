@@ -60,6 +60,7 @@ export const DecisionsPanel: PanelComponent<"decisions"> = ({ view, doc, span, r
       ) : (
         <DataTable
           label="Decision log"
+          scope={[filter.date, filter.agent, filter.action, filter.ticker, filter.includeSetupChecks].join("|")}
           maxHeight={640}
           rows={display}
           rowKey={(entry) => entry.id}

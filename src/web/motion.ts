@@ -34,7 +34,7 @@ export function overshoot(spring: SpringSpec): number {
   return ratio >= 1 ? 0 : Math.exp((-Math.PI * ratio) / Math.sqrt(1 - ratio * ratio));
 }
 
-export const DELAY = { tooltip: 0.15 } as const;
+export const DELAY = { tooltip: 0.15, sheetContent: 0.06 } as const;
 
 export const STAGGER = {
   item: 0.035,

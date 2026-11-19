@@ -66,6 +66,7 @@ export function EquityPlot(props: EquityPlotProps): ReactNode {
   const offset = useDraw(token, 1 - before);
   const fade = useStart({ opacity: 0 });
   const pop = useStart({ scale: 0 });
+  const reveal = useStart({ opacity: 0 });
   const popDelay = DURATION.draw + DURATION.base;
   return (
     <m.g initial={fade} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.base }}>
@@ -114,7 +115,11 @@ export function EquityPlot(props: EquityPlotProps): ReactNode {
       ))}
 
       {now === null ? null : (
-        <m.g initial={false} animate={{ x: now.x, y: now.y }} transition={SPRING.snappy}>
+        <m.g
+          initial={reveal === false ? false : { ...reveal, x: now.x, y: now.y }}
+          animate={{ opacity: 1, x: now.x, y: now.y }}
+          transition={{ x: SPRING.snappy, y: SPRING.snappy, opacity: { duration: DURATION.base, delay: DURATION.draw } }}
+        >
           <circle className={styles["nowRing"]} r={2.5} />
           <circle className={styles["nowDot"]} r={2.5} />
         </m.g>

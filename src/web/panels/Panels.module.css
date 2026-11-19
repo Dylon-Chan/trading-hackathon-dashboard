@@ -347,23 +347,34 @@
 }
 
 .feed {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  position: relative;
+  flex: none;
 }
 
 .feedRow {
+  position: absolute;
+  inset: 0 0 auto;
   display: grid;
   grid-template-columns: 64px 104px 84px 56px minmax(0, 1fr);
   align-items: center;
   gap: var(--s-3);
-  min-height: 40px;
   font-size: var(--t-cell);
   border-top: 1px solid var(--line);
 }
 
 .feedRow:first-child {
   border-top: 0;
+}
+
+/* A line that arrives live carries a wash that fades over 1.2s. */
+.feedArrived {
+  animation: feed-arrive var(--m-wash) var(--ease-out) 1;
+}
+
+@keyframes feed-arrive {
+  from {
+    background: var(--arrive);
+  }
 }
 
 .feedTime,
@@ -389,7 +400,8 @@
 @media (width < 640px) {
   .feedRow {
     grid-template-columns: 64px minmax(0, 1fr) auto auto;
-    padding: var(--s-2) 0;
+    align-content: center;
+    row-gap: var(--s-1);
   }
 
   .feedAgent {

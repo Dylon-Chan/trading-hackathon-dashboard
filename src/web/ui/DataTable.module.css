@@ -30,13 +30,30 @@
 }
 
 .td {
+  height: 44px;
   padding: 10px var(--s-3);
   vertical-align: middle;
   border-bottom: 1px solid var(--line);
 }
 
 .dense .td {
+  height: auto;
   padding-block: 6px;
+}
+
+/* A row that arrives live carries a wash that fades over 1.2s. */
+.arrived > .td {
+  animation: arrive var(--m-wash) var(--ease-out) 1;
+}
+
+@keyframes arrive {
+  from {
+    background: var(--arrive);
+  }
+}
+
+.unfold {
+  overflow: hidden;
 }
 
 @media (width < 640px) {

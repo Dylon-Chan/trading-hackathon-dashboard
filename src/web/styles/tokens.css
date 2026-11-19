@@ -25,6 +25,8 @@
   --scrim: color-mix(in srgb, var(--ink) 30%, transparent);
   /* A translucent ground for the sticky header, so the page reads through it. */
   --ground-glass: color-mix(in srgb, var(--bg) 78%, transparent);
+  /* The wash a row carries when it arrives live. Neutral, because gain and loss colours are for gain and loss. */
+  --arrive: color-mix(in srgb, var(--ink) 9%, transparent);
   /* The band of the skeleton shimmer: 20 percent lighter than the block it crosses. */
   --shimmer: color-mix(in srgb, var(--surface-2), white 20%);
 
@@ -77,7 +79,8 @@
   --m-base: 220ms;
   --m-slow: 420ms;
   --m-draw: 900ms;
-  /* Loops run in CSS alone, so TypeScript never needs these. */
+  /* The arrival wash and the loops run in CSS alone, so TypeScript never needs these. */
+  --m-wash: 1200ms;
   --loop-now: 2400ms;
   --loop-breathe: 1600ms;
   --loop-shimmer: 1400ms;

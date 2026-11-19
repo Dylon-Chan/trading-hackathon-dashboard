@@ -45,7 +45,7 @@ export function Enter({ className, order = 0, children }: { readonly className?:
 /** Holds a page while it leaves: it fades out fast, and comes back at once so the next page's cards run their own entrance. */
 export function Stage({ leaving, children }: { readonly leaving: boolean; readonly children: ReactNode }): ReactNode {
   return (
-    <m.div animate={{ opacity: leaving ? 0 : 1 }} transition={leaving ? { duration: DURATION.quick, ease: EASE.out } : IMMEDIATE}>
+    <m.div style={{ position: "relative" }} animate={{ opacity: leaving ? 0 : 1 }} transition={leaving ? { duration: DURATION.quick, ease: EASE.out } : IMMEDIATE}>
       {children}
     </m.div>
   );
@@ -98,8 +98,12 @@ export function Indicator({ id, active, className }: { readonly id: string; read
 }
 
 /** Keeps a child on screen while its exit animation runs. A child that is there on mount does not animate in, unless `initial` says it should. */
-export function Presence({ initial = false, children }: { readonly initial?: boolean; readonly children: ReactNode }): ReactNode {
-  return <AnimatePresence initial={initial}>{children}</AnimatePresence>;
+export function Presence({ initial = false, popLayout = false, children }: { readonly initial?: boolean; readonly popLayout?: boolean; readonly children: ReactNode }): ReactNode {
+  return (
+    <AnimatePresence initial={initial} mode={popLayout ? "popLayout" : "sync"}>
+      {children}
+    </AnimatePresence>
+  );
 }
 
 const HIDDEN = "inset(0 100% 0 0 round 999px)";
