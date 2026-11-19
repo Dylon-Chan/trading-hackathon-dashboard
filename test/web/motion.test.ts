@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DURATION, EASE, SPRING, STAGGER, entranceDelay, nextLive, overshoot, rowDelay, type LiveMemory, type LiveReading } from "../../src/web/motion";
+import { DURATION, EASE, SPRING, STAGGER, appendedCount, arrivalsBetween, entranceDelay, nextLive, overshoot, rowDelay, type LiveMemory, type LiveReading } from "../../src/web/motion";
 
 const css = readFileSync(fileURLToPath(new URL("../../src/web/styles/tokens.css", import.meta.url)), "utf8");
 
@@ -107,5 +107,26 @@ describe("a live change", () => {
   it("hands back the same memory when nothing moved, so a render does not loop", () => {
     const held = memory();
     expect(nextLive(held, reading())).toBe(held);
+  });
+});
+
+describe("what changed since the last render", () => {
+  it("names the keys that were not there before", () => {
+    expect([...arrivalsBetween(new Set(["a", "b"]), ["a", "b", "c", "d"])]).toEqual(["c", "d"]);
+    expect([...arrivalsBetween(new Set(["a"]), ["a"])]).toEqual([]);
+  });
+
+  it("calls an append the previous list with more after it, and says how many it kept", () => {
+    const same = (a: number, b: number) => a === b;
+    expect(appendedCount([1, 2, 3], [1, 2, 3, 4], same)).toBe(3);
+    expect(appendedCount([1, 2, 3], [1, 2, 3, 4, 5], same)).toBe(3);
+  });
+
+  it("calls anything else a replacement: a shorter list, the same list, or a changed item", () => {
+    const same = (a: number, b: number) => a === b;
+    expect(appendedCount([1, 2, 3], [1, 2, 3], same)).toBeNull();
+    expect(appendedCount([1, 2, 3], [1, 2], same)).toBeNull();
+    expect(appendedCount([1, 2, 3], [1, 9, 3, 4], same)).toBeNull();
+    expect(appendedCount([], [1], same)).toBe(0);
   });
 });

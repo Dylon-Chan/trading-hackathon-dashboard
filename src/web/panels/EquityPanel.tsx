@@ -2,10 +2,10 @@ import { useState } from "react";
 import { FEATURES } from "../../contract/dashboard";
 import { EquityChart } from "../charts/EquityChart";
 import { ChartTable } from "../charts/Tooltip";
-import { useNow, useSelectedDate } from "../data";
+import { useDashboard, useNow, useSelectedDate } from "../data";
 import { formatDay, formatNumber } from "../format";
 import type { PanelComponent } from "../panels";
-import { marketIsOpen } from "../session";
+import { dataChip, marketIsOpen } from "../session";
 import { Card, DataTable, PillTabs, Signed } from "../ui";
 
 type Scope = "all" | "day";
@@ -15,7 +15,10 @@ let chosen: Scope | null = null;
 
 export const EquityPanel: PanelComponent<"equity"> = ({ view, doc, span, rows, error }) => {
   const [selected] = useSelectedDate();
-  const open = marketIsOpen(useNow(15), doc.calendar);
+  const now = useNow(15);
+  const { unreachable } = useDashboard();
+  const open = marketIsOpen(now, doc.calendar);
+  const live = dataChip(doc, now, unreachable).tone === "live";
   const [scope, setScope] = useState<Scope | null>(chosen);
   const picked = selected !== null && view.days.some((day) => day.date === selected) ? selected : null;
   const liveDay = open && picked !== null && picked === doc.focus && (view.days.find((day) => day.date === picked)?.samples.length ?? 0) > 0;
@@ -42,7 +45,7 @@ export const EquityPanel: PanelComponent<"equity"> = ({ view, doc, span, rows, e
         />
       }
     >
-      <EquityChart view={view} calendar={doc.calendar} height={300} day={mode === "day" ? picked : null} />
+      <EquityChart view={view} calendar={doc.calendar} height={300} day={mode === "day" ? picked : null} live={live} />
       <ChartTable>
         <DataTable
           label="Equity by session"

@@ -4,6 +4,24 @@
 }
 
 .fail { fill: var(--loss); }
+
+/* A session still running breathes until it finishes. */
+.running {
+  animation: breathe var(--loop-breathe) ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.arrival {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  pointer-events: none;
+}
 .setup { fill: var(--muted); }
 
 .ring {

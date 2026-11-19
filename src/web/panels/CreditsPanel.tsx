@@ -5,7 +5,7 @@ import { TipHead, TipRow, ChartTable } from "../charts/Tooltip";
 import { formatDay, formatNumber } from "../format";
 import { AGENT_LABELS } from "../labels";
 import type { PanelComponent } from "../panels";
-import { Card, DataTable, Num, Stat } from "../ui";
+import { Card, DataTable, Grow, Num, Stat } from "../ui";
 import styles from "./Panels.module.css";
 
 const formatCredits = (value: number): string => formatNumber(value, 1);
@@ -40,12 +40,12 @@ export const CreditsPanel: PanelComponent<"credits"> = ({ view, span, rows, erro
       </div>
       <BarChart bars={bars} height={170} label="Credits per day" />
       <ul className={styles["list"]} aria-label="Credits per agent">
-        {agents.map(([agent, credits]) => (
+        {agents.map(([agent, credits], index) => (
           <li key={agent} className={styles["item"]}>
             <span>{AGENT_LABELS[agent]}</span>
             <span className="num">{formatNumber(credits, 1)}</span>
             <span className={styles["thin"]} aria-hidden="true">
-              <span className={styles["thinFill"]} style={{ width: `${(credits / peak) * 100}%` }} />
+              <Grow className={styles["thinFill"] ?? ""} index={index} percent={(credits / peak) * 100} />
             </span>
           </li>
         ))}

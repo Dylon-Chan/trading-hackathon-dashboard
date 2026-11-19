@@ -137,6 +137,7 @@
 }
 
 .segment {
+  position: relative;
   flex: 1;
   height: 6px;
   background: var(--surface-2);
@@ -144,9 +145,11 @@
   box-shadow: var(--shadow-inset);
 }
 
-.segment[data-filled='true'] {
+.segmentFill {
+  position: absolute;
+  inset: 0;
   background: var(--ink);
-  box-shadow: none;
+  border-radius: 2px;
 }
 
 .button {

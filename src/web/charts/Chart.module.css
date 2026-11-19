@@ -80,6 +80,33 @@
   stroke-width: 2;
 }
 
+.nowDot {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* A 5px dot sends a ring out to 14px, once every loop. The ring starts invisible, so reduced motion shows only the dot. */
+.nowRing {
+  fill: var(--ink);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: now-ring var(--loop-now) var(--ease-out) infinite;
+}
+
+@keyframes now-ring {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
 .crosshair {
   stroke: var(--ink);
   stroke-opacity: 0.35;
@@ -87,9 +114,25 @@
   shape-rendering: crispEdges;
 }
 
+.tooltipAnchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tooltip.flip {
+  right: 14px;
+  left: auto;
+  transform-origin: right center;
+}
+
 .tooltip {
   position: absolute;
-  z-index: 5;
+  top: 0;
+  left: 14px;
+  transform-origin: left center;
   display: flex;
   flex-direction: column;
   gap: var(--s-1);

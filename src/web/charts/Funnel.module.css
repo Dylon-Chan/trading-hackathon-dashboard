@@ -25,6 +25,7 @@
 }
 
 .bar {
+  display: block;
   height: 100%;
   background: var(--ink);
   border-radius: var(--r-pill);
@@ -87,6 +88,7 @@
 }
 
 .thinFill {
+  display: block;
   height: 100%;
   background: var(--ink);
   border-radius: var(--r-pill);

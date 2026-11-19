@@ -24,8 +24,8 @@ export const LimitsPanel: PanelComponent<"limits"> = ({ view, doc, span, rows, e
   return (
     <Card title={`${FEATURES.limits.title}, ${formatDay(view.date)}`} span={span} rows={rows} error={error}>
       <div className={styles["gauges"]}>
-        {view.gauges.map((gauge) => (
-          <RingGauge key={gauge.id} gauge={gauge} atRest={atRest} />
+        {view.gauges.map((gauge, index) => (
+          <RingGauge key={gauge.id} gauge={gauge} atRest={atRest} index={index} />
         ))}
       </div>
       <ChartTable>

@@ -1,6 +1,12 @@
+import { m } from "motion/react";
 import type { ReactNode } from "react";
+import { DURATION, EASE, usePointer, useStart } from "../motion";
 import styles from "./Chart.module.css";
 
+/**
+ * Follows the pointer on the `snappy` spring, fades and scales in from .96, and takes the other side of the point near the right edge.
+ * Render it inside a `Presence` so it also fades out.
+ */
 export function Tooltip(props: {
   readonly x: number;
   readonly y: number;
@@ -9,10 +15,20 @@ export function Tooltip(props: {
 }): ReactNode {
   const { x, y, width, children } = props;
   const flip = x > width * 0.6;
+  const follow = usePointer({ x, y: Math.max(0, y) });
+  const enter = useStart({ opacity: 0, scale: 0.96 });
   return (
-    <div className={styles["tooltip"]} style={{ left: flip ? undefined : x + 14, right: flip ? width - x + 14 : undefined, top: Math.max(0, y) }}>
-      {children}
-    </div>
+    <m.div className={styles["tooltipAnchor"]} style={{ x: follow.x, y: follow.y }}>
+      <m.div
+        className={`${styles["tooltip"] ?? ""}${flip ? ` ${styles["flip"] ?? ""}` : ""}`}
+        initial={enter}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.96 }}
+        transition={{ duration: DURATION.quick, ease: EASE.out }}
+      >
+        {children}
+      </m.div>
+    </m.div>
   );
 }
 

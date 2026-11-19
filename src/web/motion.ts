@@ -4,8 +4,8 @@
  * and `test/web/motion.test.ts` fails when the two drift. Components never write a number of their own.
  */
 
-import { animate, MotionGlobalConfig, useMotionValue, type MotionValue } from "motion/react";
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { animate, MotionGlobalConfig, useMotionValue, useSpring, type MotionValue } from "motion/react";
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { useFeed } from "./data";
 
 /** Seconds, because `motion` takes seconds. The CSS tokens carry the same figures in milliseconds. */
@@ -212,16 +212,115 @@ export function useTweened(target: number): MotionValue<number> {
   const value = useMotionValue(reduced ? target : 0);
   const mounted = useRef(false);
   useEffect(() => {
-    const first = !mounted.current;
-    mounted.current = true;
     if (reduced) {
       value.set(target);
+      mounted.current = true;
       return undefined;
     }
-    const controls = first ? animate(value, target, { duration: COUNT_UP_SECONDS, ease: EASE.out }) : animate(value, target, SPRING.number);
+    const controls = mounted.current
+      ? animate(value, target, SPRING.number)
+      : animate(value, target, {
+          duration: COUNT_UP_SECONDS,
+          ease: EASE.out,
+          onComplete: () => {
+            mounted.current = true;
+          },
+        });
     return () => {
       controls.stop();
     };
   }, [value, target, reduced]);
   return value;
+}
+
+// ── What changed since the last render ─────────────────────────────────────────────────────────
+
+/** The keys in `next` that `previous` did not hold. */
+export function arrivalsBetween(previous: ReadonlySet<string>, next: readonly string[]): ReadonlySet<string> {
+  return new Set(next.filter((key) => !previous.has(key)));
+}
+
+interface ArrivalMemory {
+  readonly scope: string;
+  readonly keys: ReadonlySet<string>;
+  readonly arrivals: ReadonlySet<string>;
+}
+
+/**
+ * The keys that appeared since the last render, for the same `scope`. Everything present on mount, and everything
+ * after a scope change such as a day switch, is not an arrival. The set stays until the keys change again.
+ */
+export function useArrivals(keys: readonly string[], scope: string): ReadonlySet<string> {
+  const [held, setHeld] = useState<ArrivalMemory>({ scope, keys: new Set(keys), arrivals: new Set() });
+  if (held.scope !== scope) setHeld({ scope, keys: new Set(keys), arrivals: new Set() });
+  else if (keys.length !== held.keys.size || keys.some((key) => !held.keys.has(key))) setHeld({ scope, keys: new Set(keys), arrivals: arrivalsBetween(held.keys, keys) });
+  return held.scope === scope ? held.arrivals : new Set();
+}
+
+/** How many leading items `next` keeps from `previous`, or null when `next` is not `previous` with more after it. */
+export function appendedCount<Item>(previous: readonly Item[], next: readonly Item[], same: (a: Item, b: Item) => boolean): number | null {
+  if (next.length <= previous.length) return null;
+  return previous.every((item, index) => same(item, next[index] as Item)) ? previous.length : null;
+}
+
+export interface Appended {
+  /** Counts the appends. A new token restarts the draw. */
+  readonly token: number;
+  /** How many items were there before the latest append. All of them when nothing was appended. */
+  readonly kept: number;
+}
+
+export function useAppended<Item>(items: readonly Item[], same: (a: Item, b: Item) => boolean): Appended {
+  const [held, setHeld] = useState({ items, token: 0, kept: items.length });
+  if (held.items !== items) {
+    const kept = appendedCount(held.items, items, same);
+    setHeld({ items, token: kept === null ? held.token : held.token + 1, kept: kept ?? items.length });
+  }
+  return { token: held.token, kept: held.kept };
+}
+
+/**
+ * A stroke's dash offset on a path measured as 1: it draws in on mount, and when `token` moves it draws only
+ * what was added, from `from`. Reduced motion shows the whole stroke.
+ */
+export function useDraw(token: number, from: number): MotionValue<number> {
+  const reduced = useReducedMotion();
+  const offset = useMotionValue(reduced ? 0 : 1);
+  const start = useEffectEvent(() => from);
+  useEffect(() => {
+    if (reduced) {
+      offset.set(0);
+      return undefined;
+    }
+    offset.set(token === 0 ? 1 : start());
+    const controls = animate(offset, 0, token === 0 ? { duration: DURATION.draw, ease: EASE.inOut } : { duration: DURATION.slow, ease: EASE.out });
+    return () => {
+      controls.stop();
+    };
+  }, [token, reduced, offset]);
+  return offset;
+}
+
+/** Follows `target` on the `snappy` spring. The first sight of a target is a jump, so a crosshair never flies in from where it last was. */
+export function usePointer(target: { readonly x: number; readonly y: number } | null): { readonly x: MotionValue<number>; readonly y: MotionValue<number> } {
+  const x = useSpring(target?.x ?? 0, SPRING.snappy);
+  const y = useSpring(target?.y ?? 0, SPRING.snappy);
+  const seen = useRef(false);
+  const targetX = target?.x;
+  const targetY = target?.y;
+  useEffect(() => {
+    if (targetX === undefined || targetY === undefined) {
+      seen.current = false;
+      return;
+    }
+    if (seen.current) {
+      x.set(targetX);
+      y.set(targetY);
+    } else {
+      x.jump(targetX);
+      y.jump(targetY);
+      seen.current = true;
+    }
+  }, [targetX, targetY, x, y]);
+  return { x, y };
 }

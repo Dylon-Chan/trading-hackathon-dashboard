@@ -1,5 +1,8 @@
+import { m } from "motion/react";
 import type { ReactNode } from "react";
+import { DURATION, EASE, STAGGER, useStart } from "../motion";
 import { cx } from "./cx";
+import { Grow } from "./Motion";
 import styles from "./Status.module.css";
 
 export type LampTone = "ok" | "watch" | "tripped" | "idle";
@@ -30,6 +33,7 @@ export function Meter({ label, used, cap, children }: { readonly label: string; 
   const scale = cap * METER_HEADROOM;
   const width = Math.min(1, Math.max(0, used / scale)) * 100;
   const tone = meterTone(used, cap);
+  const unseen = useStart({ opacity: 0 });
   return (
     <div className={styles["meter"]}>
       <div className={styles["meterHead"]}>
@@ -37,11 +41,23 @@ export function Meter({ label, used, cap, children }: { readonly label: string; 
         <span className={cx("num", styles["meterValue"])}>{children}</span>
       </div>
       <div className={styles["track"]} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={cap} aria-valuenow={Math.min(used, cap)}>
-        <span className={styles["fill"]} data-tone={tone} style={{ width: `${width}%` }} />
-        <span className={styles["tick"]} style={{ left: `${(1 / METER_HEADROOM) * 100}%` }} />
+        <Grow className={styles["fill"] ?? ""} percent={width} tone={tone} />
+        <m.span
+          className={styles["tick"]}
+          style={{ left: `${(1 / METER_HEADROOM) * 100}%` }}
+          initial={unseen}
+          animate={{ opacity: 1 }}
+          transition={{ duration: DURATION.base, ease: EASE.out, delay: DURATION.slow }}
+        />
       </div>
     </div>
   );
+}
+
+/** One filled segment. It fades in 30ms after the one before it, so the bar fills a segment at a time. */
+function Fill({ index }: { readonly index: number }): ReactNode {
+  const unseen = useStart({ opacity: 0 });
+  return <m.span className={styles["segmentFill"]} initial={unseen} animate={{ opacity: 1 }} transition={{ duration: DURATION.fast, ease: EASE.out, delay: index * STAGGER.segment }} />;
 }
 
 export function SegmentBar({ used, cap, segments = cap }: { readonly used: number; readonly cap: number; readonly segments?: number }): ReactNode {
@@ -49,7 +65,9 @@ export function SegmentBar({ used, cap, segments = cap }: { readonly used: numbe
   return (
     <div className={styles["segments"]} role="meter" aria-valuemin={0} aria-valuemax={cap} aria-valuenow={Math.min(used, cap)} aria-label="Progress toward the sample">
       {Array.from({ length: segments }, (_, index) => (
-        <span key={index} className={styles["segment"]} data-filled={index < filled} />
+        <span key={index} className={styles["segment"]}>
+          {index < filled ? <Fill index={index} /> : null}
+        </span>
       ))}
     </div>
   );

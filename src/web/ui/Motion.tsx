@@ -1,6 +1,6 @@
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig, useTransform } from "motion/react";
 import { Children, isValidElement, useState, type ReactNode } from "react";
-import { DURATION, EASE, IMMEDIATE, EnterIndex, SPRING, entranceDelay, useEnterIndex, useLive, useReducedMotion, useStart, useTweened } from "../motion";
+import { DURATION, EASE, IMMEDIATE, EnterIndex, SPRING, STAGGER, entranceDelay, useEnterIndex, useLive, useReducedMotion, useStart, useTweened } from "../motion";
 import { cx } from "./cx";
 import styles from "./Motion.module.css";
 
@@ -53,6 +53,25 @@ export function Stage({ leaving, children }: { readonly leaving: boolean; readon
 
 export type Flash = "signed" | "neutral";
 
+/** The underline for a change a poll delivered. It lives apart from the figure so a figure that never flashes reads no data. */
+function FlashMark({ value, text, kind }: { readonly value: number; readonly text: string; readonly kind: Flash }): ReactNode {
+  const live = useLive(value, text);
+  const reduced = useReducedMotion();
+  if (reduced || live.token === 0) return null;
+  const tone = kind === "signed" ? (live.direction === 1 ? "gain" : live.direction === -1 ? "loss" : "neutral") : "neutral";
+  return (
+    <m.span
+      key={live.token}
+      className={styles["flash"]}
+      data-tone={tone}
+      aria-hidden="true"
+      initial={{ scaleX: 0, opacity: 1 }}
+      animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
+      transition={{ duration: DURATION.draw, times: [0, 0.35, 1], ease: EASE.out }}
+    />
+  );
+}
+
 /**
  * A figure that counts to its value. It prints through `format` on every frame, so the text is always one the
  * formatter would write. The box keeps the widest text it has shown, so a neighbour never moves.
@@ -60,28 +79,15 @@ export type Flash = "signed" | "neutral";
  */
 export function Num({ value, format, flash, className }: { readonly value: number; readonly format: (value: number) => string; readonly flash?: Flash | undefined; readonly className?: string }): ReactNode {
   const target = format(value);
-  const live = useLive(value, target);
   const tweened = useTweened(value);
   const text = useTransform(tweened, (latest) => format(latest));
-  const reduced = useReducedMotion();
   const [chars, setChars] = useState(target.length);
   if (target.length > chars) setChars(target.length);
-  const tone = flash === "signed" ? (live.direction === 1 ? "gain" : live.direction === -1 ? "loss" : "neutral") : "neutral";
   return (
     <span className={cx(styles["num"], className)} style={{ minWidth: `${chars}ch` }}>
       <span className="sr-only">{target}</span>
       <m.span aria-hidden="true">{text}</m.span>
-      {flash === undefined || reduced || live.token === 0 ? null : (
-        <m.span
-          key={live.token}
-          className={styles["flash"]}
-          data-tone={tone}
-          aria-hidden="true"
-          initial={{ scaleX: 0, opacity: 1 }}
-          animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
-          transition={{ duration: DURATION.draw, times: [0, 0.35, 1], ease: EASE.out }}
-        />
-      )}
+      {flash === undefined ? null : <FlashMark value={value} text={target} kind={flash} />}
     </span>
   );
 }
@@ -91,7 +97,32 @@ export function Indicator({ id, active, className }: { readonly id: string; read
   return active ? <m.span layoutId={id} className={className} transition={SPRING.snappy} aria-hidden="true" /> : null;
 }
 
-/** Keeps a child on screen while its exit animation runs. */
-export function Presence({ children }: { readonly children: ReactNode }): ReactNode {
-  return <AnimatePresence initial={false}>{children}</AnimatePresence>;
+/** Keeps a child on screen while its exit animation runs. A child that is there on mount does not animate in, unless `initial` says it should. */
+export function Presence({ initial = false, children }: { readonly initial?: boolean; readonly children: ReactNode }): ReactNode {
+  return <AnimatePresence initial={initial}>{children}</AnimatePresence>;
+}
+
+const HIDDEN = "inset(0 100% 0 0 round 999px)";
+const SHOWN = "inset(0 0% 0 0 round 999px)";
+const HIDDEN_SQUARE = "inset(0 100% 0 0)";
+const SHOWN_SQUARE = "inset(0 0% 0 0)";
+
+interface GrowProps {
+  readonly index?: number;
+  readonly className?: string;
+  readonly percent?: number;
+  readonly tone?: string;
+  /** A bar of parts keeps its own corners, so the reveal clips with none. */
+  readonly square?: boolean;
+  readonly children?: ReactNode;
+}
+
+/** A bar that grows from its left edge. `index` delays it, so a column of bars fills top to bottom. */
+export function Grow({ index = 0, className, percent, tone, square = false, children }: GrowProps): ReactNode {
+  const initial = useStart({ clipPath: square ? HIDDEN_SQUARE : HIDDEN });
+  return (
+    <m.span className={className} data-tone={tone} style={{ width: percent === undefined ? undefined : `${percent}%` }} initial={initial} animate={{ clipPath: square ? SHOWN_SQUARE : SHOWN }} transition={{ duration: DURATION.slow, ease: EASE.out, delay: index * STAGGER.bars }}>
+      {children}
+    </m.span>
+  );
 }
