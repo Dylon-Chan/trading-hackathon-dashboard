@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./src/contract" },
+    { "path": "./src/core" },
+    { "path": "./src/node" },
+    { "path": "./src/web" },
+    { "path": "./tsconfig.tools.json" }
+  ]
+}

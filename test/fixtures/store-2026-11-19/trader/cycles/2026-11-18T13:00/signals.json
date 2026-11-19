@@ -1,0 +1,121 @@
+{
+  "cycle_id": "2026-11-18T13:00",
+  "proposals": [
+    {
+      "id": "orb-US.MDLN",
+      "leg": "orb",
+      "symbol": "US.MDLN",
+      "side": "long",
+      "entry_ref_price": 39.27,
+      "stop_price": 38.26,
+      "price": 39.27,
+      "market_cap": 33771183908.925,
+      "thesis": "Stock in play (relative volume 20.02x) broke above its opening range with VWAP confirming.",
+      "invalidation": "Price reaches the stop, crosses VWAP at a half-hour check, or the session reaches the flatten time.",
+      "inputs": {
+        "range_high": 38.69,
+        "range_low": 36.75,
+        "vwap": 37.7288,
+        "atr14": 2.0199,
+        "relative_volume": 20.02
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "symbol": "US.NVDA",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.MU",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.NBIS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AMD",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.SNDK",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.LLY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.SKHY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.BE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.WDC",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.SPCX",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.CRWV",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AES",
+      "leg": "orb",
+      "reason": "ATR too low"
+    },
+    {
+      "symbol": "US.TSM",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.COHR",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AVGO",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.LITE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.TJX",
+      "leg": "orb",
+      "reason": "price already too far past the range"
+    },
+    {
+      "symbol": "US.TTWO",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    },
+    {
+      "symbol": "US.AAOI",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    }
+  ]
+}

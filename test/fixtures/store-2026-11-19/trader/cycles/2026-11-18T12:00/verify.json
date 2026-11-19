@@ -1,0 +1,19 @@
+{
+  "cycle_id": "2026-11-18T12:00",
+  "approved": [
+    {
+      "proposal_id": "orb-US.MDLN",
+      "leg": "orb",
+      "symbol": "US.MDLN",
+      "side": "long",
+      "qty": 248,
+      "limit_price": 38.88,
+      "stop_price": 37.83,
+      "risk_usd": 250.48,
+      "notional_usd": 9632.32,
+      "key": "2026-11-18T12:00-US.MDLN-orb"
+    }
+  ],
+  "rejected": [],
+  "halt": null
+}

@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": ["node"], "jsx": "react-jsx", "rootDir": ".", "outDir": ".tsbuild/tools" },
+  "include": ["scripts/**/*.ts", "test/**/*.ts", "vite.config.ts", "vitest.config.ts"],
+  "exclude": ["test/fixtures"],
+  "references": [{ "path": "./src/contract" }, { "path": "./src/core" }, { "path": "./src/node" }, { "path": "./src/web" }]
+}

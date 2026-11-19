@@ -1,0 +1,79 @@
+.gain { fill: var(--gain); }
+.loss { fill: var(--loss); }
+.series { fill: var(--series); }
+
+.bar {
+  transition: opacity var(--m-in) var(--m-ease);
+}
+
+.bar[data-dim='true'] {
+  opacity: 0.55;
+}
+
+.hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.empty {
+  fill: var(--muted);
+  font-size: var(--t-body);
+}
+
+.rule {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.stackRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-cell);
+}
+
+.stackLabel {
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+
+.stackBar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.stackPart {
+  min-width: 2px;
+  border-radius: 3px;
+}
+
+.stackTotal {
+  font-size: var(--t-label);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.hop {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.hopPart {
+  min-width: 3px;
+  border-radius: 5px;
+}
+
+.s-strategist { background: var(--series); }
+.s-risk { background: var(--ink); }
+.s-executor { background: var(--muted); }
+.s-handoff { background: var(--rail-icon); }

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:01:35-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": "watchdog", "reason": "13:01 check: equity 100371.058, 2 positions (US.MDLN, US.TTWO), stops on file, no halt, no closes", "data": {"total_asset": 100371.058, "positions": 2, "halt": null, "closes": 0}}

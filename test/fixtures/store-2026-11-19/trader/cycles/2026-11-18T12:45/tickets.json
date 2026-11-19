@@ -1,0 +1,12 @@
+{
+  "cycle_id": "2026-11-18T12:45",
+  "approved": [],
+  "rejected": [
+    {
+      "proposal_id": "orb-US.MDLN",
+      "symbol": "US.MDLN",
+      "reason": "already holding this symbol"
+    }
+  ],
+  "halt": null
+}

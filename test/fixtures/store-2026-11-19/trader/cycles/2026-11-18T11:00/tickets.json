@@ -1,0 +1,19 @@
+{
+  "cycle_id": "2026-11-18T11:00",
+  "approved": [
+    {
+      "proposal_id": "orb-US.TTWO",
+      "leg": "orb",
+      "symbol": "US.TTWO",
+      "side": "long",
+      "qty": 41,
+      "limit_price": 221.62,
+      "stop_price": 215.39,
+      "risk_usd": 246.41,
+      "notional_usd": 9077.4,
+      "key": "2026-11-18T11:00-US.TTWO-orb"
+    }
+  ],
+  "rejected": [],
+  "halt": null
+}

@@ -1,0 +1,217 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { inspect } from "node:util";
+import { afterEach, describe, expect, it } from "vitest";
+import { openBooks } from "../src/core/books";
+import { detailNeeds, executorThreadIds } from "../src/core/runs";
+import { isMirrored } from "../src/core/store";
+import { openMirror, pruneBlobs, Secret, type Mirror } from "../src/node/mirror";
+import { fakeQoder, worldFrom, type FakeQoder } from "./helpers/fake-qoder";
+import { at, fixtureEvidence, pinnedConfig } from "./helpers/fixtures";
+
+const config = pinnedConfig();
+const TOKEN = "pat-test-0123456789";
+const evening = at("2026-11-18T22:00:00-05:00");
+const dirs: string[] = [];
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function tempDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "dashboard-mirror-"));
+  dirs.push(dir);
+  return dir;
+}
+
+const sleeps: number[] = [];
+
+function mirrorOf(cacheDir: string, api: FakeQoder | null): Mirror {
+  return openMirror({
+    cacheDir,
+    credentials: api === null ? null : { pat: new Secret(TOKEN), memoryStoreId: config.qoder.memoryStoreId },
+    wanted: isMirrored,
+    detailNeeds: (sessions) => detailNeeds(sessions, config),
+    executorThreads: (threads) => executorThreadIds(threads, config),
+    now: () => evening,
+    ...(api === null ? {} : { fetch: api.fetch }),
+    sleep: (ms) => {
+      sleeps.push(ms);
+      return Promise.resolve();
+    },
+  });
+}
+
+const world = worldFrom(fixtureEvidence());
+const wantedMemories = world.memories.filter((memory) => isMirrored(memory.path)).length;
+const isContentFetch = (url: URL): boolean => /\/memories\/[^/]+$/.test(url.pathname);
+const isDetailFetch = (url: URL): boolean => /\/sessions\/[^/]+\//.test(url.pathname);
+
+describe("mirror", () => {
+  it("downloads every wanted file once, and nothing on the second sync", async () => {
+    const api = fakeQoder(world);
+    const mirror = mirrorOf(tempDir(), api);
+    const first = await mirror.sync();
+    expect(first.map((status) => [status.source, status.error, status.syncedAt])).toEqual([
+      ["memory-store", null, evening],
+      ["sessions", null, evening],
+    ]);
+    expect(api.requests.filter((request) => isContentFetch(request.url))).toHaveLength(wantedMemories);
+    expect(api.requests.filter((request) => isDetailFetch(request.url)).length).toBeGreaterThan(164);
+
+    const before = api.requests.length;
+    await mirror.sync();
+    const second = api.requests.slice(before);
+    expect(second.filter((request) => isContentFetch(request.url) || isDetailFetch(request.url))).toEqual([]);
+    expect(second.map((request) => request.url.pathname.replace(/^\/api\/v1\/forward/, "").replace(/\/memory_stores\/[^/]+/, "/memory_stores/{store}"))).toEqual(
+      expect.arrayContaining(["/memory_stores/{store}/memories", "/sessions", "/schedules"]),
+    );
+  });
+
+  it("sends only GET, with no body, never more than four at a time", async () => {
+    const api = fakeQoder(world);
+    await mirrorOf(tempDir(), api).sync();
+    expect(new Set(api.requests.map((request) => request.method))).toEqual(new Set(["GET"]));
+    expect(api.requests.some((request) => request.hasBody)).toBe(false);
+    expect(api.maxInFlight()).toBeLessThanOrEqual(4);
+    expect(api.maxInFlight()).toBeGreaterThan(1);
+  });
+
+  it("serves the same books from the mirrored envelopes as from the fixtures directly", async () => {
+    const cacheDir = tempDir();
+    await mirrorOf(cacheDir, fakeQoder(world)).sync();
+    const mirrored = openBooks(await mirrorOf(cacheDir, null).read(), config, evening);
+    const direct = openBooks(fixtureEvidence(), config, evening);
+    expect(mirrored.trades).toEqual(direct.trades);
+    expect(mirrored.runs.runs).toEqual(direct.runs.runs);
+    expect(mirrored.account).toEqual(direct.account);
+  });
+
+  it("resumes an interrupted sync without fetching anything twice", async () => {
+    const cacheDir = tempDir();
+    const api = fakeQoder(world);
+    let contentFetches = 0;
+    api.intercept = (url) => {
+      if (!isContentFetch(url)) return null;
+      contentFetches += 1;
+      return contentFetches > 20 ? new Response("upstream down", { status: 503 }) : null;
+    };
+    const interrupted = await mirrorOf(cacheDir, api).sync();
+    expect(interrupted.find((status) => status.source === "memory-store")).toMatchObject({ error: "unreachable", syncedAt: null });
+    const served = new Set(api.requests.filter((request) => isContentFetch(request.url)).slice(0, 20).map((request) => request.url.pathname));
+
+    api.intercept = () => null;
+    const before = api.requests.length;
+    const resumed = await mirrorOf(cacheDir, api).sync();
+    expect(resumed.find((status) => status.source === "memory-store")?.error).toBeNull();
+    const refetched = api.requests.slice(before).filter((request) => isContentFetch(request.url));
+    expect(refetched.some((request) => served.has(request.url.pathname))).toBe(false);
+    expect(new Set([...served, ...refetched.map((request) => request.url.pathname)]).size).toBe(wantedMemories);
+  });
+
+  it("continues an event log from its last event after a failure on the second page", async () => {
+    const cacheDir = tempDir();
+    const api = fakeQoder(world);
+    const entryId = "sess_00vvxam40yxvk8up84yk";
+    api.intercept = (url) => (url.pathname.endsWith(`/sessions/${entryId}/events`) && url.searchParams.has("after_id") ? new Response("", { status: 500 }) : null);
+    const interrupted = await mirrorOf(cacheDir, api).sync();
+    expect(interrupted.find((status) => status.source === "sessions")?.error).toBe("unreachable");
+    const partial = JSON.parse(readFileSync(join(cacheDir, "v1", "sessions", entryId, "events.json"), "utf8")) as { id: string }[];
+    expect(partial).toHaveLength(100);
+
+    api.intercept = () => null;
+    const before = api.requests.length;
+    await mirrorOf(cacheDir, api).sync();
+    const resumedEvents = api.requests.slice(before).filter((request) => request.url.pathname.endsWith(`/sessions/${entryId}/events`));
+    expect(resumedEvents.map((request) => request.url.searchParams.get("after_id"))).toEqual([partial.at(-1)?.id]);
+    const full = JSON.parse(readFileSync(join(cacheDir, "v1", "sessions", entryId, "events.json"), "utf8")) as unknown[];
+    expect(full).toEqual(world.events.get(entryId));
+  });
+
+  it("keeps asking for a log the listing calls idle until the log itself shows the session stopped", async () => {
+    const cacheDir = tempDir();
+    const entryId = "sess_00vvxam40yxvk8up84yk";
+    const full = world.events.get(entryId) ?? [];
+    const events = new Map(world.events);
+    events.set(entryId, full.slice(0, -1));
+    const api = fakeQoder({ ...world, events });
+    const eventCalls = (from: number): number => api.requests.slice(from).filter((request) => request.url.pathname.endsWith(`/sessions/${entryId}/events`)).length;
+    await mirrorOf(cacheDir, api).sync();
+    let before = api.requests.length;
+    await mirrorOf(cacheDir, api).sync();
+    expect(eventCalls(before)).toBe(1);
+
+    events.set(entryId, full);
+    before = api.requests.length;
+    await mirrorOf(cacheDir, api).sync();
+    expect(eventCalls(before)).toBe(1);
+    before = api.requests.length;
+    await mirrorOf(cacheDir, api).sync();
+    expect(eventCalls(before)).toBe(0);
+    expect(JSON.parse(readFileSync(join(cacheDir, "v1", "sessions", entryId, "events.json"), "utf8"))).toEqual(full);
+  });
+
+  it("retries a 429 with backoff that honours Retry-After", async () => {
+    sleeps.length = 0;
+    const api = fakeQoder(world);
+    api.intercept = (url, attempt) => (url.pathname.endsWith("/sessions") && attempt <= 2 ? new Response("", { status: 429, headers: { "retry-after": "2" } }) : null);
+    const statuses = await mirrorOf(tempDir(), api).sync();
+    expect(statuses.every((status) => status.error === null)).toBe(true);
+    expect(sleeps.slice(0, 2).every((ms) => ms >= 2000)).toBe(true);
+  });
+
+  it("reduces a refusal to a fixed code, so no header, body or token reaches the status", async () => {
+    const cacheDir = tempDir();
+    const api = fakeQoder(world);
+    api.intercept = () => new Response(`denied for Bearer ${TOKEN} BODY-SECRET`, { status: 401, headers: { "x-detail": TOKEN } });
+    const statuses = await mirrorOf(cacheDir, api).sync();
+    expect(statuses.map((status) => status.error)).toEqual(["unauthorised", "unauthorised"]);
+    const written = readFileSync(join(cacheDir, "v1", "status.json"), "utf8");
+    expect(written).not.toContain(TOKEN);
+    expect(written).not.toContain("BODY-SECRET");
+    expect(JSON.stringify(statuses)).not.toContain(TOKEN);
+  });
+
+  it("reads the cache offline and reports a cold cache without a token as no-credentials", async () => {
+    const cold = await mirrorOf(tempDir(), null).sync();
+    expect(cold.map((status) => status.error)).toEqual(["no-credentials", "no-credentials"]);
+    const cacheDir = tempDir();
+    await mirrorOf(cacheDir, fakeQoder(world)).sync();
+    const offline = mirrorOf(cacheDir, null);
+    expect((await offline.sync()).map((status) => [status.error, status.syncedAt])).toEqual([
+      [null, evening],
+      [null, evening],
+    ]);
+    const evidence = await offline.read();
+    expect(evidence.memory).toHaveLength(wantedMemories);
+    expect(evidence.runs.sessions).toHaveLength(164);
+  });
+
+  it("lets one writer hold the cache and recovers a lock left by a dead process", async () => {
+    const cacheDir = tempDir();
+    mkdirSync(join(cacheDir, "v1"), { recursive: true });
+    writeFileSync(join(cacheDir, "v1", "lock"), `${process.pid} other-writer`);
+    const api = fakeQoder(world);
+    await mirrorOf(cacheDir, api).sync();
+    expect(api.requests).toEqual([]);
+
+    writeFileSync(join(cacheDir, "v1", "lock"), "999999 crashed-writer");
+    const statuses = await mirrorOf(cacheDir, api).sync();
+    expect(statuses.every((status) => status.error === null)).toBe(true);
+    expect(api.requests.length).toBeGreaterThan(0);
+  });
+
+  it("prunes blobs the index no longer names", async () => {
+    const cacheDir = tempDir();
+    await mirrorOf(cacheDir, fakeQoder(world)).sync();
+    writeFileSync(join(cacheDir, "v1", "memory", "blobs", `mem_9999.${"0".repeat(64)}`), "old");
+    expect(await pruneBlobs(cacheDir)).toEqual({ kept: wantedMemories, removed: 1 });
+  });
+
+  it("keeps the token out of every printed form of a Secret", () => {
+    const secret = new Secret(TOKEN);
+    expect([String(secret), `${String(secret)}`, JSON.stringify({ secret }), inspect(secret), inspect({ secret })].join(" ")).not.toContain(TOKEN);
+    expect(secret.reveal()).toBe(TOKEN);
+  });
+});

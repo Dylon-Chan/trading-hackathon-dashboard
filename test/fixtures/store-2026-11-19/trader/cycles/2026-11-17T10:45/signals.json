@@ -1,0 +1,71 @@
+{
+  "cycle_id": "2026-11-17T10:45",
+  "proposals": [
+    {
+      "id": "orb-US.SHAZ",
+      "leg": "orb",
+      "symbol": "US.SHAZ",
+      "side": "long",
+      "entry_ref_price": 20.88,
+      "stop_price": 19.13,
+      "price": 20.88,
+      "market_cap": 774568742.64,
+      "thesis": "Stock in play (relative volume 1.81x) broke above its opening range with VWAP confirming.",
+      "invalidation": "Price reaches the stop, crosses VWAP at a half-hour check, or the session reaches the flatten time.",
+      "inputs": {
+        "range_high": 20.5,
+        "range_low": 18.5,
+        "vwap": 20.4335,
+        "atr14": 3.4985,
+        "relative_volume": 1.81
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "symbol": "US.SKHY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.CBRS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.TELWY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.MRSH",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AADX",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.PURR",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.QNT",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    },
+    {
+      "symbol": "US.SPCX",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    },
+    {
+      "symbol": "US.FPS",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    }
+  ]
+}

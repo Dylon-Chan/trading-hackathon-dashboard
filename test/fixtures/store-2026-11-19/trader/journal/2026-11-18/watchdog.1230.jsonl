@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T12:30:56-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "none", "leg": "watchdog", "reason": "Stop check clean: 2 positions (MDLN, TTWO) above stops and VWAP; no closes, no cancels, no halt.", "data": {"total_asset": 100325.195, "positions": 2, "halt": null, "day_start_equity": 100345.186}}

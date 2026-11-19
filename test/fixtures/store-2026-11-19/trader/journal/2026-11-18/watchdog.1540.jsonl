@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T15:41:19-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.MDLN", "leg": "stop-watch", "reason": "Stop check clean: MDLN 39.085 above stop 37.83 and vwap 37.90; no closes, no cancels, no halt", "data": {"total_asset": 100268.593, "positions": 1, "halt": null, "closes": 0, "cancel_open_orders": false}}

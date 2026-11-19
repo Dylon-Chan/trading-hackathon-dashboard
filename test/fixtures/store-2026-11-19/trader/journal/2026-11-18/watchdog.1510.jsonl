@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T15:11:19-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.MDLN", "leg": null, "reason": "watchdog check passed: no halt, no closes; MDLN above stop 37.83 and VWAP 37.8567", "data": {"total_asset": 100294.633, "positions": 1, "halt": null}}

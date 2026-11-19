@@ -1,0 +1,106 @@
+{
+  "cycle_id": "2026-11-18T11:15",
+  "proposals": [],
+  "skipped": [
+    {
+      "symbol": "US.NVDA",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.MU",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.NBIS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AMD",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.SNDK",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.LLY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.SKHY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.BE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.WDC",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.SPCX",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.CRWV",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AES",
+      "leg": "orb",
+      "reason": "ATR too low"
+    },
+    {
+      "symbol": "US.TSM",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.COHR",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AVGO",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.LITE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.MDLN",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    },
+    {
+      "symbol": "US.TJX",
+      "leg": "orb",
+      "reason": "price already too far past the range"
+    },
+    {
+      "symbol": "US.TTWO",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    },
+    {
+      "symbol": "US.AAOI",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    }
+  ]
+}

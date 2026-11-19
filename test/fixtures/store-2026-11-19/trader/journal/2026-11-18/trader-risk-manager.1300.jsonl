@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:02:57-05:00", "agent": "trader-risk-manager", "action": "REJECT", "symbol": "US.MDLN", "leg": "orb", "reason": "already holding this symbol", "data": {"proposal_id": "orb-US.MDLN", "cycle_id": "2026-11-18T13:00"}}

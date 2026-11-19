@@ -1,0 +1,39 @@
+{
+  "sessions": 1,
+  "cumulative_return": 0.0034518599999999733,
+  "daily_returns": {
+    "2026-11-17": 0.0034518599999999733
+  },
+  "max_drawdown": 0.0,
+  "sharpe_annualised": null,
+  "trades": {
+    "closed": 1,
+    "hit_rate": 1.0,
+    "average_win": 347.19,
+    "average_loss": null,
+    "expectancy_usd": 347.19,
+    "profit_factor": null,
+    "by_leg": {
+      "orb": {
+        "closed": 1,
+        "pnl": 347.19
+      }
+    },
+    "distinct_tickers": [
+      "US.SHAZ"
+    ]
+  },
+  "decisions": {
+    "SCOUT": 20,
+    "PROPOSE": 2,
+    "SKIP": 431,
+    "APPROVE": 1,
+    "REJECT": 0,
+    "ENTER": 1,
+    "EXIT": 1,
+    "CANCEL": 0,
+    "HALT": 14,
+    "KILL_SWITCH": 0,
+    "NOTE": 43
+  }
+}

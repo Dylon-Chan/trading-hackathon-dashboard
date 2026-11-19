@@ -1,0 +1,56 @@
+{
+  "cycle_id": "2026-11-17T11:15",
+  "proposals": [],
+  "skipped": [
+    {
+      "symbol": "US.SKHY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.CBRS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.TELWY",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.MRSH",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.AADX",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.PURR",
+      "leg": "orb",
+      "reason": "relative volume below the threshold"
+    },
+    {
+      "symbol": "US.QNT",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    },
+    {
+      "symbol": "US.SHAZ",
+      "leg": "orb",
+      "reason": "price already too far past the range"
+    },
+    {
+      "symbol": "US.SPCX",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    },
+    {
+      "symbol": "US.FPS",
+      "leg": "orb",
+      "reason": "no breakout yet"
+    }
+  ]
+}

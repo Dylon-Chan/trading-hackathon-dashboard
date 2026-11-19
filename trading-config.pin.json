@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "owner": {
+    "repo": "https://github.com/Dylon-Chan/qoder-moomoo-trading-hackathon.git",
+    "commit": "272820c0e30d70ff6d14f58a18bccaaa18dbfa42",
+    "pinnedAt": "2026-11-19T03:50:14.792Z"
+  },
+  "startEquity": 100000,
+  "calendar": {
+    "timezone": "America/New_York",
+    "sessions": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+    ],
+    "half_days": [
+      "2026-11-27"
+    ],
+    "closed": [
+      "2026-11-26"
+    ],
+    "source": "https://www.nyse.com/markets/hours-calendars"
+  },
+  "limits": [
+    {
+      "commit": "50726f53eec12a8c70db6516928f2fe3b556089a",
+      "committedAt": "2026-11-17T11:24:03+08:00",
+      "limits": {
+        "competition": {
+          "max_single_stock_pct": 0.4,
+          "max_executed_orders_per_day": 200,
+          "max_positions": 100,
+          "min_price": 1,
+          "min_market_cap": 500000000,
+          "min_distinct_tickers": 3,
+          "maintenance_margin_long": 0.4,
+          "maintenance_margin_short": 0.5
+        },
+        "design": {
+          "risk_per_trade_pct": 0.0025,
+          "max_position_pct": 0.15,
+          "max_open_positions": 8,
+          "max_gross_exposure_pct": 1,
+          "daily_loss_stop_pct": 0.01,
+          "kill_switch_drawdown_pct": 0.04,
+          "max_orders_per_day": 60,
+          "min_price": 5,
+          "min_stop_distance_pct": 0.0025,
+          "entry_slippage_pct": 0.001,
+          "flatten_et": "15:50",
+          "flatten_half_day_et": "12:50",
+          "min_liquidity_buffer_pct": 0.2,
+          "entry_windows_et": {
+            "orb": [
+              "09:45",
+              "11:30"
+            ],
+            "spy_close": [
+              "15:30",
+              "15:40"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "commit": "956e0bffb1cd75a0a35a6c4e4643e72f5f4b4b1e",
+      "committedAt": "2026-11-19T11:04:46+08:00",
+      "limits": {
+        "competition": {
+          "max_single_stock_pct": 0.4,
+          "max_executed_orders_per_day": 200,
+          "max_positions": 100,
+          "min_price": 1,
+          "min_market_cap": 500000000,
+          "min_distinct_tickers": 3,
+          "maintenance_margin_long": 0.4,
+          "maintenance_margin_short": 0.5
+        },
+        "design": {
+          "risk_per_trade_pct": 0.01,
+          "max_position_pct": 0.38,
+          "max_open_positions": 8,
+          "max_gross_exposure_pct": 1.4,
+          "daily_loss_stop_pct": 0.03,
+          "kill_switch_drawdown_pct": 0.1,
+          "max_orders_per_day": 60,
+          "min_price": 5,
+          "min_stop_distance_pct": 0.0025,
+          "entry_slippage_pct": 0.001,
+          "flatten_et": "15:50",
+          "flatten_half_day_et": "12:50",
+          "entry_window_close_half_day_et": {
+            "orb": "11:30"
+          },
+          "min_liquidity_buffer_pct": 0.2,
+          "entry_windows_et": {
+            "orb": [
+              "09:45",
+              "14:00"
+            ],
+            "spy_close": [
+              "15:30",
+              "15:40"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "strategy": {
+    "orb": {
+      "opening_range_minutes": 15,
+      "max_candidates": 6,
+      "min_price": 5,
+      "min_avg_daily_volume": 1000000,
+      "min_atr": 0.5,
+      "min_market_cap": 500000000,
+      "min_pre_market_dollar_volume": 1000000,
+      "min_relative_volume": 1,
+      "min_opening_volume_share": 0.06,
+      "max_gap_pct": 0.15,
+      "stop_atr_multiple": 0.5,
+      "max_chase_stop_fraction": 1,
+      "short_block_day_drop_pct": 0.1
+    },
+    "spy_close": {
+      "symbol": "US.SPY",
+      "stop_pct": 0.003
+    }
+  },
+  "schedules": [
+    {
+      "name": "trader-scout",
+      "template": "orchestrator",
+      "cron": "0 9 * * 1-5",
+      "timeout_ms": 1200000,
+      "message": "Cycle type: scout."
+    },
+    {
+      "name": "trader-scout-retry",
+      "template": "orchestrator",
+      "cron": "20 9 * * 1-5",
+      "timeout_ms": 1200000,
+      "message": "Cycle type: scout."
+    },
+    {
+      "name": "trader-prepare",
+      "template": "orchestrator",
+      "cron": "30 9 * * 1-5",
+      "timeout_ms": 780000,
+      "message": "Cycle type: prepare."
+    },
+    {
+      "name": "trader-entries-open",
+      "template": "orchestrator",
+      "cron": "47 9 * * 1-5",
+      "timeout_ms": 720000,
+      "message": "Cycle type: entries."
+    },
+    {
+      "name": "trader-entries-10",
+      "template": "orchestrator",
+      "cron": "0,15,30,45 10 * * 1-5",
+      "timeout_ms": 780000,
+      "message": "Cycle type: entries."
+    },
+    {
+      "name": "trader-entries-11",
+      "template": "orchestrator",
+      "cron": "0,15 11 * * 1-5",
+      "timeout_ms": 780000,
+      "message": "Cycle type: entries."
+    },
+    {
+      "name": "trader-entries-1130",
+      "template": "orchestrator",
+      "cron": "30,45 11 * * 1-5",
+      "timeout_ms": 780000,
+      "message": "Cycle type: entries."
+    },
+    {
+      "name": "trader-entries-12",
+      "template": "orchestrator",
+      "cron": "0,15,30,45 12-13 * * 1-5",
+      "timeout_ms": 780000,
+      "message": "Cycle type: entries."
+    },
+    {
+      "name": "trader-spy-close",
+      "template": "orchestrator",
+      "cron": "30 15 * * 1-5",
+      "timeout_ms": 540000,
+      "message": "Cycle type: spy_close."
+    },
+    {
+      "name": "trader-watchdog",
+      "template": "watchdog",
+      "cron": "*/15 9-15 * * 1-5",
+      "timeout_ms": 240000,
+      "message": "Run the watchdog check."
+    },
+    {
+      "name": "trader-watchdog-morning",
+      "template": "watchdog",
+      "cron": "5,10,20,25,35,40 9-15 * * 1-5",
+      "timeout_ms": 240000,
+      "message": "Run the watchdog check."
+    },
+    {
+      "name": "trader-watchdog-flatten",
+      "template": "watchdog",
+      "cron": "50,55 9-15 * * 1-5",
+      "timeout_ms": 240000,
+      "message": "Run the watchdog check."
+    },
+    {
+      "name": "trader-watchdog-flatten-half",
+      "template": "watchdog",
+      "cron": "30 16 27 11 *",
+      "timeout_ms": 240000,
+      "message": "Run the watchdog check."
+    },
+    {
+      "name": "trader-eod-report",
+      "template": "reporter",
+      "cron": "20 16 * * 1-5",
+      "timeout_ms": 900000,
+      "message": "Write the end-of-day report."
+    }
+  ],
+  "agents": [
+    {
+      "folder": "analyst",
+      "name": "trader-analyst"
+    },
+    {
+      "folder": "strategist",
+      "name": "trader-strategist"
+    },
+    {
+      "folder": "risk-manager",
+      "name": "trader-risk-manager"
+    },
+    {
+      "folder": "executor",
+      "name": "trader-executor"
+    },
+    {
+      "folder": "orchestrator",
+      "name": "trader-orchestrator"
+    },
+    {
+      "folder": "watchdog",
+      "name": "trader-watchdog"
+    },
+    {
+      "folder": "reporter",
+      "name": "trader-reporter"
+    }
+  ],
+  "agentNames": {
+    "analyst": "analyst",
+    "trader-analyst": "analyst",
+    "strategist": "strategist",
+    "trader-strategist": "strategist",
+    "risk-manager": "risk-manager",
+    "trader-risk-manager": "risk-manager",
+    "executor": "executor",
+    "trader-executor": "executor",
+    "orchestrator": "orchestrator",
+    "trader-orchestrator": "orchestrator",
+    "watchdog": "watchdog",
+    "trader-watchdog": "watchdog",
+    "reporter": "reporter",
+    "trader-reporter": "reporter"
+  },
+  "qoder": {
+    "memoryStoreId": "memstore_00vrfk2ms5c00okk54sb",
+    "templates": {
+      "analyst": "tmpl_48a75c43dd6351035bf39e8e",
+      "strategist": "tmpl_2e797f50eb1c7d718e8e90fd",
+      "risk-manager": "tmpl_a6082dc3c11ab70507f241ae",
+      "executor": "tmpl_ce7ca7395123026a267051e9",
+      "orchestrator": "tmpl_119d28a0f74901b48ce7fb84",
+      "watchdog": "tmpl_f6b1538ff89eabc80cad46c9",
+      "reporter": "tmpl_9f2307da683c40ff97380f1d"
+    },
+    "schedules": {
+      "trader-scout": "sched_39316ca0cf662d1112792604",
+      "trader-entries-open": "sched_0e356b5af273f11113716a8d",
+      "trader-entries-10": "sched_6651ffc3bf8efc5aaaaa7635",
+      "trader-entries-11": "sched_44b6538afa3d62245ef4d1b3",
+      "trader-spy-close": "sched_52f259afeec460dcffc10e59",
+      "trader-watchdog": "sched_2f7e31c1418ed34dbaa2edec",
+      "trader-eod-report": "sched_47e81ff425454a84b263ff78",
+      "trader-watchdog-flatten": "sched_ef973e2c7e5319c2b2e8e295",
+      "trader-watchdog-flatten-half": "sched_6e61433456e844865c5a324a",
+      "trader-watchdog-morning": "sched_7d0f1d4ea2c9be12b0786bc9",
+      "trader-entries-1130": "sched_91c06dda573b84061d1564fb",
+      "trader-entries-12": "sched_14b5cab45b70f65f06d5f775",
+      "trader-scout-retry": "sched_f91d98f33789836c9a72c7be",
+      "trader-prepare": "sched_cecbd54333f76f6f1ce837a5"
+    }
+  }
+}

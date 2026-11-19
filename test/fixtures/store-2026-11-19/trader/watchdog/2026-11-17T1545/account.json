@@ -1,0 +1,11 @@
+{
+  "total_asset": 100406.55,
+  "long_mv": 3324.93,
+  "short_mv": 0,
+  "positions": [
+    {"symbol": "US.SHAZ", "qty": 142, "cur_price": 23.415, "vwap": 21.84}
+  ],
+  "day_start_equity": 100000,
+  "start_equity": 100000,
+  "orders_today": 3
+}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:31:01-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": "watchdog", "reason": "Watchdog check: no halt, no closes; both positions above stops and VWAP", "data": {"total_asset": 100388.968, "positions": 2, "halt": null, "closes": [], "cancel_open_orders": false, "set_kill_switch": false}}
