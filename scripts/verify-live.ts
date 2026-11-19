@@ -16,7 +16,8 @@
 import type { Dashboard, FeatureId, FeatureViews, Panel } from "../src/contract/dashboard";
 import type { Instant } from "../src/contract/time";
 import { engineOptionsFromEnv, openEngine } from "../src/node/engine";
-import { openMirror } from "../src/node/mirror";
+import { fileStore } from "../src/node/file-store";
+import { openMirror } from "../src/portable/mirror";
 
 interface Row {
   readonly check: string;
@@ -74,7 +75,7 @@ async function main(): Promise<void> {
   const decode = (path: string): string => new TextDecoder().decode(published.get(path)?.body ?? new Uint8Array());
   const doc = JSON.parse(decode("dashboard.json")) as Dashboard;
   const raw = await openMirror({
-    cacheDir: options.cacheDir,
+    store: fileStore(options.cacheDir),
     credentials: null,
     wanted: () => false,
     detailNeeds: () => new Map(),

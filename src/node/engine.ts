@@ -6,7 +6,7 @@
  * and the refresh cadence. In front of it are two methods and a loop.
  *
  * State and who writes it:
- *   cache directory   written by the mirror only
+ *   cache directory   written by the mirror only, through `fileStore`, while this engine holds the writer lease
  *   current Published written by `refresh` only, swapped as one reference
  * A request handler reads `current()` and never waits on Qoder.
  */
@@ -21,10 +21,11 @@ import { refreshInterval } from "../core/cadence";
 import { readTradingConfig, type TradingConfig } from "../core/config";
 import { detailNeeds, executorThreadIds } from "../core/runs";
 import { isMirrored } from "../core/store";
+import { openMirror } from "../portable/mirror";
 import { pinnedConfigFile } from "../portable/pin";
 import { Published, PublishRefused } from "../portable/publish";
 import { Secret } from "../portable/secret";
-import { openMirror } from "./mirror";
+import { fileStore } from "./file-store";
 
 export interface EngineOptions {
   /** The only directory written at run time. */
@@ -54,7 +55,8 @@ export interface Engine {
    */
   current(): Published;
   /**
-   * sync → read → openBooks → deriveDashboard → publish, then swap `current`.
+   * sync → read → openBooks → deriveDashboard → publish, then swap `current`. While another process
+   * holds the writer lease, the sync is skipped and the cache is read as that writer left it.
    * Single-flight: concurrent callers share one pass. If the pass fails at any step the previous
    * publication stays current and the failure shows as a source status in the next one.
    */
@@ -62,6 +64,9 @@ export interface Engine {
   /** Refreshes until aborted, at the cadence `refreshInterval` gives. */
   run(signal: AbortSignal): Promise<void>;
 }
+
+/** A cold sync with retries can run for minutes. A crashed engine's lease goes stale after this. */
+const WRITER_LEASE_MS = 10 * 60_000;
 
 const EMPTY_EVIDENCE: RawEvidence = {
   memory: [],
@@ -91,7 +96,7 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
   const now = options.now ?? ((): Instant => Date.now() as Instant);
   const log = options.log ?? ((line: string) => console.log(line));
   const mirror = openMirror({
-    cacheDir: options.cacheDir,
+    store: fileStore(options.cacheDir),
     credentials: options.qoder === null ? null : { pat: options.qoder.pat, memoryStoreId: config.qoder.memoryStoreId },
     wanted: isMirrored,
     detailNeeds: (sessions) => detailNeeds(sessions, config),
@@ -120,7 +125,12 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
   const refresh = (): Promise<Published> => {
     inflight ??= (async () => {
       try {
-        await mirror.sync();
+        const writer = options.qoder === null ? null : await mirror.writer(WRITER_LEASE_MS);
+        try {
+          await writer?.sync();
+        } finally {
+          await writer?.release();
+        }
         state = await build(await mirror.read());
         return state.published;
       } finally {

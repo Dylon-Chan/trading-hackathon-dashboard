@@ -1,18 +1,18 @@
 /**
- * A local, verbatim mirror of the parts of Qoder the dashboard reads.
+ * A verbatim mirror of the parts of Qoder the dashboard reads, kept in a `CacheStore`.
  *
  * Owns: the Forward API's paging and auth, rate and retry behaviour, what "changed" means for
- * each collection, and the cache directory. It stores response items as received and reads only
+ * each collection, and the cache layout. It stores response items as received and reads only
  * the bookkeeping fields (ids, paths, hashes, paging). Two callbacks from `core/` tell it which
  * paths and which sessions are worth fetching. Because the bytes are kept raw, a parser fix for a
  * new data defect re-reads the cache and needs no refetch.
  *
  * Only GET is ever sent. There is no method parameter anywhere in this module.
  *
- * Cache layout (every write is temp-file-then-rename, so a reader never sees half a file):
+ * Cache layout, as store keys (`fileStore` writes each key to the file at that path):
  *
- *   <cacheDir>/v1/
- *     lock                              the single writer's pid
+ *   v1/
+ *     lock                              the single writer's lease
  *     status.json                       per-source syncedAt and last error code
  *     memory/index.json                 path → { id, sha256 }, replaced whole after a complete pass
  *     memory/blobs/<id>.<sha256>        content, never rewritten
@@ -24,22 +24,20 @@
  *     schedules.json
  */
 
-import { randomBytes } from "node:crypto";
-import { mkdir, open, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
 import { z } from "zod";
 import type { SourceStatus } from "../contract/dashboard";
 import type { Instant } from "../contract/time";
 import type { RawEvidence } from "../core/books";
 import type { DetailNeed } from "../core/runs";
 import type { StoreFile } from "../core/store";
-import type { Secret } from "../portable/secret";
+import type { Secret } from "./secret";
+import type { CacheStore, Lease } from "./store";
 
 export const QODER_FORWARD_API = "https://api.qoder.com/api/v1/forward";
 
 export interface MirrorOptions {
-  readonly cacheDir: string;
-  /** Null runs from the cache alone: a hosted read-only build, or a machine without the token. */
+  readonly store: CacheStore;
+  /** Null runs from the cache alone: a machine without the token. */
   readonly credentials: { readonly pat: Secret; readonly memoryStoreId: string } | null;
   /** From `core/store.ts`. A path that is not wanted is never downloaded. */
   readonly wanted: (path: string) => boolean;
@@ -57,13 +55,21 @@ export interface MirrorOptions {
 
 export interface Mirror {
   /**
+   * The cache's single writer. Resolves null while another writer's lease is fresh. Hold it across
+   * everything that must not interleave with another writer, and release it when done.
+   */
+  writer(ttlMs: number): Promise<MirrorWriter | null>;
+  /** Everything mirrored so far. Reads only the store, so it works offline. */
+  read(): Promise<RawEvidence>;
+}
+
+export interface MirrorWriter extends Lease {
+  /**
    * One incremental pass over both sources. Idempotent. Safe to interrupt at any point.
    * Remote failures do not throw. They come back as an error code on the source's status,
-   * and the cache keeps what it had. When another process holds the cache, the pass is skipped.
+   * and the cache keeps what it had.
    */
   sync(): Promise<readonly SourceStatus[]>;
-  /** Everything mirrored so far. Reads only the cache directory, so it works offline. */
-  read(): Promise<RawEvidence>;
 }
 
 // ── transport ────────────────────────────────────────────────────────────────────────────────
@@ -96,6 +102,13 @@ function codeFor(status: number): FailureCode {
 }
 
 const pageSchema = z.object({ data: z.array(z.unknown()), last_id: z.string().nullish(), has_more: z.boolean().nullish() });
+
+/** An abort signal that fires after `ms`. `done` clears the timer once the work it guards has finished. */
+function timeout(ms: number): { readonly signal: AbortSignal; readonly done: () => void } {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, done: () => clearTimeout(timer) };
+}
 
 class Transport {
   #inFlight = 0;
@@ -136,11 +149,12 @@ class Transport {
         await this.#sleep(Math.min(BACKOFF_CAP_MS, Math.max(exponential, retryAfterMs)));
       }
       const outcome = await this.#slot(async () => {
+        const limit = timeout(TIMEOUT_MS);
         try {
           const response = await this.#fetch(url, {
             method: "GET",
             headers: { authorization: `Bearer ${this.pat.reveal()}`, accept: "application/json" },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            signal: limit.signal,
           });
           if (!response.ok) {
             const hint = Number(response.headers.get("retry-after"));
@@ -151,6 +165,8 @@ class Transport {
           return { body };
         } catch {
           return { error: new MirrorError("unreachable", null, route), retryAfterMs: 0 };
+        } finally {
+          limit.done();
         }
       });
       if ("body" in outcome) return outcome.body;
@@ -200,9 +216,38 @@ async function pool<T>(items: readonly T[], work: (item: T) => Promise<void>): P
   if (first !== undefined) throw first;
 }
 
-// ── cache directory ──────────────────────────────────────────────────────────────────────────
+const READ_CONCURRENCY = 8;
 
-const STALE_LOCK_MS = 10 * 60_000;
+/** `work` over every item, a few at a time, results in input order. */
+async function mapConcurrently<T, R>(items: readonly T[], work: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await work(items[index] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: READ_CONCURRENCY }, worker));
+  return results;
+}
+
+// ── cache layout ─────────────────────────────────────────────────────────────────────────────
+
+const WRITER_LEASE = "v1/lock";
+const PRUNE_LEASE_MS = 60_000;
+const STATUS = "v1/status.json";
+const MEMORY_INDEX = "v1/memory/index.json";
+const BLOBS = "v1/memory/blobs/";
+const SESSIONS = "v1/sessions/";
+const SESSION_INDEX = "v1/sessions/index.json";
+const FINAL = "v1/sessions/final.json";
+const SCHEDULES = "v1/schedules.json";
+const SESSION_FILE = /^v1\/sessions\/([A-Za-z0-9_-]+)\/(threads\.json|events\.json|thread\.([A-Za-z0-9_-]+)\.events\.json)$/;
+
+const blobKey = (id: string, sha256: string): string => `${BLOBS}${id}.${sha256}`;
+const sessionKey = (sessionId: string, file: string): string => `${SESSIONS}${sessionId}/${file}`;
 
 const memoryItemSchema = z.object({ id: z.string().min(1), path: z.string(), content_sha256: z.string().regex(/^[0-9a-f]{64}$/) });
 const memoryBodySchema = z.object({ content: z.string() });
@@ -217,107 +262,28 @@ const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 type Final = z.infer<typeof finalSchema>;
 type StoredStatus = Record<SourceStatus["source"], { syncedAt: Instant | null; error: SourceStatus["error"] }>;
 
-class Cache {
-  readonly root: string;
-  constructor(cacheDir: string) {
-    this.root = join(cacheDir, "v1");
+async function readJson<T>(store: CacheStore, key: string, schema: z.ZodType<T>, fallback: T): Promise<T> {
+  const text = await store.read(key);
+  if (text === null) return fallback;
+  try {
+    const parsed = schema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : fallback;
+  } catch {
+    return fallback;
   }
+}
 
-  path(...parts: string[]): string {
-    return join(this.root, ...parts);
-  }
+function writeJson(store: CacheStore, key: string, value: unknown): Promise<void> {
+  return store.write(key, JSON.stringify(value));
+}
 
-  blob(id: string, sha256: string): string {
-    return this.path("memory", "blobs", `${id}.${sha256}`);
-  }
-
-  sessionFile(sessionId: string, file: string): string {
-    return this.path("sessions", sessionId, file);
-  }
-
-  async write(file: string, content: string): Promise<void> {
-    await mkdir(dirname(file), { recursive: true });
-    const temp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-    await writeFile(temp, content);
-    await rename(temp, file);
-  }
-
-  async writeJson(file: string, value: unknown): Promise<void> {
-    await this.write(file, JSON.stringify(value));
-  }
-
-  async readText(file: string): Promise<string | null> {
-    try {
-      return await readFile(file, "utf8");
-    } catch {
-      return null;
-    }
-  }
-
-  async readJson<T>(file: string, schema: z.ZodType<T>, fallback: T): Promise<T> {
-    const text = await this.readText(file);
-    if (text === null) return fallback;
-    try {
-      const parsed = schema.safeParse(JSON.parse(text));
-      return parsed.success ? parsed.data : fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
-  async exists(file: string): Promise<boolean> {
-    try {
-      await stat(file);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  /** One writer at a time: an `O_EXCL` lock file holding the pid. A lock whose process is gone, or that is old, is stale. */
-  async lock(): Promise<(() => Promise<void>) | null> {
-    const file = this.path("lock");
-    await mkdir(this.root, { recursive: true });
-    const token = `${process.pid} ${randomBytes(6).toString("hex")}`;
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        const handle = await open(file, "wx");
-        await handle.writeFile(token);
-        await handle.close();
-        return async () => {
-          if ((await this.readText(file)) === token) await unlink(file).catch(() => undefined);
-        };
-      } catch {
-        if (!(await this.#isStale(file))) return null;
-        await unlink(file).catch(() => undefined);
-      }
-    }
-    return null;
-  }
-
-  async #isStale(file: string): Promise<boolean> {
-    const holder = Number((await this.readText(file))?.split(" ")[0]);
-    const age = await stat(file).then(
-      (info) => Date.now() - info.mtimeMs,
-      () => Number.POSITIVE_INFINITY,
-    );
-    if (age > STALE_LOCK_MS || !Number.isInteger(holder) || holder <= 0) return true;
-    try {
-      process.kill(holder, 0);
-      return false;
-    } catch (error) {
-      return (error as NodeJS.ErrnoException).code === "ESRCH";
-    }
-  }
-
-  async status(): Promise<StoredStatus> {
-    const stored = await this.readJson(this.path("status.json"), statusSchema, {});
-    const one = (source: SourceStatus["source"]): StoredStatus[SourceStatus["source"]] => {
-      const entry = stored[source];
-      return { syncedAt: (entry?.syncedAt ?? null) as Instant | null, error: entry?.error ?? null };
-    };
-    return { "memory-store": one("memory-store"), sessions: one("sessions") };
-  }
+async function readStatus(store: CacheStore): Promise<StoredStatus> {
+  const stored = await readJson(store, STATUS, statusSchema, {});
+  const one = (source: SourceStatus["source"]): StoredStatus[SourceStatus["source"]] => {
+    const entry = stored[source];
+    return { syncedAt: (entry?.syncedAt ?? null) as Instant | null, error: entry?.error ?? null };
+  };
+  return { "memory-store": one("memory-store"), sessions: one("sessions") };
 }
 
 function statusesOf(stored: StoredStatus, hasCredentials: boolean): readonly SourceStatus[] {
@@ -330,19 +296,19 @@ function statusesOf(stored: StoredStatus, hasCredentials: boolean): readonly Sou
 const typeSchema = z.object({ type: z.string() });
 
 /**
- * Events past the last one the file holds. Each page is saved before the next is asked for, so a failure
+ * Events past the last one the log holds. Each page is saved before the next is asked for, so a failure
  * loses nothing already fetched. Returns whether the log itself says the session stopped: its last
  * session-level status is not `running`. A listing that says `idle` is not trusted alone, because a log
  * marked final is never fetched again.
  */
-async function extendEvents(cache: Cache, transport: Transport, file: string, path: string, route: string): Promise<boolean> {
-  let events = await cache.readJson(file, z.array(z.unknown()), []);
+async function extendEvents(store: CacheStore, transport: Transport, key: string, path: string, route: string): Promise<boolean> {
+  let events = await readJson(store, key, z.array(z.unknown()), []);
   const last = idSchema.safeParse(events.at(-1));
-  if (events.length === 0) await cache.writeJson(file, events);
+  if (events.length === 0) await writeJson(store, key, events);
   for await (const page of transport.pages(path, {}, route, last.success ? last.data.id : null)) {
     if (page.length === 0) continue;
     events = [...events, ...page];
-    await cache.writeJson(file, events);
+    await writeJson(store, key, events);
   }
   const statuses = events.flatMap((event) => {
     const parsed = typeSchema.safeParse(event);
@@ -353,8 +319,7 @@ async function extendEvents(cache: Cache, transport: Transport, file: string, pa
 }
 
 export function openMirror(options: MirrorOptions): Mirror {
-  const cache = new Cache(options.cacheDir);
-  const credentials = options.credentials;
+  const { store, credentials } = options;
   const transport =
     credentials === null
       ? null
@@ -371,24 +336,25 @@ export function openMirror(options: MirrorOptions): Mirror {
       const parsed = memoryItemSchema.safeParse(item);
       return parsed.success && SAFE_ID.test(parsed.data.id) && options.wanted(parsed.data.path) ? [parsed.data] : [];
     });
-    const missing: typeof listed = [];
-    for (const item of listed) if (!(await cache.exists(cache.blob(item.id, item.content_sha256)))) missing.push(item);
+    const held = new Set(await store.list(BLOBS));
+    const missing = listed.filter((item) => !held.has(blobKey(item.id, item.content_sha256)));
     await pool(missing, async (item) => {
       const body = memoryBodySchema.safeParse(await api.get(`${listPath}/${item.id}`, {}, "/memory_stores/{store}/memories/{id}"));
       if (!body.success) throw new MirrorError("unreachable", 200, "/memory_stores/{store}/memories/{id}");
-      await cache.write(cache.blob(item.id, item.content_sha256), body.data.content);
+      await store.write(blobKey(item.id, item.content_sha256), body.data.content);
     });
-    await cache.writeJson(
-      cache.path("memory", "index.json"),
-      Object.fromEntries(listed.map((item) => [item.path, { id: item.id, sha256: item.content_sha256 }])),
-    );
+    await writeJson(store, MEMORY_INDEX, Object.fromEntries(listed.map((item) => [item.path, { id: item.id, sha256: item.content_sha256 }])));
   }
 
   async function syncSessions(api: Transport): Promise<void> {
     const items = await api.list("/sessions", {}, "/sessions");
-    await cache.writeJson(cache.path("sessions", "index.json"), items);
-    const final: Final = await cache.readJson(cache.path("sessions", "final.json"), finalSchema, {});
+    await writeJson(store, SESSION_INDEX, items);
+    const final: Final = await readJson(store, FINAL, finalSchema, {});
+    let saving = Promise.resolve();
+    // Saved after each session, in call order, so an invocation killed mid-pass keeps what it finished.
+    const saveFinal = (): Promise<void> => (saving = saving.then(() => writeJson(store, FINAL, final)));
     const needs = options.detailNeeds(items);
+    const started = new Set(await store.list(SESSIONS));
     const work: { id: string; need: DetailNeed; startedEvents: boolean }[] = [];
     for (const item of items) {
       const parsed = idSchema.safeParse(item);
@@ -396,31 +362,31 @@ export function openMirror(options: MirrorOptions): Mirror {
       const id = parsed.data.id;
       const need = needs.get(id);
       if (need === undefined) continue;
-      work.push({ id, need, startedEvents: await cache.exists(cache.sessionFile(id, "events.json")) });
+      work.push({ id, need, startedEvents: started.has(sessionKey(id, "events.json")) });
     }
 
     await pool(work, async ({ id, need, startedEvents }) => {
-      const done = final[id] ?? {};
+      const done = { ...final[id] };
       const gone = (error: unknown): boolean => error instanceof MirrorError && error.code === "not-found";
       try {
         if (need.threads && done.threads !== true) {
           const threads = await api.list(`/sessions/${id}/threads`, {}, "/sessions/{id}/threads");
-          await cache.writeJson(cache.sessionFile(id, "threads.json"), threads);
+          await writeJson(store, sessionKey(id, "threads.json"), threads);
           if (need.settled) done.threads = true;
         }
         let logStopped = need.settled;
         if ((need.events || startedEvents) && done.events !== true) {
-          logStopped = await extendEvents(cache, api, cache.sessionFile(id, "events.json"), `/sessions/${id}/events`, "/sessions/{id}/events");
+          logStopped = await extendEvents(store, api, sessionKey(id, "events.json"), `/sessions/${id}/events`, "/sessions/{id}/events");
           if (need.settled && logStopped) done.events = true;
         }
         if (need.threadEvents && done.threadEvents !== true) {
-          const threads = await cache.readJson(cache.sessionFile(id, "threads.json"), z.array(z.unknown()), []);
+          const threads = await readJson(store, sessionKey(id, "threads.json"), z.array(z.unknown()), []);
           for (const threadId of options.executorThreads(threads)) {
             if (!SAFE_ID.test(threadId)) continue;
             await extendEvents(
-              cache,
+              store,
               api,
-              cache.sessionFile(id, `thread.${threadId}.events.json`),
+              sessionKey(id, `thread.${threadId}.events.json`),
               `/sessions/${id}/threads/${threadId}/events`,
               "/sessions/{id}/threads/{thread}/events",
             );
@@ -431,12 +397,16 @@ export function openMirror(options: MirrorOptions): Mirror {
         if (!gone(error)) throw error;
         Object.assign(done, { threads: true, events: true, threadEvents: true });
       } finally {
-        if (Object.keys(done).length > 0) final[id] = done;
+        const before = final[id] ?? {};
+        if (done.threads !== before.threads || done.events !== before.events || done.threadEvents !== before.threadEvents) {
+          final[id] = done;
+          await saveFinal();
+        }
       }
-    }).finally(() => cache.writeJson(cache.path("sessions", "final.json"), final));
+    });
 
     const schedules = await api.list("/schedules", {}, "/schedules");
-    await cache.writeJson(cache.path("schedules.json"), schedules);
+    await writeJson(store, SCHEDULES, schedules);
   }
 
   async function syncSource(source: SourceStatus["source"], run: () => Promise<void>, stored: StoredStatus): Promise<void> {
@@ -449,82 +419,79 @@ export function openMirror(options: MirrorOptions): Mirror {
     }
   }
 
+  async function sync(): Promise<readonly SourceStatus[]> {
+    const stored = await readStatus(store);
+    if (transport === null || credentials === null) return statusesOf(stored, false);
+    await syncSource("memory-store", () => syncMemory(transport, credentials.memoryStoreId), stored);
+    await syncSource("sessions", () => syncSessions(transport), stored);
+    await writeJson(store, STATUS, stored);
+    return statusesOf(stored, true);
+  }
+
   return {
-    async sync() {
-      const stored = await cache.status();
-      if (transport === null || credentials === null) return statusesOf(stored, false);
-      const release = await cache.lock();
-      if (release === null) return statusesOf(stored, true);
-      try {
-        await syncSource("memory-store", () => syncMemory(transport, credentials.memoryStoreId), stored);
-        await syncSource("sessions", () => syncSessions(transport), stored);
-        await cache.writeJson(cache.path("status.json"), stored);
-        return statusesOf(stored, true);
-      } finally {
-        await release();
-      }
+    async writer(ttlMs) {
+      const lease = await store.lease(WRITER_LEASE, ttlMs);
+      return lease === null ? null : { sync, release: () => lease.release() };
     },
 
     async read() {
-      const index = await cache.readJson(cache.path("memory", "index.json"), memoryIndexSchema, {});
-      const memory: StoreFile[] = [];
-      for (const [path, { id, sha256 }] of Object.entries(index)) {
-        const content = await cache.readText(cache.blob(id, sha256));
-        if (content !== null) memory.push({ path, content });
-      }
-      const sessions = await cache.readJson(cache.path("sessions", "index.json"), z.array(z.unknown()), []);
+      const index = Object.entries(await readJson(store, MEMORY_INDEX, memoryIndexSchema, {}));
+      const memory = (
+        await mapConcurrently(index, async ([path, { id, sha256 }]): Promise<StoreFile | null> => {
+          const content = await store.read(blobKey(id, sha256));
+          return content === null ? null : { path, content };
+        })
+      ).filter((file) => file !== null);
+
+      const files = (await store.list(SESSIONS)).flatMap((key) => {
+        const match = SESSION_FILE.exec(key);
+        return match === null ? [] : [{ key, id: match[1] as string, file: match[2] as string, threadId: match[3] ?? null }];
+      });
+      files.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      const contents = await mapConcurrently(files, (file) => readJson(store, file.key, z.array(z.unknown()), []));
       const threads = new Map<string, unknown>();
       const events = new Map<string, readonly unknown[]>();
       const threadEvents = new Map<string, Map<string, readonly unknown[]>>();
-      const sessionDirs = await readdir(cache.path("sessions"), { withFileTypes: true }).catch(() => []);
-      for (const dir of sessionDirs) {
-        if (!dir.isDirectory()) continue;
-        const id = dir.name;
-        for (const file of await readdir(cache.path("sessions", id)).catch(() => [] as string[])) {
-          if (file.endsWith(".tmp")) continue;
-          const items = await cache.readJson(cache.sessionFile(id, file), z.array(z.unknown()), []);
-          if (file === "threads.json") threads.set(id, items);
-          else if (file === "events.json") events.set(id, items);
-          else {
-            const threadId = /^thread\.([A-Za-z0-9_-]+)\.events\.json$/.exec(file)?.[1];
-            if (threadId === undefined) continue;
-            const byThread = threadEvents.get(id) ?? new Map<string, readonly unknown[]>();
-            byThread.set(threadId, items);
-            threadEvents.set(id, byThread);
-          }
+      files.forEach(({ id, file, threadId }, position) => {
+        const items = contents[position] ?? [];
+        if (file === "threads.json") threads.set(id, items);
+        else if (file === "events.json") events.set(id, items);
+        else if (threadId !== null) {
+          const byThread = threadEvents.get(id) ?? new Map<string, readonly unknown[]>();
+          byThread.set(threadId, items);
+          threadEvents.set(id, byThread);
         }
-      }
+      });
       return {
         memory,
         runs: {
-          sessions,
+          sessions: await readJson(store, SESSION_INDEX, z.array(z.unknown()), []),
           threads,
           events,
           threadEvents,
-          schedules: await cache.readJson(cache.path("schedules.json"), z.array(z.unknown()), []),
+          schedules: await readJson(store, SCHEDULES, z.array(z.unknown()), []),
         },
-        sources: statusesOf(await cache.status(), credentials !== null),
+        sources: statusesOf(await readStatus(store), credentials !== null),
       };
     },
   };
 }
 
-/** `pnpm cache:prune`: deletes memory blobs the index no longer points to. Takes the writer lock. */
-export async function pruneBlobs(cacheDir: string): Promise<{ readonly kept: number; readonly removed: number } | null> {
-  const cache = new Cache(cacheDir);
-  const release = await cache.lock();
-  if (release === null) return null;
+/** `pnpm cache:prune`: deletes memory blobs the index no longer points to. Null while a writer holds the cache. */
+export async function pruneBlobs(store: CacheStore): Promise<{ readonly kept: number; readonly removed: number } | null> {
+  const lease = await store.lease(WRITER_LEASE, PRUNE_LEASE_MS);
+  if (lease === null) return null;
   try {
-    const index = await cache.readJson(cache.path("memory", "index.json"), memoryIndexSchema, {});
-    const referenced = new Set(Object.values(index).map(({ id, sha256 }) => `${id}.${sha256}`));
+    const index = await readJson(store, MEMORY_INDEX, memoryIndexSchema, {});
+    const referenced = new Set(Object.values(index).map(({ id, sha256 }) => blobKey(id, sha256)));
     let removed = 0;
-    for (const file of await readdir(cache.path("memory", "blobs")).catch(() => [] as string[])) {
-      if (referenced.has(file)) continue;
-      await unlink(cache.path("memory", "blobs", file));
+    for (const key of await store.list(BLOBS)) {
+      if (referenced.has(key)) continue;
+      await store.remove(key);
       removed += 1;
     }
     return { kept: referenced.size, removed };
   } finally {
-    await release();
+    await lease.release();
   }
 }

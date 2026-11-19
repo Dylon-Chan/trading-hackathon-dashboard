@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { openBooks } from "../src/core/books";
 import { detailNeeds, executorThreadIds } from "../src/core/runs";
 import { isMirrored } from "../src/core/store";
-import { openMirror, pruneBlobs, type Mirror } from "../src/node/mirror";
+import type { SourceStatus } from "../src/contract/dashboard";
+import { fileStore } from "../src/node/file-store";
+import { openMirror, pruneBlobs, type Mirror } from "../src/portable/mirror";
 import { Secret } from "../src/portable/secret";
 import { fakeQoder, worldFrom, type FakeQoder } from "./helpers/fake-qoder";
 import { at, fixtureEvidence, pinnedConfig } from "./helpers/fixtures";
@@ -30,7 +32,7 @@ const sleeps: number[] = [];
 
 function mirrorOf(cacheDir: string, api: FakeQoder | null): Mirror {
   return openMirror({
-    cacheDir,
+    store: fileStore(cacheDir),
     credentials: api === null ? null : { pat: new Secret(TOKEN), memoryStoreId: config.qoder.memoryStoreId },
     wanted: isMirrored,
     detailNeeds: (sessions) => detailNeeds(sessions, config),
@@ -44,6 +46,16 @@ function mirrorOf(cacheDir: string, api: FakeQoder | null): Mirror {
   });
 }
 
+async function sync(mirror: Mirror): Promise<readonly SourceStatus[]> {
+  const writer = await mirror.writer(60_000);
+  if (writer === null) throw new Error("another writer holds the cache");
+  try {
+    return await writer.sync();
+  } finally {
+    await writer.release();
+  }
+}
+
 const world = worldFrom(fixtureEvidence());
 const wantedMemories = world.memories.filter((memory) => isMirrored(memory.path)).length;
 const isContentFetch = (url: URL): boolean => /\/memories\/[^/]+$/.test(url.pathname);
@@ -53,7 +65,7 @@ describe("mirror", () => {
   it("downloads every wanted file once, and nothing on the second sync", async () => {
     const api = fakeQoder(world);
     const mirror = mirrorOf(tempDir(), api);
-    const first = await mirror.sync();
+    const first = await sync(mirror);
     expect(first.map((status) => [status.source, status.error, status.syncedAt])).toEqual([
       ["memory-store", null, evening],
       ["sessions", null, evening],
@@ -62,7 +74,7 @@ describe("mirror", () => {
     expect(api.requests.filter((request) => isDetailFetch(request.url)).length).toBeGreaterThan(164);
 
     const before = api.requests.length;
-    await mirror.sync();
+    await sync(mirror);
     const second = api.requests.slice(before);
     expect(second.filter((request) => isContentFetch(request.url) || isDetailFetch(request.url))).toEqual([]);
     expect(second.map((request) => request.url.pathname.replace(/^\/api\/v1\/forward/, "").replace(/\/memory_stores\/[^/]+/, "/memory_stores/{store}"))).toEqual(
@@ -72,7 +84,7 @@ describe("mirror", () => {
 
   it("sends only GET, with no body, never more than four at a time", async () => {
     const api = fakeQoder(world);
-    await mirrorOf(tempDir(), api).sync();
+    await sync(mirrorOf(tempDir(), api));
     expect(new Set(api.requests.map((request) => request.method))).toEqual(new Set(["GET"]));
     expect(api.requests.some((request) => request.hasBody)).toBe(false);
     expect(api.maxInFlight()).toBeLessThanOrEqual(4);
@@ -81,7 +93,7 @@ describe("mirror", () => {
 
   it("serves the same books from the mirrored envelopes as from the fixtures directly", async () => {
     const cacheDir = tempDir();
-    await mirrorOf(cacheDir, fakeQoder(world)).sync();
+    await sync(mirrorOf(cacheDir, fakeQoder(world)));
     const mirrored = openBooks(await mirrorOf(cacheDir, null).read(), config, evening);
     const direct = openBooks(fixtureEvidence(), config, evening);
     expect(mirrored.trades).toEqual(direct.trades);
@@ -98,13 +110,13 @@ describe("mirror", () => {
       contentFetches += 1;
       return contentFetches > 20 ? new Response("upstream down", { status: 503 }) : null;
     };
-    const interrupted = await mirrorOf(cacheDir, api).sync();
+    const interrupted = await sync(mirrorOf(cacheDir, api));
     expect(interrupted.find((status) => status.source === "memory-store")).toMatchObject({ error: "unreachable", syncedAt: null });
     const served = new Set(api.requests.filter((request) => isContentFetch(request.url)).slice(0, 20).map((request) => request.url.pathname));
 
     api.intercept = () => null;
     const before = api.requests.length;
-    const resumed = await mirrorOf(cacheDir, api).sync();
+    const resumed = await sync(mirrorOf(cacheDir, api));
     expect(resumed.find((status) => status.source === "memory-store")?.error).toBeNull();
     const refetched = api.requests.slice(before).filter((request) => isContentFetch(request.url));
     expect(refetched.some((request) => served.has(request.url.pathname))).toBe(false);
@@ -116,14 +128,14 @@ describe("mirror", () => {
     const api = fakeQoder(world);
     const entryId = "sess_00vvxam40yxvk8up84yk";
     api.intercept = (url) => (url.pathname.endsWith(`/sessions/${entryId}/events`) && url.searchParams.has("after_id") ? new Response("", { status: 500 }) : null);
-    const interrupted = await mirrorOf(cacheDir, api).sync();
+    const interrupted = await sync(mirrorOf(cacheDir, api));
     expect(interrupted.find((status) => status.source === "sessions")?.error).toBe("unreachable");
     const partial = JSON.parse(readFileSync(join(cacheDir, "v1", "sessions", entryId, "events.json"), "utf8")) as { id: string }[];
     expect(partial).toHaveLength(100);
 
     api.intercept = () => null;
     const before = api.requests.length;
-    await mirrorOf(cacheDir, api).sync();
+    await sync(mirrorOf(cacheDir, api));
     const resumedEvents = api.requests.slice(before).filter((request) => request.url.pathname.endsWith(`/sessions/${entryId}/events`));
     expect(resumedEvents.map((request) => request.url.searchParams.get("after_id"))).toEqual([partial.at(-1)?.id]);
     const full = JSON.parse(readFileSync(join(cacheDir, "v1", "sessions", entryId, "events.json"), "utf8")) as unknown[];
@@ -138,17 +150,17 @@ describe("mirror", () => {
     events.set(entryId, full.slice(0, -1));
     const api = fakeQoder({ ...world, events });
     const eventCalls = (from: number): number => api.requests.slice(from).filter((request) => request.url.pathname.endsWith(`/sessions/${entryId}/events`)).length;
-    await mirrorOf(cacheDir, api).sync();
+    await sync(mirrorOf(cacheDir, api));
     let before = api.requests.length;
-    await mirrorOf(cacheDir, api).sync();
+    await sync(mirrorOf(cacheDir, api));
     expect(eventCalls(before)).toBe(1);
 
     events.set(entryId, full);
     before = api.requests.length;
-    await mirrorOf(cacheDir, api).sync();
+    await sync(mirrorOf(cacheDir, api));
     expect(eventCalls(before)).toBe(1);
     before = api.requests.length;
-    await mirrorOf(cacheDir, api).sync();
+    await sync(mirrorOf(cacheDir, api));
     expect(eventCalls(before)).toBe(0);
     expect(JSON.parse(readFileSync(join(cacheDir, "v1", "sessions", entryId, "events.json"), "utf8"))).toEqual(full);
   });
@@ -157,7 +169,7 @@ describe("mirror", () => {
     sleeps.length = 0;
     const api = fakeQoder(world);
     api.intercept = (url, attempt) => (url.pathname.endsWith("/sessions") && attempt <= 2 ? new Response("", { status: 429, headers: { "retry-after": "2" } }) : null);
-    const statuses = await mirrorOf(tempDir(), api).sync();
+    const statuses = await sync(mirrorOf(tempDir(), api));
     expect(statuses.every((status) => status.error === null)).toBe(true);
     expect(sleeps.slice(0, 2).every((ms) => ms >= 2000)).toBe(true);
   });
@@ -166,7 +178,7 @@ describe("mirror", () => {
     const cacheDir = tempDir();
     const api = fakeQoder(world);
     api.intercept = () => new Response(`denied for Bearer ${TOKEN} BODY-SECRET`, { status: 401, headers: { "x-detail": TOKEN } });
-    const statuses = await mirrorOf(cacheDir, api).sync();
+    const statuses = await sync(mirrorOf(cacheDir, api));
     expect(statuses.map((status) => status.error)).toEqual(["unauthorised", "unauthorised"]);
     const written = readFileSync(join(cacheDir, "v1", "status.json"), "utf8");
     expect(written).not.toContain(TOKEN);
@@ -175,12 +187,12 @@ describe("mirror", () => {
   });
 
   it("reads the cache offline and reports a cold cache without a token as no-credentials", async () => {
-    const cold = await mirrorOf(tempDir(), null).sync();
+    const cold = await sync(mirrorOf(tempDir(), null));
     expect(cold.map((status) => status.error)).toEqual(["no-credentials", "no-credentials"]);
     const cacheDir = tempDir();
-    await mirrorOf(cacheDir, fakeQoder(world)).sync();
+    await sync(mirrorOf(cacheDir, fakeQoder(world)));
     const offline = mirrorOf(cacheDir, null);
-    expect((await offline.sync()).map((status) => [status.error, status.syncedAt])).toEqual([
+    expect((await sync(offline)).map((status) => [status.error, status.syncedAt])).toEqual([
       [null, evening],
       [null, evening],
     ]);
@@ -194,20 +206,20 @@ describe("mirror", () => {
     mkdirSync(join(cacheDir, "v1"), { recursive: true });
     writeFileSync(join(cacheDir, "v1", "lock"), `${process.pid} other-writer`);
     const api = fakeQoder(world);
-    await mirrorOf(cacheDir, api).sync();
+    expect(await mirrorOf(cacheDir, api).writer(60_000)).toBeNull();
     expect(api.requests).toEqual([]);
 
     writeFileSync(join(cacheDir, "v1", "lock"), "999999 crashed-writer");
-    const statuses = await mirrorOf(cacheDir, api).sync();
+    const statuses = await sync(mirrorOf(cacheDir, api));
     expect(statuses.every((status) => status.error === null)).toBe(true);
     expect(api.requests.length).toBeGreaterThan(0);
   });
 
   it("prunes blobs the index no longer names", async () => {
     const cacheDir = tempDir();
-    await mirrorOf(cacheDir, fakeQoder(world)).sync();
+    await sync(mirrorOf(cacheDir, fakeQoder(world)));
     writeFileSync(join(cacheDir, "v1", "memory", "blobs", `mem_9999.${"0".repeat(64)}`), "old");
-    expect(await pruneBlobs(cacheDir)).toEqual({ kept: wantedMemories, removed: 1 });
+    expect(await pruneBlobs(fileStore(cacheDir))).toEqual({ kept: wantedMemories, removed: 1 });
   });
 
   it("keeps the token out of every printed form of a Secret", () => {
