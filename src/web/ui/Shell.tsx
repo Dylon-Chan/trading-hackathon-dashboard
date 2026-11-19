@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type 
 import type { SessionDate } from "../../contract/time";
 import { useDashboard, useNow, useSelectedDate } from "../data";
 import { formatDay } from "../format";
-import { DELAY, DURATION, EASE, SPRING, useStart } from "../motion";
+import { DELAY, DURATION, EASE, SPRING, usePollToken, useStart } from "../motion";
 import { PAGES, type PageId, type PageSpec } from "../pages";
 import { hrefFor, useRoute } from "../route";
 import { dataChip, daysWithData, type ChipTone } from "../session";
@@ -112,12 +112,16 @@ function Title({ text }: { readonly text: string }): ReactNode {
 function DataChip(): ReactNode {
   const { data: doc, unreachable } = useDashboard();
   const now = useNow(15);
+  const poll = usePollToken();
   if (doc === null) return null;
   const { tone, ageSeconds } = dataChip(doc, now, unreachable);
   const synced = ageSeconds === null ? null : ((now - ageSeconds * 1000) as typeof now);
   return (
     <p className={styles["chip"]} role="status" title={CHIP_NAMES[tone]}>
-      <span className={styles["dot"]} data-tone={tone} aria-hidden="true" />
+      <span className={styles["dotBox"]} aria-hidden="true">
+        <span className={styles["dot"]} data-tone={tone} />
+        {poll === 0 ? null : <span key={poll} className={styles["ring"]} data-tone={tone} />}
+      </span>
       <span className="sr-only">{CHIP_NAMES[tone]}, updated </span>
       {synced === null ? "No sync yet" : <Age since={synced} />}
     </p>

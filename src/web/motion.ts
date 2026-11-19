@@ -189,12 +189,16 @@ export function useLive(value: number, text: string = String(value)): Live {
   return { token: next.token, direction: next.direction };
 }
 
-/** The same rule for a signal with no figure behind it, such as the ring on the header's dot. */
-export function usePollToken(): number {
-  const { epoch } = useFeed();
-  const [held, setHeld] = useState({ epoch, token: 0 });
-  if (held.epoch !== epoch) setHeld({ epoch, token: held.token + 1 });
+/** Counts the times `key` changed after the first render. Nothing fires on mount, so a signal keyed on it never plays for a value that was already there. */
+export function useChangeToken(key: string | number | null): number {
+  const [held, setHeld] = useState({ key, token: 0 });
+  if (held.key !== key) setHeld({ key, token: held.token + 1 });
   return held.token;
+}
+
+/** One for each document a poll delivers, for a signal with no figure behind it, such as the ring on the header's dot. */
+export function usePollToken(): number {
+  return useChangeToken(useFeed().epoch);
 }
 
 // ── Tweened figures ─────────────────────────────────────────────────────────────────────────────

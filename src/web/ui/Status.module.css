@@ -5,6 +5,47 @@
   min-width: 0;
 }
 
+.lampDisc {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+/* One ring per beat, then nothing. It starts invisible, so a reader who asked for less motion never sees it. */
+.pulse {
+  position: absolute;
+  inset: 0;
+  background: var(--idle);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: lamp-ring var(--m-draw) var(--ease-out) 1;
+}
+
+.pulse[data-tone='ok'] {
+  background: var(--gain);
+}
+
+.pulse[data-tone='watch'] {
+  background: var(--warn);
+}
+
+.pulse[data-tone='tripped'] {
+  background: var(--loss);
+}
+
+@keyframes lamp-ring {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
 .disc {
   flex: none;
   width: 12px;

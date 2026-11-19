@@ -181,6 +181,8 @@ button.item {
   align-items: center;
   gap: var(--s-2);
   height: 40px;
+  /* Wide enough for the longest age it prints, so a refresh never moves the day pills beside it. */
+  min-width: 136px;
   padding: 0 var(--s-4);
   font-size: var(--t-label);
   font-weight: 500;
@@ -189,6 +191,47 @@ button.item {
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
   box-shadow: var(--elev-1);
+}
+
+.dotBox {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+/* One ring each time a poll returns a new document. It starts invisible, so reduced motion shows nothing. */
+.ring {
+  position: absolute;
+  inset: 0;
+  background: var(--idle);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: chip-ring var(--m-draw) var(--ease-out) 1;
+}
+
+.ring[data-tone='live'] {
+  background: var(--gain);
+}
+
+.ring[data-tone='stale'] {
+  background: var(--warn);
+}
+
+.ring[data-tone='unreachable'] {
+  background: var(--loss);
+}
+
+@keyframes chip-ring {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
 }
 
 .dot {

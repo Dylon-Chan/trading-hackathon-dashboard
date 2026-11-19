@@ -5,8 +5,10 @@ import { TipHead, TipRow, ChartTable } from "../charts/Tooltip";
 import { formatDay, formatNumber } from "../format";
 import { AGENT_LABELS } from "../labels";
 import type { PanelComponent } from "../panels";
-import { Card, DataTable, Stat } from "../ui";
+import { Card, DataTable, Num, Stat } from "../ui";
 import styles from "./Panels.module.css";
+
+const formatCredits = (value: number): string => formatNumber(value, 1);
 
 export const CreditsPanel: PanelComponent<"credits"> = ({ view, span, rows, error }) => {
   const bars: readonly Bar[] = view.byDay.map((day) => ({
@@ -28,11 +30,13 @@ export const CreditsPanel: PanelComponent<"credits"> = ({ view, span, rows, erro
   return (
     <Card title={FEATURES.credits.title} span={span} rows={rows} error={error}>
       <Stat label="Total" size="hero">
-        {formatNumber(view.total, 1)}
+        <Num value={view.total} format={formatCredits} flash="neutral" />
       </Stat>
       <div className={styles["split"]}>
-        <Stat label="Per closed trade">{view.perClosedTrade === null ? "—" : formatNumber(view.perClosedTrade, 1)}</Stat>
-        <Stat label="Setup checks">{formatNumber(view.setupChecks, 1)}</Stat>
+        <Stat label="Per closed trade">{view.perClosedTrade === null ? "—" : <Num value={view.perClosedTrade} format={formatCredits} flash="neutral" />}</Stat>
+        <Stat label="Setup checks">
+          <Num value={view.setupChecks} format={formatCredits} flash="neutral" />
+        </Stat>
       </div>
       <BarChart bars={bars} height={170} label="Credits per day" />
       <ul className={styles["list"]} aria-label="Credits per agent">

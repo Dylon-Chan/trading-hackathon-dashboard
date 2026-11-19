@@ -4,7 +4,7 @@ import { HopLegend, HopStrip, StackedBars } from "../charts/HopStrip";
 import { hopName, hopSeries } from "../charts/hops";
 import { formatClock, formatNumber, formatSeconds } from "../format";
 import type { PanelComponent } from "../panels";
-import { Card, DataTable, Stat } from "../ui";
+import { Card, DataTable, Num, Stat } from "../ui";
 import styles from "./Panels.module.css";
 
 type HopRow = Hop & { readonly medianSeconds: number | null; readonly n: number };
@@ -33,7 +33,7 @@ export const LatencyPanel: PanelComponent<"latency"> = ({ view, doc, span, rows,
   );
   return (
     <Card title={FEATURES.latency.title} span={span} rows={rows} error={error}>
-      <Stat label={`Session start to order, n = ${view.endToEnd.n}`}>{view.endToEnd.medianSeconds === null ? "—" : formatSeconds(view.endToEnd.medianSeconds)}</Stat>
+      <Stat label={`Session start to order, n = ${view.endToEnd.n}`}>{view.endToEnd.medianSeconds === null ? "—" : <Num value={view.endToEnd.medianSeconds} format={formatSeconds} flash="neutral" />}</Stat>
       <HopLegend />
       <HopStrip medians={view.medians} />
       <StackedBars rows={cycles.map(({ cycle, parts }) => ({ label: formatClock(cycle.startedAt, doc.calendar.timezone), parts }))} />

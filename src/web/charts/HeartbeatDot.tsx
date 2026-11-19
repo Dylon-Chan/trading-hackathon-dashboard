@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { heartbeatState, type Heartbeat, type HeartbeatState } from "../../contract/dashboard";
 import { useNow } from "../data";
+import { useChangeToken } from "../motion";
 import { Age } from "../ui/Text";
 import { StatusLamp, type LampTone } from "../ui/Status";
 
@@ -15,8 +16,9 @@ const WORDS: Readonly<Record<HeartbeatState, { readonly tone: LampTone; readonly
 export function HeartbeatDot({ heartbeat }: { readonly heartbeat: Heartbeat }): ReactNode {
   const now = useNow(15);
   const { tone, word } = WORDS[heartbeatState(heartbeat, now)];
+  const beat = useChangeToken(heartbeat.lastBeatAt);
   return (
-    <StatusLamp tone={tone}>
+    <StatusLamp tone={tone} pulse={tone === "ok" ? beat : 0}>
       {word}
       {heartbeat.lastBeatAt === null ? null : (
         <>

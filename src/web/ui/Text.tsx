@@ -33,7 +33,8 @@ export function Signed({ value, format }: { readonly value: number | null; reado
 }
 
 /** A signed figure that counts to its value. Its colour follows the sign it ends on. */
-export function SignedNum({ value, format, flash }: { readonly value: number; readonly format: SignedFormat; readonly flash?: Flash | undefined }): ReactNode {
+export function SignedNum({ value, format, flash }: { readonly value: number | null; readonly format: SignedFormat; readonly flash?: Flash | undefined }): ReactNode {
+  if (value === null) return <span className={styles["none"]}>{"—"}</span>;
   const { direction } = formatSigned(value, format);
   return (
     <span className={cx(direction === 1 && styles["gain"], direction === -1 && styles["loss"])}>

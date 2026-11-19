@@ -4,11 +4,14 @@ import styles from "./Status.module.css";
 
 export type LampTone = "ok" | "watch" | "tripped" | "idle";
 
-/** A lamp reports state. It is never a control. */
-export function StatusLamp({ tone, children }: { readonly tone: LampTone; readonly children: ReactNode }): ReactNode {
+/** A lamp reports state. It is never a control. A new `pulse` token sends one soft ring out from the disc. */
+export function StatusLamp({ tone, pulse = 0, children }: { readonly tone: LampTone; readonly pulse?: number; readonly children: ReactNode }): ReactNode {
   return (
     <span className={styles["lamp"]}>
-      <span className={styles["disc"]} data-tone={tone} aria-hidden="true" />
+      <span className={styles["lampDisc"]}>
+        <span className={styles["disc"]} data-tone={tone} aria-hidden="true" />
+        {pulse === 0 ? null : <span key={pulse} className={styles["pulse"]} data-tone={tone} aria-hidden="true" />}
+      </span>
       <span>{children}</span>
     </span>
   );

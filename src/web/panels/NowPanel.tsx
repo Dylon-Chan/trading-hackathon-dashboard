@@ -3,6 +3,7 @@ import { assertNever } from "../../contract/assert";
 import type { Dashboard } from "../../contract/dashboard";
 import type { Instant } from "../../contract/time";
 import { useNow } from "../data";
+import { useChangeToken } from "../motion";
 import { formatCountdown, formatDay, formatNumber, formatRatio, formatWeekdayClock } from "../format";
 import { nextRun, nowFigures, type NextRun } from "../now";
 import type { Span } from "../pages";
@@ -91,6 +92,7 @@ export function NowPanel({ doc, span }: { readonly doc: Dashboard; readonly span
   const now = useNow(1);
   const { equity, today, exposure, heartbeat } = nowFigures(doc);
   const run = heartbeat === null ? null : nextRun(heartbeat, now);
+  const beat = useChangeToken(heartbeat?.lastBeatAt ?? null);
   return (
     <Card hero label="Now" span={span}>
       <div className={styles["strip"]}>
@@ -134,7 +136,9 @@ export function NowPanel({ doc, span }: { readonly doc: Dashboard; readonly span
               <span className={`num ${styles["value"] ?? ""}`}>—</span>
             ) : (
               <span className={`num ${styles["value"] ?? ""}`}>
-                <StatusLamp tone={RUN_TONES[run.kind]}>{nextRunText(run, now)}</StatusLamp>
+                <StatusLamp tone={RUN_TONES[run.kind]} pulse={RUN_TONES[run.kind] === "ok" ? beat : 0}>
+                  {nextRunText(run, now)}
+                </StatusLamp>
               </span>
             )}
           </div>
