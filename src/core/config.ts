@@ -12,9 +12,10 @@
  * reads it from the trading repo at start and keeps it out of every committed file.
  */
 
+import { z } from "zod";
 import type { LimitsVersionRef } from "../contract/dashboard";
-import type { Instant, TradingCalendar } from "../contract/time";
-import type { AgentRole, Leg, Ratio, RunKind, Usd } from "../contract/vocabulary";
+import { instantFromIso, parseSessionDate, type Instant, type SessionDate, type TradingCalendar } from "../contract/time";
+import { AGENT_ROLES, LEGS, type AgentRole, type Leg, type Ratio, type RunKind, type Usd } from "../contract/vocabulary";
 
 // ── The pin file: wire shapes, copied verbatim from the owner's files ───────────────────────────
 
@@ -151,15 +152,152 @@ export interface TradingConfig {
   };
 }
 
+const limitsFileSchema = z.object({
+  competition: z.object({
+    max_single_stock_pct: z.number(),
+    max_executed_orders_per_day: z.number(),
+    max_positions: z.number(),
+    min_distinct_tickers: z.number(),
+  }),
+  design: z.object({
+    risk_per_trade_pct: z.number(),
+    max_position_pct: z.number(),
+    max_open_positions: z.number(),
+    max_gross_exposure_pct: z.number(),
+    daily_loss_stop_pct: z.number(),
+    kill_switch_drawdown_pct: z.number(),
+    max_orders_per_day: z.number(),
+    entry_windows_et: z.record(z.string(), z.tuple([z.string(), z.string()])),
+  }),
+});
+
+const pinSchema = z.object({
+  schema: z.literal(1),
+  owner: z.object({ repo: z.string(), commit: z.string(), pinnedAt: z.string() }),
+  startEquity: z.number().positive(),
+  calendar: z.object({ timezone: z.string(), sessions: z.array(z.string()), half_days: z.array(z.string()) }),
+  limits: z.array(z.object({ commit: z.string(), committedAt: z.string(), limits: limitsFileSchema })).min(1),
+  schedules: z.array(z.object({ name: z.string(), template: z.string(), timeout_ms: z.number(), message: z.string() })),
+  agentNames: z.record(z.string(), z.string()),
+  qoder: z.object({
+    memoryStoreId: z.string().min(1),
+    templates: z.record(z.string(), z.string()),
+    schedules: z.record(z.string(), z.string()),
+  }),
+});
+
+function fail(message: string): never {
+  throw new Error(`trading-config.pin.json: ${message}`);
+}
+
+function role(name: string): AgentRole {
+  return AGENT_ROLES.find((candidate) => candidate === name) ?? fail(`unknown agent ${name}`);
+}
+
+function sessionDate(text: string): SessionDate {
+  return parseSessionDate(text) ?? fail(`not a date: ${text}`);
+}
+
+function instant(text: string): Instant {
+  return instantFromIso(text) ?? fail(`not an instant: ${text}`);
+}
+
+/** "Cycle type: entries." is how the trading repo's schedules tell the Orchestrator what to run. */
+const CYCLE_TYPE = /cycle type:\s*([a-z_]+)/i;
+
+const KIND_BY_CYCLE_TYPE: Readonly<Record<string, RunKind>> = {
+  scout: "scout",
+  prepare: "prepare",
+  entries: "entries",
+  spy_close: "spy_close",
+};
+
+const KIND_BY_TEMPLATE: Readonly<Record<AgentRole, RunKind>> = {
+  orchestrator: "unknown",
+  analyst: "unknown",
+  strategist: "unknown",
+  "risk-manager": "unknown",
+  executor: "unknown",
+  watchdog: "watchdog",
+  reporter: "report",
+};
+
+/** The kind a schedule message or a session's first user message names, else the template's kind. */
+export function runKindOf(template: AgentRole, message: string | null): RunKind {
+  const cycleType = message === null ? undefined : CYCLE_TYPE.exec(message)?.[1]?.toLowerCase();
+  return (cycleType === undefined ? undefined : KIND_BY_CYCLE_TYPE[cycleType]) ?? KIND_BY_TEMPLATE[template];
+}
+
+function readLimits(file: z.infer<typeof limitsFileSchema>): Limits {
+  return {
+    design: {
+      riskPerTrade: file.design.risk_per_trade_pct,
+      maxPosition: file.design.max_position_pct,
+      maxOpenPositions: file.design.max_open_positions,
+      maxGrossExposure: file.design.max_gross_exposure_pct,
+      dailyLossStop: file.design.daily_loss_stop_pct,
+      killSwitchDrawdown: file.design.kill_switch_drawdown_pct,
+      maxOrdersPerDay: file.design.max_orders_per_day,
+    },
+    competition: {
+      maxSingleStock: file.competition.max_single_stock_pct,
+      maxExecutedOrdersPerDay: file.competition.max_executed_orders_per_day,
+      maxPositions: file.competition.max_positions,
+      minDistinctTickers: file.competition.min_distinct_tickers,
+    },
+  };
+}
+
 /** Validates the pinned file. Throws at start-up, since a bad pin is a build defect, not a data defect. */
 export function readTradingConfig(pin: unknown): TradingConfig {
-  throw new Error("not implemented");
+  const parsed = pinSchema.safeParse(pin);
+  if (!parsed.success) fail(parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; "));
+  const file = parsed.data;
+
+  const limitsHistory = file.limits
+    .map((version) => ({ ref: { commit: version.commit, committedAt: instant(version.committedAt) }, limits: readLimits(version.limits) }))
+    .sort((a, b) => a.ref.committedAt - b.ref.committedAt);
+  const latest = file.limits[file.limits.length - 1] ?? fail("no limits version");
+  const legs = Object.keys(latest.limits.design.entry_windows_et).map(
+    (key) => LEGS.find((leg) => leg === key) ?? fail(`entry window ${key} is not a known leg`),
+  );
+
+  const agentNames: Record<string, AgentRole> = {};
+  for (const [name, folder] of Object.entries(file.agentNames)) agentNames[name] = role(folder);
+
+  const templates = Object.fromEntries(AGENT_ROLES.map((agent) => [agent, file.qoder.templates[agent] ?? fail(`no template id for ${agent}`)]));
+
+  return {
+    owner: { repo: file.owner.repo, commit: file.owner.commit === "" ? null : file.owner.commit, pinnedAt: instant(file.owner.pinnedAt) },
+    startEquity: file.startEquity,
+    calendar: {
+      timezone: file.calendar.timezone,
+      sessions: file.calendar.sessions.map(sessionDate).sort(),
+      halfDays: file.calendar.half_days.map(sessionDate).sort(),
+    },
+    limitsHistory,
+    agentNames,
+    schedules: file.schedules.map((schedule) => {
+      const template = agentNames[schedule.template] ?? role(schedule.template);
+      return { name: schedule.name, template, kind: runKindOf(template, schedule.message), timeoutSeconds: schedule.timeout_ms / 1000 };
+    }),
+    legs,
+    qoder: {
+      memoryStoreId: file.qoder.memoryStoreId,
+      templates: templates as Record<AgentRole, string>,
+      scheduleIds: file.qoder.schedules,
+    },
+  };
 }
 
 /**
  * The limits in force at `at`: the newest version committed at or before it, else the oldest.
- * 17 Nov ran under different limits than 18 Nov, so every figure drawn against a limit goes through this.
+ * Every figure drawn against a limit goes through this, so a past session is judged by the limits it ran under.
  */
 export function limitsInForce(config: TradingConfig, at: Instant): LimitsVersion {
-  throw new Error("not implemented");
+  let inForce = config.limitsHistory[0] ?? fail("no limits version");
+  for (const version of config.limitsHistory) {
+    if (version.ref.committedAt <= at) inForce = version;
+  }
+  return inForce;
 }

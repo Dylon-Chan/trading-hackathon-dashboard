@@ -13,6 +13,8 @@ import type { DataIssue } from "../contract/vocabulary";
 export const ISSUE_CODES = {
   // journal
   "journal.unparseable-line": "dropped", // each file is read on its own and split on newlines. No file holds two objects on a line.
+  "journal.unknown-action": "dropped", // not seen
+  "journal.unreadable-timestamp": "dropped", // not seen
   "journal.agent-alias": "absorbed", // "executor" and "trader-executor"
   "journal.unknown-agent": "dropped",
   "journal.placeholder-symbol": "absorbed", // "NONE", "ALL", "ACCOUNT", "-", "none", bare "SPY"
@@ -25,19 +27,24 @@ export const ISSUE_CODES = {
   "broker.order-envelope-variant": "absorbed", // five shapes of orders.json
   "broker.unprefixed-symbol": "absorbed", // "TTWO" for "US.TTWO"
   "broker.unknown-order-status": "absorbed",
+  "broker.unreadable-order": "dropped", // not seen
+  "broker.unreadable-payload": "dropped",
   "broker.setup-check-order": "absorbed",
   // memory store
   "store.unknown-path": "dropped",
   "store.unreadable-file": "dropped",
   // runs
+  "runs.unreadable-session": "dropped", // not seen
+  "runs.unknown-template": "dropped", // not seen
   "runs.unknown-event-type": "absorbed",
   "runs.no-cycle-for-run": "mismatch",
   // books
   "books.exit-without-entry": "mismatch",
-  "books.risk-recomputed": "absorbed", // ENTER had no risk_usd, or a pre-fill one
+  "books.second-entry-same-day": "mismatch", // not seen
+  "books.entry-without-leg": "dropped", // not seen
+  "books.risk-recomputed": "absorbed", // the EXIT line's risk_usd is missing or differs from qty × |fill − stop|
   "books.journal-pnl-differs-from-fills": "mismatch",
   "books.broker-differs-from-journal": "mismatch",
-  "books.reporter-differs": "mismatch", // reports/<date>.json counted the duplicate exit
 } as const satisfies Record<string, DataIssue["effect"]>;
 
 export type IssueCode = keyof typeof ISSUE_CODES;
@@ -53,7 +60,18 @@ export interface Parsed<T> {
   readonly issues: readonly Issue[];
 }
 
+const MAX_EXAMPLES = 5;
+
 /** Groups by code, counts, keeps a few `where` values as examples, attaches the effect from `ISSUE_CODES`. */
 export function tallyIssues(issues: readonly Issue[]): readonly DataIssue[] {
-  throw new Error("not implemented");
+  const byCode = new Map<IssueCode, { count: number; examples: string[] }>();
+  for (const { code, where } of issues) {
+    const entry = byCode.get(code) ?? { count: 0, examples: [] };
+    entry.count += 1;
+    if (entry.examples.length < MAX_EXAMPLES && !entry.examples.includes(where)) entry.examples.push(where);
+    byCode.set(code, entry);
+  }
+  return [...byCode.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([code, { count, examples }]) => ({ code, effect: ISSUE_CODES[code], count, examples }));
 }
