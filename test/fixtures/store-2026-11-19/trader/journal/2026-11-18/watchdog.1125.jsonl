@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T11:25:57-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.TTWO", "leg": "orb", "reason": "Watchdog check: no halt, no closes; TTWO stop 215.39 intact, price above stop and VWAP", "data": {"total_asset": 100269.166, "positions": 1, "halt": null, "day_start_equity": 100345.186}}

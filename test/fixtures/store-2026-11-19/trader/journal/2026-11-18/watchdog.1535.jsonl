@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T15:35:58-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.MDLN", "leg": "orb", "reason": "Watchdog check: 1 open position (MDLN 248), price 39.045 above stop 37.83 and vwap 37.89; no halt, no closes, kill switch inactive.", "data": {"total_asset": 100258.673, "positions": 1, "halt": null}}

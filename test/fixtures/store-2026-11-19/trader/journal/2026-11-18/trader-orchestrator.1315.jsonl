@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:18:23-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "Entries cycle 2026-11-18T13:15 ended with 0 approved tickets: sole proposal orb-US.MDLN rejected (already holding symbol); no executor run.", "data": {"cycle_id": "2026-11-18T13:15", "proposals": 1, "approved": 0, "rejected": 1}}

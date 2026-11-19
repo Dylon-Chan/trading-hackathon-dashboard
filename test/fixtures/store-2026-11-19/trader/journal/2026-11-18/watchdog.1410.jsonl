@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T14:11:10-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.MDLN", "leg": "orb", "reason": "watchdog run: no halt, no closes; MDLN and TTWO above stops (37.83/215.39) and above VWAP; 2 orders today, none open", "data": {"total_asset": 100327.278, "positions": 2, "halt": null}}

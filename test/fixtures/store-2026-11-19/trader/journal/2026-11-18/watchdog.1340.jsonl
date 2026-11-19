@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:40:57-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ACCOUNT", "leg": "watchdog", "reason": "Routine check: 2 positions (MDLN, TTWO) above stops and VWAP, no closes, no halt", "data": {"total_asset": 100400.558, "positions": 2, "halt": null}}

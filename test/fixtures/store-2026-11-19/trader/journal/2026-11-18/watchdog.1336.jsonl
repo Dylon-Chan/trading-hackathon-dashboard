@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:36:11-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.MDLN", "leg": null, "reason": "Watchdog run: no halt, no closes; stops verified for 2 positions", "data": {"total_asset": 100387.823, "positions": 2, "halt": null}}

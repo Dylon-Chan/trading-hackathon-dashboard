@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:16:14-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.TTWO", "leg": null, "reason": "Watchdog check clean: no halt, no stops hit, 2 positions held", "data": {"total_asset": 100399.238, "positions": 2, "halt": null, "closes": 0, "cancel_open_orders": false, "day_start_equity": 100345.186}}

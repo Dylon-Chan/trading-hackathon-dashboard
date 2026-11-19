@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:46:59-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "ALL", "leg": "orb", "reason": "Entries cycle 2026-11-18T13:45: signals.json valid with 0 proposals (20 skips logged by strategist); no risk or execution step needed.", "data": {"cycle_id": "2026-11-18T13:45", "proposals": 0, "skipped": 20}}

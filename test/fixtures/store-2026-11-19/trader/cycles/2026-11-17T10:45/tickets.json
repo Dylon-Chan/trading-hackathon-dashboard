@@ -1,0 +1,19 @@
+{
+  "cycle_id": "2026-11-17T10:45",
+  "approved": [
+    {
+      "proposal_id": "orb-US.SHAZ",
+      "leg": "orb",
+      "symbol": "US.SHAZ",
+      "side": "long",
+      "qty": 142,
+      "limit_price": 20.9,
+      "stop_price": 19.13,
+      "risk_usd": 248.5,
+      "notional_usd": 2964.96,
+      "key": "2026-11-17T10:45-US.SHAZ-orb"
+    }
+  ],
+  "rejected": [],
+  "halt": null
+}

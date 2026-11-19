@@ -1,0 +1,10 @@
+{
+  "US.SPY": {
+    "stop_price": 200.0,
+    "vwap_exit": true
+  },
+  "US.SHAZ": {
+    "stop_price": 19.13,
+    "vwap_exit": true
+  }
+}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T13:17:58-05:00", "agent": "risk-manager", "action": "REJECT", "symbol": "US.MDLN", "leg": "orb", "reason": "already holding this symbol", "data": {"proposal_id": "orb-US.MDLN", "cycle_id": "2026-11-18T13:15", "entry_ref_price": 39.31, "stop_price": 38.3}}

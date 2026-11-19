@@ -1,0 +1,42 @@
+{
+  "sessions": 2,
+  "cumulative_return": 0.002514420000000017,
+  "daily_returns": {
+    "2026-11-17": 0.0034518599999999733,
+    "2026-11-18": -0.0009342152198512643
+  },
+  "max_drawdown": 0.0009342152198512643,
+  "sharpe_annualised": 6.4432302571653866,
+  "trades": {
+    "closed": 4,
+    "hit_rate": 0.75,
+    "average_win": 157.724,
+    "average_loss": -152.725,
+    "expectancy_usd": 80.11175,
+    "profit_factor": 3.0981961041086925,
+    "by_leg": {
+      "orb": {
+        "closed": 4,
+        "pnl": 320.447
+      }
+    },
+    "distinct_tickers": [
+      "US.MDLN",
+      "US.SHAZ",
+      "US.TTWO"
+    ]
+  },
+  "decisions": {
+    "SCOUT": 20,
+    "PROPOSE": 9,
+    "SKIP": 709,
+    "APPROVE": 3,
+    "REJECT": 5,
+    "ENTER": 3,
+    "EXIT": 4,
+    "CANCEL": 0,
+    "HALT": 22,
+    "KILL_SWITCH": 0,
+    "NOTE": 147
+  }
+}

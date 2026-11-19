@@ -1,0 +1,13 @@
+{
+  "halt": "end-of-day flatten",
+  "set_kill_switch": false,
+  "cancel_open_orders": true,
+  "closes": [
+    {
+      "symbol": "US.MDLN",
+      "order_side": "sell",
+      "qty": 248,
+      "reason": "end-of-day flatten"
+    }
+  ]
+}

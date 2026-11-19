@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T11:46:10-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.TTWO", "leg": "orb", "reason": "Watchdog 1145: no halt, no closes; TTWO 220.49 above stop 215.39 and above VWAP 217.38", "data": {"total_asset": 100317.956, "positions": 1, "halt": null, "closes": 0, "kill_switch": false}}

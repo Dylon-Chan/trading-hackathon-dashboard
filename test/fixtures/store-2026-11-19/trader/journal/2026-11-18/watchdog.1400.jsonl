@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T14:01:39-05:00", "agent": "watchdog", "action": "NOTE", "symbol": null, "leg": null, "reason": "Stop check clean: both positions above stops and VWAP; no closes, no cancels, no halt.", "data": {"total_asset": 100410.244, "positions": 2, "halt": null, "stops": {"US.MDLN": 37.83, "US.TTWO": 215.39}, "day_pnl_pct": 0.000648}}

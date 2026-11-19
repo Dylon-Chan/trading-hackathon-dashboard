@@ -1,0 +1,11 @@
+{
+  "total_asset": 100242.553,
+  "long_mv": 9667.04,
+  "short_mv": 0,
+  "positions": [
+    {"symbol": "US.MDLN", "qty": 248, "cur_price": 38.98, "vwap": 37.835}
+  ],
+  "day_start_equity": 100345.186,
+  "start_equity": 100000,
+  "orders_today": 3
+}

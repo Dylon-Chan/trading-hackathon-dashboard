@@ -1,0 +1,836 @@
+{
+  "candidates": [
+    {
+      "symbol": "US.SKHY",
+      "pre_market_change_pct": -5.77,
+      "pre_market_dollar_volume": 86947980,
+      "market_cap": 861580767263.2,
+      "score": 5020670.208169043
+    },
+    {
+      "symbol": "US.SPCX",
+      "pre_market_change_pct": -0.48,
+      "pre_market_dollar_volume": 231516811,
+      "market_cap": 1865494911068.24,
+      "score": 1115061.9198102453
+    },
+    {
+      "symbol": "US.CBRS",
+      "pre_market_change_pct": -6.29,
+      "pre_market_dollar_volume": 13446224,
+      "market_cap": 24540909730.36,
+      "score": 845954.507682119
+    },
+    {
+      "symbol": "US.TELWY",
+      "pre_market_change_pct": -4.77,
+      "pre_market_dollar_volume": 4765559,
+      "market_cap": 122821296805.4,
+      "score": 227484.89265156828
+    },
+    {
+      "symbol": "US.MRSH",
+      "pre_market_change_pct": 1.53,
+      "pre_market_dollar_volume": 11276656,
+      "market_cap": 99800946950.76,
+      "score": 172585.26119549523
+    },
+    {
+      "symbol": "US.SHAZ",
+      "pre_market_change_pct": -8.21,
+      "pre_market_dollar_volume": 970569,
+      "market_cap": 774568742.64,
+      "score": 79727.77974178718
+    },
+    {
+      "symbol": "US.FPS",
+      "pre_market_change_pct": -3.25,
+      "pre_market_dollar_volume": 1771278,
+      "market_cap": 5647022323.58,
+      "score": 57654.61844484643
+    },
+    {
+      "symbol": "US.QNT",
+      "pre_market_change_pct": -9.1,
+      "pre_market_dollar_volume": 575314,
+      "market_cap": 1446389506.25,
+      "score": 52330.825107344615
+    },
+    {
+      "symbol": "US.AADX",
+      "pre_market_change_pct": -17.66,
+      "pre_market_dollar_volume": 289455,
+      "market_cap": 1173999857.58,
+      "score": 51120.9307875895
+    },
+    {
+      "symbol": "US.PURR",
+      "pre_market_change_pct": -3.79,
+      "pre_market_dollar_volume": 1049531,
+      "market_cap": 2301942429.96,
+      "score": 39809.79806896547
+    }
+  ],
+  "dropped": [
+    {
+      "symbol": "US.JAN",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.DPC",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.CVSA",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.MSGR",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.CSQR",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.CALY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.EROC",
+      "reason": "market cap below USD 500M"
+    },
+    {
+      "symbol": "US.ALMR",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.GPGI",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.ALH",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.COAG",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.RYZ",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.AVLN",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.PLGO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.DMRA",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.DOO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.LCLN",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.REF",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.BRVE",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.YSWY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.ODTX",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.EROK",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.SPTX",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.CTY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.AERO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.ITG",
+      "reason": "market cap below USD 500M"
+    },
+    {
+      "symbol": "US.XZO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.BGSI",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.SGP",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.ATTO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.WHK",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.LTGO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.DFKUY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.HMH",
+      "reason": "market cap below USD 500M"
+    },
+    {
+      "symbol": "US.AGBK",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.PXED",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.SGYEF",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.NWAX",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.VRSA",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.RJET",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.CHRN",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.SIND",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.TXR",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.FRBT",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.BCSS",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.LNWO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.MAKO",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.DMII",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.BMPSY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.IMC",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.FOIL",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.MTRI",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.AXICY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.CXII",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.SMSGY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.PRBKY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.AIIR",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.RMVEY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.MYTKY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.GPMXY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.SYNSY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.VRSUY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.JMPLY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.PSTEY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.ERBKY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.WRDLY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.TCGLF",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.BLMOY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.KDOKY",
+      "reason": "no pre-market volume"
+    },
+    {
+      "symbol": "US.AJNMY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.KYOAY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.HELP",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.BSP",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SKYD",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.INFQ",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.OCTV",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.XE",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SECZ",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.PICS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SUNB",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LKFT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.P",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ELE",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.VSXY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.BLLN",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.EMBJ",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SATA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SATS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ADIG",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.AVEX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MDLN",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.GENB",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.AGLT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ARIS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.PS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ABX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.STDN",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.FRVO",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.DFTX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.FISV",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.HAWK",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MBGL",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.PAYP",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.AYA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.IAM",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.INIO",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.Q",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.GOLD",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.NHP",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ECHO",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.BETA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.WSE",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MFP",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MICC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LFTO",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.KARD",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ELMT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MANE",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SOLS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.VSNT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SCZM",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.HONA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.OGC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.IOND",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.EQPT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.VMET",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.TRLV",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MDA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.BNY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LSEGY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.AKTS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.FDXF",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ARXS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.TRAX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LYCA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.IQMX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LIFE",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MWH",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.WWB",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ETRA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.NVRI",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.BXDC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.NAVN",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.RBGLY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.VVVV",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.JMKE",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.WLTH",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MSGK",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.FRNM",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.HAPN",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ANDG",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LMRI",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.OPLN",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SMERY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.APMD",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LIME",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.HZN",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SUNC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.RPC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MMED",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.VYLR",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.HQ",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.HOS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.PBLS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.OBX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.EFOR",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.VGNT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.SSMR",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.BOBS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ADRX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.PPLI",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.QUIT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.MAIR",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.CCC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.VMRK",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.KRSA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.AHRT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.KLRA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.LYNX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.DMC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ACCV",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.AEXA",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.ONT",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.OIG",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.CBC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.BBTX",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.TDAY",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.GMRS",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.APC",
+      "reason": "outside the top by pre-market activity"
+    },
+    {
+      "symbol": "US.TXCP",
+      "reason": "outside the top by pre-market activity"
+    }
+  ]
+}

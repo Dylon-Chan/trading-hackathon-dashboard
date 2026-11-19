@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T14:20:54-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": "watchdog", "reason": "Watchdog check: 2 positions (MDLN, TTWO), stops intact, no closes, no halt", "data": {"total_asset": 100299.858, "positions": 2, "halt": null}}

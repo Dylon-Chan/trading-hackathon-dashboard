@@ -1,0 +1,402 @@
+{"ts_et": "2026-11-17T11:34:36-05:00", "agent": "trader-analyst", "action": "HALT", "symbol": null, "leg": null, "reason": "Requested scratch output destination is unavailable for this scout run; no screening or watchlist writes performed.", "data": {"requested_date": "2026-11-18", "screened": 0, "candidates": null, "symbols": []}}
+{"ts_et": "2026-11-17T11:37:51-05:00", "agent": "trader-analyst", "action": "HALT", "symbol": null, "leg": null, "reason": "Requested scout date 2026-11-18 does not match US.SPY market date 2026-11-17; scratch scout stopped before screening.", "data": {"requested_date": "2026-11-18", "market_date": "2026-11-17", "market_state": "AFTERNOON", "screened": 0, "candidates": null, "symbols": []}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.SPCX", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.NBIS", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.SKHY", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.SNDK", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.TEM", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.KLAR", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.CBRS", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.CRWV", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.CRCL", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.FPS", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.MRSH", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.PENG", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.MIAX", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.TELWY", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.SHAZ", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.CHYM", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.BSP", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.FIG", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.FER", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SCOUT", "symbol": "US.OKLO", "leg": "test-scout", "reason": "ranked top 20", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JAN", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CVSA", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.DPC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MHVIY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EMA", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MSGR", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CSQR", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.UCB", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CALY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EROC", "leg": "test-scout", "reason": "market cap below USD 500M", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.INBX", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ALMR", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GPGI", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ALH", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.COAG", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RYZ", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ARX", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.INVX", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KMTS", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AVLN", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ZBIO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HDLMY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NPKI", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PLGO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.DMRA", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CYATY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AD", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AAUC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.DOO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.REF", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LCLN", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WCPRF", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BRVE", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GELHY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.YSWY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MH", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BOW", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GALDY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BRCB", "leg": "test-scout", "reason": "market cap below USD 500M", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KYIV", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ODTX", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WCCB", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AII", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TWFG", "leg": "test-scout", "reason": "market cap below USD 500M", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SPTX", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EROK", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AERO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CTY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HTB", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TTAM", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BMWKY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SMC", "leg": "test-scout", "reason": "market cap below USD 500M", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BGSI", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.XZO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ITG", "leg": "test-scout", "reason": "market cap below USD 500M", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NPB", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SGP", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ATTO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WHK", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HMH", "leg": "test-scout", "reason": "market cap below USD 500M", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.DFKUY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.INR", "leg": "test-scout", "reason": "market cap below USD 500M", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CBIO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PXED", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AGBK", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CNL", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SGYEF", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VRSA", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WBKCY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RJET", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ASIC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NWAX", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CHRN", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SIND", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LOGC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CEPF", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TXR", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EVAC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BCSS", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LNWO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PLBL", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MAKO", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.DMII", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OBICY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NECPY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TYHOY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BMPSY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.IMC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MAAS", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MGCLY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ASAIY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FOIL", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AGCC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VBREY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BNT", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SPIIY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BGIN", "leg": "test-scout", "reason": "price below the minimum", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CNSWY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AXICY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.YB", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CXII", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LOTMY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CCEC", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SMSGY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PRBKY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AIIR", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RMVEY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AMVOY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TMTNY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ACGP", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AVVSY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AMSSY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MYTKY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JXAMY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GWKSY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GPMXY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SHNDY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SYNSY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PUGBY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PAEXY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BLFBY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JMPLY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LOBLY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ERBKY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LNDMY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SCRNY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TCGLF", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BLMOY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ZSICY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SRTTY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ORLNY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SNROY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KDOKY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MXUBY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EPOBY", "leg": "test-scout", "reason": "no pre-market volume", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VG", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PURR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KYOAY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.QNT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AJNMY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ADIG", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OCTV", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LUXE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SAIL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SEI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CAI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HELP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BLLN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.INFQ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SCZM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CMBT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SATA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ECHO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AMRZ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RSHGY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GRAL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AADX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FISV", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ABX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EMBJ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TTAN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FLY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.USAR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ALM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ONC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LGN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LKFT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SECZ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VSXY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SATS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EPOAY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SKYD", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.INGM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FJIKY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.B", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CHA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.Q", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SUNB", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.STRD", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HAWK", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.STRC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TEN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MBGL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LFTO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HONA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MFP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BETA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.P", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.STDN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BBT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LTM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CON", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.IQMX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SGI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NAVN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RBGLY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WSE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FRVO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FIGR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ARIS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GLXY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GAP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.DFTX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TXCP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ORANY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EXE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MICC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JBS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AMBQ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HTFL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SUNC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CCC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MANE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BXDC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PAYP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LINE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TRLV", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AYA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BLSH", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LIFE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HNGE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.XE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LSEGY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GENB", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AUGO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LIF", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MGRT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ELMT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NVRI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ORKA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BNY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.INIO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.IAM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GOLD", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FDXF", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VSNT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MDLN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BUUU", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SBC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ARXS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NHP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ECG", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JMKE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NTSK", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.XYZ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TBN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MZTI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GRDN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LYCA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.IOND", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KARD", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OTF", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.QXO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.APMD", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SARO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NIQ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AKTS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GLIBK", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FLG", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EQPT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TRAX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NMAX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BKV", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LIME", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TLN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JBIO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MWH", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SFD", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OMDA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AVR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WAY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BBNX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SLDE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RHLD", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KRMN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WWB", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FRNM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ETRA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AEBI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SOLS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.EFOR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VMET", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KLRA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MRP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LBRX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HTO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TLX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LB", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MSGK", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VVVV", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WLTH", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OPLN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HAPN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VIA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OGC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RAPP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MAZE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JOYY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LMRI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GLIBA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.XIFR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HOS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PTRN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ARDT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PBLS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FLOC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CNH", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PVLA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AMTM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RPC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JBTM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MMED", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MDA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.STRK", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PRSU", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CURB", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NGLOY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CBLL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CNR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AAMI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SMA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CLYM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.RAL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PRMB", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OBX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WBTN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BOBS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PNDRY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ADRX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.NP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ACCV", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.GMRS", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LTGO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SSMR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.FRBT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LION", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.OIG", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SEPN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TIC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MTRI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BRSL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HQ", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MAIR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AEXA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MBX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.DMC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AAPG", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.LYNX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SOBO", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.APC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BWIN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MCHB", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ONT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.QUIT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.MSIF", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.PPLI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.STRF", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ETOR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CBC", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VMRK", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VYLR", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SW", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HZN", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TXNM", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.SMERY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AGLT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ANDG", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.VGNT", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.CSW", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AVEX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BCAX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.TDAY", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.WBI", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.ELE", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.KRSA", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.JCAP", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.BBTX", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.AIFU", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}
+{"ts_et": "2026-11-17T11:52:54-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": "US.HDL", "leg": "test-scout", "reason": "outside the top by pre-market activity", "data": {}}

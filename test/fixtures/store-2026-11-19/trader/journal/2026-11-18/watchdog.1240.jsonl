@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-18T12:41:46-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "watchdog check: 2 positions, no halt, no closes; stops intact (TTWO 215.39, MDLN 37.83), prices above stops", "data": {"total_asset": 100355.683, "positions": 2, "halt": null, "closes": 0, "orders_today": 2}}

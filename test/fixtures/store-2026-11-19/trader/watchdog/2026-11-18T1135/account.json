@@ -1,0 +1,11 @@
+{
+  "total_asset": 100277.571,
+  "long_mv": 8999.705,
+  "short_mv": 0,
+  "positions": [
+    {"symbol": "US.TTWO", "qty": 41, "cur_price": 219.505, "vwap": 217.2794}
+  ],
+  "day_start_equity": 100345.186,
+  "start_equity": 100000,
+  "orders_today": 1
+}

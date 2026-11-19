@@ -1,0 +1,11 @@
+{
+  "cycle_id": "2026-11-18T15:30",
+  "proposals": [],
+  "skipped": [
+    {
+      "symbol": "US.SPY",
+      "leg": "spy_close",
+      "reason": "first half hour and rest of day disagree"
+    }
+  ]
+}

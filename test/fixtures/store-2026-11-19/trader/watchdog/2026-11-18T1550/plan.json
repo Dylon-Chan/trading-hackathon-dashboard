@@ -1,0 +1,10 @@
+{
+  "US.TTWO": {
+    "stop_price": 215.39,
+    "vwap_exit": true
+  },
+  "US.MDLN": {
+    "stop_price": 37.83,
+    "vwap_exit": true
+  }
+}
