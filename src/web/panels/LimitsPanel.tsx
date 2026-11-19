@@ -1,6 +1,7 @@
 import { FEATURES, type LimitGauge } from "../../contract/dashboard";
 import { ChartTable } from "../charts/Tooltip";
 import { useNow } from "../data";
+import { formatDay } from "../format";
 import type { PanelComponent } from "../panels";
 import { marketIsOpen } from "../session";
 import { Card, DataTable, RingGauge, StatusLamp, formatLimitValue, limitLabel, type LampTone } from "../ui";
@@ -21,7 +22,7 @@ function boundText(gauge: LimitGauge, owner: "design" | "competition"): string {
 export const LimitsPanel: PanelComponent<"limits"> = ({ view, doc, span, rows, error }) => {
   const atRest = !marketIsOpen(useNow(15), doc.calendar);
   return (
-    <Card title={FEATURES.limits.title} span={span} rows={rows} error={error}>
+    <Card title={`${FEATURES.limits.title}, ${formatDay(view.date)}`} span={span} rows={rows} error={error}>
       <div className={styles["gauges"]}>
         {view.gauges.map((gauge) => (
           <RingGauge key={gauge.id} gauge={gauge} atRest={atRest} />
