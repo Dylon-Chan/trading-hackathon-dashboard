@@ -19,8 +19,8 @@ function parseHash(hash: string): Route {
   return { path: path === "" ? "/" : path, params: new URLSearchParams(split === -1 ? "" : body.slice(split + 1)) };
 }
 
-let cachedHash = location.hash;
-let cachedRoute = parseHash(cachedHash);
+let cachedHash: string | null = null;
+let cachedRoute: Route = parseHash("");
 const listeners = new Set<() => void>();
 
 function currentRoute(): Route {
@@ -37,11 +37,14 @@ function notify(): void {
   });
 }
 
+let shownPath: string | null = null;
+
 function onHashChange(): void {
-  const before = cachedRoute.path;
-  const after = currentRoute().path;
+  const next = parseHash(location.hash).path;
+  const changed = shownPath !== null && next !== shownPath;
+  shownPath = next;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (before !== after && !reduced && "startViewTransition" in document) {
+  if (changed && !reduced && "startViewTransition" in document) {
     document.startViewTransition(() => {
       flushSync(notify);
     });
@@ -51,7 +54,10 @@ function onHashChange(): void {
 }
 
 function subscribe(listener: () => void): () => void {
-  if (listeners.size === 0) window.addEventListener("hashchange", onHashChange);
+  if (listeners.size === 0) {
+    shownPath = currentRoute().path;
+    window.addEventListener("hashchange", onHashChange);
+  }
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

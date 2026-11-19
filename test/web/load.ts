@@ -1,5 +1,6 @@
-import type { Dashboard, DecisionPage } from "../../src/contract/dashboard";
+import type { Dashboard, DecisionPage, EquityDay } from "../../src/contract/dashboard";
 import type { Instant } from "../../src/contract/time";
+import type { Run } from "../../src/contract/vocabulary";
 
 /**
  * The tools project that type-checks `test/` does not reference `src/web`, so a literal import of web code or of
@@ -47,4 +48,27 @@ export interface SessionModule {
 export async function loadSession(): Promise<SessionModule> {
   const specifier = "../../src/web/session";
   return (await import(specifier)) as SessionModule;
+}
+
+export interface ChartsModule {
+  readonly equityPoints: (
+    days: readonly EquityDay[],
+    calendar: Dashboard["calendar"],
+    startEquity: number,
+  ) => { readonly points: readonly { readonly x: number; readonly equity: number; readonly peak: number; readonly kind: string; readonly date: string }[]; readonly width: number };
+  readonly sessionFraction: (at: Instant, calendar: Dashboard["calendar"]) => number;
+  readonly barPath: (x: number, baseline: number, end: number, width: number, corner: number) => string;
+  readonly laneOf: (run: Run) => string;
+  readonly hopSeries: (from: string) => string | null;
+}
+
+export async function loadCharts(): Promise<ChartsModule> {
+  const equity = "../../src/web/charts/EquityChart";
+  const bars = "../../src/web/charts/BarChart";
+  const timeline = "../../src/web/charts/PipelineTimeline";
+  const hops = "../../src/web/charts/hops";
+  const time = "../../src/web/charts/time";
+  const modules: object[] = [];
+  for (const specifier of [equity, bars, timeline, hops, time]) modules.push((await import(specifier)) as object);
+  return Object.assign({}, ...modules) as ChartsModule;
 }

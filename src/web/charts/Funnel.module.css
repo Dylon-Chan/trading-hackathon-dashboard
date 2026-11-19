@@ -1,0 +1,86 @@
+.funnel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.name {
+  font-size: var(--t-body);
+}
+
+.track {
+  height: 28px;
+  background: var(--surface-2);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-inset);
+}
+
+.bar {
+  height: 100%;
+  background: var(--ink);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-raised);
+}
+
+.count {
+  font-size: var(--t-body);
+  font-weight: 500;
+  text-align: end;
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.groupName {
+  color: var(--muted);
+  font-size: var(--t-label);
+  font-weight: 500;
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 40px;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.reasonText {
+  min-width: 0;
+  font-size: var(--t-body);
+}
+
+.reasonCount {
+  font-size: var(--t-cell);
+  text-align: end;
+}
+
+.thin {
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-inset);
+}
+
+.thinFill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: var(--r-pill);
+}
