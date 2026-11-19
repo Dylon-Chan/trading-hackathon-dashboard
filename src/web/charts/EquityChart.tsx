@@ -34,14 +34,16 @@ export interface EquityPoint {
 /**
  * Daily closes joined by the intraday samples, with overnight collapsed: each session is one unit wide and
  * `SESSION_GAP` apart. `x` is in those units. The running peak carries across sessions, from start equity.
+ * With `within`, the peak is the high of the days shown alone, so one day's plot marks the fall from that
+ * day's high and an older high does not shade the whole plot.
  */
-export function equityPoints(days: readonly EquityDay[], calendar: TradingCalendar, startEquity: number): { readonly points: readonly EquityPoint[]; readonly width: number } {
+export function equityPoints(days: readonly EquityDay[], calendar: TradingCalendar, startEquity: number, within = false): { readonly points: readonly EquityPoint[]; readonly width: number } {
   const points: EquityPoint[] = [];
-  let peak = startEquity;
+  let peak = within ? (days[0]?.open ?? startEquity) : startEquity;
   days.forEach((day, index) => {
     const origin = index * (1 + SESSION_GAP);
     const push = (x: number, at: Instant | null, equity: number, kind: EquityPoint["kind"], drawdown: number | null): void => {
-      peak = drawdown === null || drawdown >= 1 ? Math.max(peak, equity) : Math.max(peak, equity / (1 - drawdown));
+      peak = within || drawdown === null || drawdown >= 1 ? Math.max(peak, equity) : Math.max(peak, equity / (1 - drawdown));
       points.push({ x: origin + x, date: day.date, at, equity, peak, kind });
     };
     push(0, null, day.open, "open", null);
@@ -92,7 +94,7 @@ export function EquityChart(props: {
   const [active, setActive] = useState<number | null>(null);
 
   const shown = useMemo(() => (day === null ? view.days : view.days.filter((entry) => entry.date === day)), [view.days, day]);
-  const { points, width: span } = useMemo(() => equityPoints(shown, calendar, view.startEquity), [shown, calendar, view.startEquity]);
+  const { points, width: span } = useMemo(() => equityPoints(shown, calendar, view.startEquity, day !== null), [shown, calendar, view.startEquity, day]);
 
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const plotHeight = height - MARGIN.top - MARGIN.bottom;

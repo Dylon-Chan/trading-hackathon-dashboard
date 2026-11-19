@@ -31,6 +31,17 @@ describe("equity points", () => {
     expect(firstOfSecond?.x).toBeLessThan(1.1);
   });
 
+  it("measures one day's peak from that day alone", () => {
+    const day = view.days[view.days.length - 1]!;
+    const lifted = { ...day, samples: day.samples.map((sample) => ({ ...sample, drawdownFromPeak: 0.5 })) };
+    const alone = equityPoints([lifted], dashboard.calendar, view.startEquity, true).points;
+    let high = day.open;
+    for (const point of alone) {
+      high = Math.max(high, point.equity);
+      expect(point.peak).toBe(high);
+    }
+  });
+
   it("runs left to right", () => {
     for (let index = 1; index < points.length; index += 1) expect(points[index]!.x).toBeGreaterThanOrEqual(points[index - 1]!.x);
   });
