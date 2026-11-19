@@ -1,0 +1,65 @@
+.untrusted {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.clamp1,
+.clamp2,
+.clamp3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.clamp1 { -webkit-line-clamp: 1; line-clamp: 1; }
+.clamp2 { -webkit-line-clamp: 2; line-clamp: 2; }
+.clamp3 { -webkit-line-clamp: 3; line-clamp: 3; }
+
+.block {
+  max-height: 240px;
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-inset);
+}
+
+.gain { color: var(--gain); }
+.loss { color: var(--loss); }
+.none { color: var(--muted); }
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.statLabel {
+  color: var(--muted);
+  font-size: var(--t-label);
+  font-weight: 500;
+}
+
+.statValue {
+  font-size: var(--t-stat);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.hero {
+  font-size: var(--t-hero);
+  line-height: 1.1;
+}
+
+.age {
+  white-space: nowrap;
+}

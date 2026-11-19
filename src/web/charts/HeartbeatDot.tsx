@@ -1,0 +1,30 @@
+import type { ReactNode } from "react";
+import { heartbeatState, type Heartbeat, type HeartbeatState } from "../../contract/dashboard";
+import { useNow } from "../data";
+import { Age } from "../ui/Text";
+import { StatusLamp, type LampTone } from "../ui/Status";
+
+const WORDS: Readonly<Record<HeartbeatState, { readonly tone: LampTone; readonly word: string }>> = {
+  ok: { tone: "ok", word: "Beating" },
+  late: { tone: "tripped", word: "Late" },
+  idle: { tone: "idle", word: "Idle" },
+  unknown: { tone: "idle", word: "Unknown" },
+};
+
+/** The Watchdog heartbeat as a lamp and a word. The state is judged here, from the browser's clock. */
+export function HeartbeatDot({ heartbeat }: { readonly heartbeat: Heartbeat }): ReactNode {
+  const now = useNow(15);
+  const { tone, word } = WORDS[heartbeatState(heartbeat, now)];
+  return (
+    <StatusLamp tone={tone}>
+      {word}
+      {heartbeat.lastBeatAt === null ? null : (
+        <>
+          {" "}
+          <span className="sr-only">last run </span>
+          <Age since={heartbeat.lastBeatAt} />
+        </>
+      )}
+    </StatusLamp>
+  );
+}

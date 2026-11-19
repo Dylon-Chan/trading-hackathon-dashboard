@@ -1,0 +1,74 @@
+.ring {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  background: var(--surface-2);
+  border-radius: 50%;
+  box-shadow: var(--shadow-inset);
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+}
+
+.core {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  place-items: center;
+  font-size: var(--t-body);
+  font-weight: 500;
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: var(--shadow-raised);
+}
+
+.arc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+.arc[data-tone='watch'] { stroke: var(--warn); }
+.arc[data-tone='tripped'] { stroke: var(--loss); }
+
+.boundTick {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.peak {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  text-align: center;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: var(--t-label);
+  font-weight: 500;
+}
+
+.cap {
+  color: var(--muted);
+  font-size: var(--t-label);
+}

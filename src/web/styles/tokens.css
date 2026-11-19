@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light;
+
+  --bg: #eeecea;
+  --surface: #fbfaf8;
+  --surface-2: #e4e1dd;
+  /* Row hover. Lighter than --surface-2 so gain and loss text keep 4.5:1 on it. */
+  --wash: #f5f3f0;
+  --ink: #333231;
+  --muted: #625f5b;
+  --rail-icon: #adaba9;
+  --idle: #8a8782;
+
+  --line: rgb(51 50 49 / 0.1);
+  --line-strong: rgb(51 50 49 / 0.18);
+
+  --gain: #2f7d4f;
+  --loss: #c2410c;
+  --series: #3b6ea5;
+  --warn: #9a6700;
+  --gain-soft: #dcebe1;
+  --loss-soft: #f6dfd3;
+  --warn-soft: #f3e6c4;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  --shadow-card:
+    0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(51 50 49 / 0.06), 0 12px 32px -12px rgb(51 50 49 / 0.14);
+  --shadow-card-hover:
+    0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 4px rgb(51 50 49 / 0.06), 0 18px 36px -12px rgb(51 50 49 / 0.18);
+  --shadow-inset: inset 0 1px 2px rgb(51 50 49 / 0.14), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+  --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 3px rgb(51 50 49 / 0.16);
+  --shadow-rail: 0 8px 24px -8px rgb(51 50 49 / 0.45), 0 1px 0 rgb(255 255 255 / 0.12) inset;
+  --shadow-pop: 0 8px 24px -8px rgb(51 50 49 / 0.28), 0 1px 2px rgb(51 50 49 / 0.12);
+
+  --font-text: 'Urbanist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --t-title: 32px;
+  --t-hero: 40px;
+  --t-stat: 24px;
+  --t-card: 16px;
+  --t-body: 15px;
+  --t-cell: 14px;
+  --t-label: 13px;
+
+  --m-in: 140ms;
+  --m-out: 200ms;
+  --m-press: 90ms;
+  --m-slide: 240ms;
+  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --rail-w: 56px;
+  --rail-inset: 16px;
+  --gutter: 24px;
+  --col-max: 1440px;
+  --grid-gap: 24px;
+  --sheet-w: 440px;
+}
+
+@media (width < 768px) {
+  :root {
+    --gutter: 16px;
+    --grid-gap: 12px;
+  }
+}
