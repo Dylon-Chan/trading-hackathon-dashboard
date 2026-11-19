@@ -17,6 +17,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "verify:live": "tsx --env-file-if-exists=.env scripts/verify-live.ts",
+    "verify:function": "tsx --env-file-if-exists=.env scripts/verify-function.ts",
     "config:pin": "tsx scripts/pin-trading-config.ts",
     "config:check": "tsx scripts/pin-trading-config.ts --check",
     "cache:prune": "tsx --env-file-if-exists=.env scripts/prune-cache.ts",
