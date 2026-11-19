@@ -96,8 +96,8 @@ summary {
 ::view-transition-new(root),
 ::view-transition-old(page),
 ::view-transition-new(page) {
-  animation-duration: var(--m-out);
-  animation-timing-function: var(--m-ease);
+  animation-duration: var(--m-base);
+  animation-timing-function: var(--ease-out);
 }
 
 ::view-transition-group(page),
@@ -115,9 +115,15 @@ summary {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* A hidden tab runs no loop. motion.ts sets the attribute. */
+html[data-hidden] *,
+html[data-hidden] *::before,
+html[data-hidden] *::after {
+  animation-play-state: paused !important;
 }

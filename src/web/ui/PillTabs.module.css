@@ -28,8 +28,8 @@
 
 .indicator[data-animate] {
   transition:
-    transform var(--m-slide) var(--m-ease),
-    width var(--m-slide) var(--m-ease);
+    transform var(--m-base) var(--ease-out),
+    width var(--m-base) var(--ease-out);
 }
 
 .tab {
@@ -45,7 +45,7 @@
   background: none;
   border: 0;
   border-radius: var(--r-pill);
-  transition: color var(--m-in) var(--m-ease);
+  transition: color var(--m-fast) var(--ease-out);
 }
 
 @media (hover: hover) {

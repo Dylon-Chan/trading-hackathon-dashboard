@@ -42,8 +42,8 @@
   text-decoration: none;
   border-radius: 50%;
   transition:
-    color var(--m-in) var(--m-ease),
-    background-color var(--m-in) var(--m-ease);
+    color var(--m-fast) var(--ease-out),
+    background-color var(--m-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -78,8 +78,8 @@
   opacity: 0;
   transform: translate(-4px, -50%);
   transition:
-    opacity var(--m-in) var(--m-ease),
-    transform var(--m-in) var(--m-ease);
+    opacity var(--m-fast) var(--ease-out),
+    transform var(--m-fast) var(--ease-out);
 }
 
 .item:focus-visible .tip {

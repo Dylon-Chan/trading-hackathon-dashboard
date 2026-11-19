@@ -1,0 +1,25 @@
+.num {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.flash {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 1px;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.flash[data-tone='gain'] {
+  background: var(--gain);
+}
+
+.flash[data-tone='loss'] {
+  background: var(--loss);
+}

@@ -10,9 +10,9 @@
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-card);
   transition:
-    transform var(--m-in) var(--m-ease),
-    border-color var(--m-in) var(--m-ease),
-    box-shadow var(--m-in) var(--m-ease);
+    transform var(--m-fast) var(--ease-out),
+    border-color var(--m-fast) var(--ease-out),
+    box-shadow var(--m-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -20,7 +20,7 @@
     transform: translateY(-2px);
     border-color: var(--line-strong);
     box-shadow: var(--shadow-card-hover);
-    transition-duration: var(--m-out), var(--m-in), var(--m-out);
+    transition-duration: var(--m-base), var(--m-fast), var(--m-base);
   }
 }
 

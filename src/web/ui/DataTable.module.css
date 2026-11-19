@@ -65,7 +65,7 @@
 }
 
 .row {
-  transition: background-color var(--m-in) var(--m-ease);
+  transition: background-color var(--m-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -124,7 +124,7 @@
 }
 
 .toggle svg {
-  transition: transform var(--m-in) var(--m-ease);
+  transition: transform var(--m-fast) var(--ease-out);
 }
 
 .toggle[aria-expanded='true'] svg {

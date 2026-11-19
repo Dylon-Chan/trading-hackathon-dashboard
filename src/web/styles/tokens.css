@@ -56,11 +56,15 @@
   --t-cell: 14px;
   --t-label: 13px;
 
-  --m-in: 140ms;
-  --m-out: 200ms;
-  --m-press: 90ms;
-  --m-slide: 240ms;
-  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The same figures as src/web/motion.ts. test/web/motion.test.ts fails when they drift. */
+  --m-instant: 90ms;
+  --m-quick: 120ms;
+  --m-fast: 140ms;
+  --m-base: 220ms;
+  --m-slow: 420ms;
+  --m-draw: 900ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --rail-w: 56px;
   --rail-inset: 16px;

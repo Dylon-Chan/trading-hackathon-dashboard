@@ -1,6 +1,6 @@
 .mark {
   fill: var(--ink);
-  transition: opacity var(--m-in) var(--m-ease);
+  transition: opacity var(--m-fast) var(--ease-out);
 }
 
 .fail { fill: var(--loss); }
