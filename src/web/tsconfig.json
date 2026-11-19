@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["vite/client"], "jsx": "react-jsx", "rootDir": ".", "outDir": "../../.tsbuild/web" },
-  "include": ["./**/*.ts", "./**/*.tsx"],
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["vite/client"], "jsx": "react-jsx", "rootDir": "../..", "outDir": "../../.tsbuild/web" },
+  "include": ["./**/*.ts", "./**/*.tsx", "../../test/fixtures/dashboard.sample.ts"],
   "references": [{ "path": "../contract" }]
 }
