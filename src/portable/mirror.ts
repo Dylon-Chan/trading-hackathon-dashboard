@@ -357,9 +357,20 @@ export function openMirror(options: MirrorOptions): Mirror {
     const items = await api.list("/sessions", {}, "/sessions");
     await writeJson(store, SESSION_INDEX, items);
     const final: Final = await readJson(store, FINAL, finalSchema, {});
+    // Saved after each session, so an invocation killed mid-pass keeps what it finished. Sessions that
+    // finish while a save is in flight share the next save, so a slow store writes it far fewer times.
     let saving = Promise.resolve();
-    // Saved after each session, in call order, so an invocation killed mid-pass keeps what it finished.
-    const saveFinal = (): Promise<void> => (saving = saving.then(() => writeJson(store, FINAL, final)));
+    let queued: Promise<void> | null = null;
+    const saveFinal = (): Promise<void> => {
+      if (queued === null) {
+        saving = saving.then(() => {
+          queued = null;
+          return writeJson(store, FINAL, final);
+        });
+        queued = saving;
+      }
+      return queued;
+    };
     const needs = options.detailNeeds(items);
     const started = new Set(await store.list(SESSIONS));
     const work: { id: string; need: DetailNeed; startedEvents: boolean }[] = [];
