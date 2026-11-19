@@ -18,7 +18,7 @@ describe("store fixture", () => {
   it("holds every journal line as parseable JSON", () => {
     for (const file of files.filter((f) => f.path.endsWith(".jsonl"))) {
       for (const line of file.content.split("\n").filter((l) => l.trim() !== "")) {
-        expect(() => JSON.parse(line), file.path).not.toThrow();
+        expect(() => void JSON.parse(line), file.path).not.toThrow();
       }
     }
   });
