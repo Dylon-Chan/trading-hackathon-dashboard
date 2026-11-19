@@ -97,7 +97,7 @@ If the function lives on another origin, set `DASHBOARD_DATA_BASE` to its full `
 
 ## Publish
 
-Publish the site with the access scope you picked. After a deploy, the first request for `dashboard.json` syncs about 430 GETs from Qoder. With a 20-second budget that took one request of 5 to 7 seconds in the runs on the development machine. With a 3-second budget it took three requests. Until the first sync finishes, the function answers `503` with `{"error":"syncing"}`, and the page shows its embedded snapshot.
+Publish the site with the access scope you picked. After a deploy, the first request for `dashboard.json` syncs about 430 GETs from Qoder. On the development machine, a 20-second budget finished that sync in one request of about 5 seconds, and a 3-second budget finished it over three requests. Until the first sync finishes, the function answers `503` with `{"error":"syncing"}`, and the page shows its embedded snapshot.
 
 ## Check that the data is live
 

@@ -81,7 +81,7 @@ interface CacheStore {
 
 Keys are `/`-separated and use letters, digits, `.`, `_` and `-`. Session ids contain `_`, which is a wildcard in SQL `LIKE`. Compare prefixes with `substr` or escape the pattern.
 
-Values are text. After three trading days the store held 423 keys and 3.4 MB. The largest value was 535 KB, one session's event log. Both grow with each trading day.
+Values are text. After three trading days, a store filled from cold held 441 keys and 4.0 MiB, the publication included. The largest value written was 454 KiB, one session's event log. Both grow with each trading day.
 
 ## What the store holds
 
