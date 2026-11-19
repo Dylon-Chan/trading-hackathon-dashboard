@@ -131,7 +131,6 @@ export const DecisionsPanel: PanelComponent<"decisions"> = ({ view, doc, span, r
             { head: "Agent", nowrap: true, cell: (entry) => AGENT_LABELS[(entry.kind === "decision" ? entry.row : entry.rows[0]!).agent] },
             {
               head: "Action",
-              nowrap: true,
               cell: (entry) =>
                 entry.kind === "skips" ? (
                   <ActionPill action="SKIP" />
@@ -147,9 +146,11 @@ export const DecisionsPanel: PanelComponent<"decisions"> = ({ view, doc, span, r
               head: "Symbol",
               mono: true,
               nowrap: true,
+              stack: "figure",
+              empty: (entry) => entry.kind === "decision" && entry.row.ticker === null,
               cell: (entry) => (entry.kind === "skips" ? <span className={styles["muted"]}>×{entry.rows.length}</span> : entry.row.ticker === null ? "—" : symbolOf(entry.row.ticker)),
             },
-            { head: "Reason", cell: (entry) => <Untrusted text={(entry.kind === "decision" ? entry.row : entry.rows[0]!).reason} clamp={2} /> },
+            { head: "Reason", stack: "text", cell: (entry) => <Untrusted text={(entry.kind === "decision" ? entry.row : entry.rows[0]!).reason} clamp={2} /> },
           ]}
           detail={(entry) =>
             entry.kind === "decision" ? (

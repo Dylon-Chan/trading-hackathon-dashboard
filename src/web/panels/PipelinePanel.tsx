@@ -40,10 +40,10 @@ export const PipelinePanel: PanelComponent<"pipeline"> = ({ view, doc, span, row
           rowKey={(run) => run.id}
           columns={[
             { head: "Start (ET)", nowrap: true, cell: (run) => <Clock at={run.startedAt} calendar={doc.calendar} seconds /> },
-            { head: "Run", nowrap: true, cell: (run) => <Untrusted text={run.title} /> },
-            { head: "Agents", cell: (run) => run.agents.map((agent) => AGENT_LABELS[agent.agent]).join(", ") },
-            { head: "Active", align: "end", mono: true, nowrap: true, cell: (run) => formatSeconds(run.activeSeconds) },
-            { head: "Credits", align: "end", mono: true, cell: (run) => run.credits.toFixed(1) },
+            { head: "Run", nowrap: true, stack: "text", cell: (run) => <Untrusted text={run.title} /> },
+            { head: "Agents", stack: "figure", cell: (run) => run.agents.map((agent) => AGENT_LABELS[agent.agent]).join(", ") },
+            { head: "Active", align: "end", mono: true, nowrap: true, stack: "figure", cell: (run) => formatSeconds(run.activeSeconds) },
+            { head: "Credits", align: "end", mono: true, stack: "figure", cell: (run) => run.credits.toFixed(1) },
             { head: "Outcome", nowrap: true, cell: (run) => <StatusLamp tone={outcomeTone(run)}>{outcomeWord(run)}</StatusLamp> },
           ]}
           detail={(run) => <RunDetail run={run} calendar={doc.calendar} />}

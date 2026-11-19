@@ -111,7 +111,7 @@ export const RiskPanel: PanelComponent<"risk"> = ({ view, doc, size, span, rows,
               { head: "Time", nowrap: true, cell: (halt) => <Clock at={halt.at} calendar={doc.calendar} withDate /> },
               { head: "Kind", nowrap: true, cell: (halt) => <StatusLamp tone={KIND_LAMP[halt.kind].tone}>{KIND_LAMP[halt.kind].word}</StatusLamp> },
               { head: "Agent", nowrap: true, cell: (halt) => AGENT_LABELS[halt.agent] },
-              { head: "Reason", stack: true, cell: (halt) => <Untrusted text={halt.reason} clamp={2} /> },
+              { head: "Reason", stack: "text", cell: (halt) => <Untrusted text={halt.reason} clamp={2} /> },
             ]}
           />
         )}

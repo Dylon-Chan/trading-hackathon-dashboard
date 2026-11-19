@@ -58,7 +58,7 @@ function ReporterTable({ reporter }: { readonly reporter: ReporterCrossCheck | n
         { head: "Figure", nowrap: true, cell: (difference) => FIGURES[difference.figure] },
         { head: "Reporter", align: "end", mono: true, cell: (difference) => figureValue(difference.figure, difference.reporter) },
         { head: "Dashboard", align: "end", mono: true, cell: (difference) => figureValue(difference.figure, difference.dashboard) },
-        { head: "Cause", nowrap: true, cell: (difference) => CAUSES[difference.cause] },
+        { head: "Cause", nowrap: true, stack: "text", cell: (difference) => CAUSES[difference.cause] },
       ]}
     />
   );
@@ -76,8 +76,8 @@ function DaysTable({ days }: { readonly days: readonly Day[] }): ReactNode {
         { head: "Day", mono: true, nowrap: true, cell: (day) => formatDay(day.date) },
         { head: "Gross P&L", align: "end", cell: (day) => <Signed value={day.grossPnlUsd} format="usd" /> },
         { head: "Equity change", align: "end", cell: (day) => <Signed value={day.equityChangeUsd} format="usd" /> },
-        { head: "Implied fees", align: "end", mono: true, cell: (day) => `$${formatNumber(day.feesUsd)}` },
-        { head: "Filled orders", align: "end", mono: true, cell: (day) => formatNumber(day.filledOrders, 0) },
+        { head: "Implied fees", align: "end", mono: true, stack: "figure", cell: (day) => `$${formatNumber(day.feesUsd)}` },
+        { head: "Filled orders", align: "end", mono: true, stack: "figure", cell: (day) => formatNumber(day.filledOrders, 0) },
       ]}
     />
   );

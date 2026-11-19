@@ -9,8 +9,10 @@ export interface Column<Row> {
   readonly align?: "start" | "end";
   readonly mono?: boolean;
   readonly nowrap?: boolean;
-  /** Under 640px the column leaves the row and sits full width on a line of its own beneath it. */
-  readonly stack?: boolean;
+  /** Under 640px the column leaves the row for a line beneath it: "text" takes the full width, "figure" is a labelled figure that wraps with the others. */
+  readonly stack?: "text" | "figure";
+  /** True for a row whose stacked figure has nothing to show, so the line leaves it out. */
+  readonly empty?: (row: Row) => boolean;
   readonly cell: (row: Row) => ReactNode;
 }
 
@@ -37,8 +39,8 @@ export function DataTable<Row>(props: {
     });
   };
   const narrow = useMediaQuery(NARROW);
-  const inline = narrow ? columns.filter((column) => column.stack !== true) : columns;
-  const stacked = narrow ? columns.filter((column) => column.stack === true) : [];
+  const inline = narrow ? columns.filter((column) => column.stack === undefined) : columns;
+  const stacked = narrow ? columns.filter((column) => column.stack !== undefined) : [];
   const span = inline.length + (detail === undefined ? 0 : 1);
   return (
     <div className={cx(styles["scroll"], fill && styles["fill"])} tabIndex={0} role="region" aria-label={label} style={maxHeight === undefined ? undefined : { maxHeight }}>
@@ -61,9 +63,10 @@ export function DataTable<Row>(props: {
           {rows.map((row) => {
             const key = rowKey(row);
             const expanded = open.has(key);
+            const lines = stacked.filter((column) => column.empty?.(row) !== true);
             return (
               <Fragment key={key}>
-                <tr className={styles["row"]} data-open={detail !== undefined && expanded} data-stacked={stacked.length > 0}>
+                <tr className={styles["row"]} data-open={detail !== undefined && expanded} data-stacked={lines.length > 0}>
                   {detail === undefined ? null : (
                     <td className={cx(styles["td"], styles["toggleCell"])}>
                       <button type="button" className={styles["toggle"]} aria-expanded={expanded} aria-label="Show details" onClick={() => { toggle(key); }}>
@@ -77,12 +80,23 @@ export function DataTable<Row>(props: {
                     </td>
                   ))}
                 </tr>
-                {stacked.length === 0 ? null : (
+                {lines.length === 0 ? null : (
                   <tr className={styles["stackRow"]}>
                     <td className={styles["td"]} colSpan={span}>
-                      {stacked.map((column, index) => (
-                        <Fragment key={index}>{column.cell(row)}</Fragment>
-                      ))}
+                      <div className={styles["stack"]}>
+                        {lines.map((column, index) =>
+                          column.stack === "text" ? (
+                            <div key={index} className={styles["stackText"]}>
+                              {column.cell(row)}
+                            </div>
+                          ) : (
+                            <span key={index} className={styles["stackFigure"]}>
+                              <span className={styles["stackLabel"]}>{column.head}</span>
+                              <span className={cx(column.mono === true && "num")}>{column.cell(row)}</span>
+                            </span>
+                          ),
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )}

@@ -40,8 +40,8 @@ export const EquityPanel: PanelComponent<"equity"> = ({ view, doc, span, rows, e
           rowKey={(day) => day.date}
           columns={[
             { head: "Session", mono: true, cell: (day) => formatDay(day.date) },
-            { head: "Open", align: "end", mono: true, cell: (day) => `$${formatNumber(day.open)}` },
-            { head: "Close", align: "end", mono: true, cell: (day) => (day.close === null ? "—" : `$${formatNumber(day.close)}`) },
+            { head: "Open", align: "end", mono: true, stack: "figure", cell: (day) => `$${formatNumber(day.open)}` },
+            { head: "Close", align: "end", mono: true, stack: "figure", cell: (day) => (day.close === null ? "—" : `$${formatNumber(day.close)}`) },
             { head: "Day P&L", align: "end", cell: (day) => <Signed value={day.close === null ? null : day.close - day.open} format="usd" /> },
             { head: "Return", align: "end", cell: (day) => <Signed value={day.close === null ? null : day.close / day.open - 1} format="percent" /> },
           ]}

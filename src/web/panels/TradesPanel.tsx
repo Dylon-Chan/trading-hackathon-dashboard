@@ -51,18 +51,19 @@ export const TradesPanel: PanelComponent<"trades"> = ({ view, doc, span, rows, e
           rowKey={(trade) => trade.id}
           columns={[
             { head: "Symbol", cell: (trade) => <span className={styles["symbol"]}>{symbolOf(trade.ticker)}</span> },
-            { head: "Leg", nowrap: true, cell: (trade) => LEG_LABELS[trade.leg] },
+            { head: "Leg", nowrap: true, stack: "figure", cell: (trade) => LEG_LABELS[trade.leg] },
             { head: "Side", cell: (trade) => (trade.side === "long" ? "Long" : "Short") },
-            { head: "Entry", nowrap: true, cell: (trade) => <Clock at={trade.entry.at} calendar={doc.calendar} withDate /> },
-            { head: "Price", align: "end", mono: true, cell: (trade) => formatPrice(trade.entry.price) },
-            { head: "Exit", nowrap: true, cell: (trade) => (trade.exit === null ? <span className={styles["muted"]}>Open</span> : <Clock at={trade.exit.at} calendar={doc.calendar} />) },
-            { head: "Price", align: "end", mono: true, cell: (trade) => (trade.exit === null ? "—" : formatPrice(trade.exit.price)) },
-            { head: "Qty", align: "end", mono: true, cell: (trade) => formatNumber(trade.qty, 0) },
-            { head: "Stop", align: "end", mono: true, cell: (trade) => (trade.stopPrice === null ? "—" : formatPrice(trade.stopPrice)) },
+            { head: "Entry", nowrap: true, stack: "figure", cell: (trade) => <Clock at={trade.entry.at} calendar={doc.calendar} withDate /> },
+            { head: "Entry price", align: "end", mono: true, stack: "figure", cell: (trade) => formatPrice(trade.entry.price) },
+            { head: "Exit", nowrap: true, stack: "figure", cell: (trade) => (trade.exit === null ? <span className={styles["muted"]}>Open</span> : <Clock at={trade.exit.at} calendar={doc.calendar} />) },
+            { head: "Exit price", align: "end", mono: true, stack: "figure", cell: (trade) => (trade.exit === null ? "—" : formatPrice(trade.exit.price)) },
+            { head: "Qty", align: "end", mono: true, stack: "figure", cell: (trade) => formatNumber(trade.qty, 0) },
+            { head: "Stop", align: "end", mono: true, stack: "figure", cell: (trade) => (trade.stopPrice === null ? "—" : formatPrice(trade.stopPrice)) },
             { head: "P&L", align: "end", cell: (trade) => <Signed value={trade.netPnlUsd} format="usd" /> },
             { head: "R", align: "end", cell: (trade) => <Signed value={trade.r} format="r" /> },
             {
               head: "Exit reason",
+              stack: "text",
               cell: (trade) => (
                 <>
                   {trade.exitReason === null ? <span className={styles["muted"]}>—</span> : <Untrusted text={trade.exitReason} clamp={2} />}
@@ -78,6 +79,7 @@ export const TradesPanel: PanelComponent<"trades"> = ({ view, doc, span, rows, e
               head: "Orders",
               mono: true,
               nowrap: true,
+              stack: "figure",
               cell: (trade) => (
                 <span className={styles["muted"]}>
                   {trade.entry.orderId ?? "—"}
