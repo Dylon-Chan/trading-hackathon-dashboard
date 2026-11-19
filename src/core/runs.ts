@@ -117,6 +117,7 @@ const KNOWN_EVENT_TYPES = new Set([
   "session.status_running",
   "session.status_idle",
   "session.status_terminated",
+  "session.updated",
   "session.thread_created",
   "session.thread_status_running",
   "session.thread_status_idle",

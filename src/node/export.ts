@@ -1,19 +1,12 @@
-import { cp, mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
 import { engineOptionsFromEnv, openEngine } from "./engine";
+import { writeSite } from "./site";
 
-/** Writes `dist/site`: the built web bundle plus every published resource under `data/`. */
-async function exportSite(outDir: string): Promise<void> {
+/** `pnpm export`: one sync, then `dist/site` with the built web bundle and every published resource. */
+async function main(): Promise<void> {
   const engine = await openEngine(engineOptionsFromEnv(process.env));
   const published = await engine.refresh();
-  await cp("dist/web", outDir, { recursive: true });
-  for (const path of published.paths()) {
-    const resource = published.get(path);
-    if (resource === null) continue;
-    const file = join(outDir, "data", path);
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, resource.body);
-  }
+  const report = await writeSite(published, "dist/web", "dist/site");
+  console.log(`export: wrote dist/site with ${report.resources} resources${report.opensFromDisk ? "" : " (the bundle is a module, so open it through a web server, not from disk)"}`);
 }
 
-await exportSite("dist/site");
+await main();
