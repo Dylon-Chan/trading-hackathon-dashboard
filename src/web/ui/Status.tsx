@@ -54,7 +54,6 @@ export function Meter({ label, used, cap, children }: { readonly label: string; 
   );
 }
 
-/** One filled segment. It fades in 30ms after the one before it, so the bar fills a segment at a time. */
 function Fill({ index }: { readonly index: number }): ReactNode {
   const unseen = useStart({ opacity: 0 });
   return <m.span className={styles["segmentFill"]} initial={unseen} animate={{ opacity: 1 }} transition={{ duration: DURATION.fast, ease: EASE.out, delay: index * STAGGER.segment }} />;

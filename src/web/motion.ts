@@ -11,7 +11,6 @@ import { useFeed } from "./data";
 /** Seconds, because `motion` takes seconds. The CSS tokens carry the same figures in milliseconds. */
 export const DURATION = { instant: 0.09, quick: 0.12, fast: 0.14, base: 0.22, slow: 0.42, draw: 0.9 } as const;
 
-/** For a value that must change with no travel. */
 export const IMMEDIATE = { duration: 0 } as const;
 
 export const EASE = { out: [0.2, 0.8, 0.2, 1], inOut: [0.65, 0, 0.35, 1] } as const;
@@ -49,7 +48,6 @@ export const STAGGER = {
   timeline: 0.5,
 } as const;
 
-/** Grid order sets the delay, capped so the last card still finishes inside `STAGGER.page`. */
 export function entranceDelay(index: number): number {
   return Math.min(index * STAGGER.item, STAGGER.page - STAGGER.settle);
 }
@@ -59,8 +57,6 @@ export function rowDelay(index: number): number | null {
   const delay = index * STAGGER.row;
   return delay > STAGGER.rows ? null : delay;
 }
-
-// ── Reduced motion and hidden tabs ──────────────────────────────────────────────────────────────
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -103,10 +99,7 @@ export function useStart<Start extends object>(start: Start): Start | false {
   return useReducedMotion() ? false : start;
 }
 
-// ── Route change ────────────────────────────────────────────────────────────────────────────────
-
 export interface PageSwap<Page extends string> {
-  /** The page whose content is on screen. It lags `target` while the old page fades out. */
   readonly shown: Page;
   readonly leaving: boolean;
 }
@@ -136,16 +129,11 @@ export function usePageSwap<Page extends string>(target: Page): PageSwap<Page> {
   return { shown: changing && still ? target : shown, leaving: changing && !still };
 }
 
-// ── Grid order ──────────────────────────────────────────────────────────────────────────────────
-
-/** `Bento` numbers its children, and each card reads its place here. */
 export const EnterIndex = createContext(0);
 
 export function useEnterIndex(): number {
   return useContext(EnterIndex);
 }
-
-// ── Live change ─────────────────────────────────────────────────────────────────────────────────
 
 export interface LiveMemory {
   readonly value: number;
@@ -155,7 +143,6 @@ export interface LiveMemory {
   readonly scope: string;
   /** Which document the value came from. A new one is a poll. */
   readonly epoch: number;
-  /** Counts live changes. A new token restarts the signal. */
   readonly token: number;
   readonly direction: -1 | 0 | 1;
 }
@@ -196,17 +183,13 @@ export function useChangeToken(key: string | number | null): number {
   return held.token;
 }
 
-/** One for each document a poll delivers, for a signal with no figure behind it, such as the ring on the header's dot. */
 export function usePollToken(): number {
   return useChangeToken(useFeed().epoch);
 }
 
-// ── Tweened figures ─────────────────────────────────────────────────────────────────────────────
-
 /** First sight of a figure counts up from zero inside this. A spring from zero to a six-figure equity would still be creeping at one second. */
 const COUNT_UP_SECONDS = 0.7;
 
-/** A motion value that follows `target`: a tween up from zero the first time, the `number` spring after that, and `target` at once under reduced motion. */
 export function useTweened(target: number): MotionValue<number> {
   const reduced = useReducedMotion();
   const value = useMotionValue(reduced ? target : 0);
@@ -233,9 +216,6 @@ export function useTweened(target: number): MotionValue<number> {
   return value;
 }
 
-// ── What changed since the last render ─────────────────────────────────────────────────────────
-
-/** The keys in `next` that `previous` did not hold. */
 export function arrivalsBetween(previous: ReadonlySet<string>, next: readonly string[]): ReadonlySet<string> {
   return new Set(next.filter((key) => !previous.has(key)));
 }
@@ -264,9 +244,7 @@ export function appendedCount<Item>(previous: readonly Item[], next: readonly It
 }
 
 export interface Appended {
-  /** Counts the appends. A new token restarts the draw. */
   readonly token: number;
-  /** How many items were there before the latest append. All of them when nothing was appended. */
   readonly kept: number;
 }
 

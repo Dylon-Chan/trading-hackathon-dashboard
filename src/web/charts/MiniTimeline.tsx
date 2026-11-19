@@ -13,7 +13,6 @@ const HEIGHT = 24;
 const MARK_HEIGHT = 14;
 const MIN_MARK = 3;
 
-/** The day's runs on one line, 24px high. A glance at when the agents worked and which runs failed. */
 export function MiniTimeline({ runs, calendar }: { readonly runs: readonly Run[]; readonly calendar: TradingCalendar }): ReactNode {
   const [frame, width] = useElementWidth();
   const arrivals = useArrivals(runs.map((run) => run.id), runs[0]?.date ?? "");

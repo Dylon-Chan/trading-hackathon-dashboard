@@ -97,7 +97,6 @@ export function minuteOf(at: Instant, calendar: TradingCalendar): number {
   return minutesOfDay(at, calendar) + (at % 60_000) / 60_000;
 }
 
-/** The minutes the day's runs span, padded out to the whole hours around the session. */
 export function timelineDomain(runs: readonly Run[], calendar: TradingCalendar): { readonly first: number; readonly last: number } {
   const starts = runs.map((run) => minuteOf(run.startedAt, calendar));
   const ends = runs.map((run) => minuteOf(run.endedAt ?? run.startedAt, calendar));

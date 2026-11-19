@@ -19,7 +19,6 @@ export function parseTheme(raw: string | null): Theme {
   return THEMES.find((theme) => theme === raw) ?? "system";
 }
 
-/** Light, then dark, then the system's own choice, then round again. */
 export function nextTheme(theme: Theme): Theme {
   return THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] ?? "system";
 }

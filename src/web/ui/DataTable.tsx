@@ -20,7 +20,6 @@ export interface Column<Row> {
 }
 
 const NARROW = "(width < 640px)";
-/** A row that arrives live slides down from this far above. */
 const ARRIVAL_DROP = 8;
 
 export function DataTable<Row>(props: {

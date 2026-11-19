@@ -130,7 +130,7 @@
   --series: #5497d9;
   --warn: #bb881a;
   --gain-soft: #1f3a2d;
-  --loss-soft: #4a2c1e;
+  --loss-soft: #3b261b;
   --warn-soft: #473716;
 
   --elev-1: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
@@ -168,7 +168,7 @@
     --series: #5497d9;
     --warn: #bb881a;
     --gain-soft: #1f3a2d;
-    --loss-soft: #4a2c1e;
+    --loss-soft: #3b261b;
     --warn-soft: #473716;
 
     --elev-1: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);

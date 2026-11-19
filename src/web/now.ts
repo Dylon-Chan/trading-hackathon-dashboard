@@ -1,4 +1,3 @@
-/** What the first screen says is happening now, read out of the document once so the strip only lays it out. */
 
 import { heartbeatState, type Dashboard, type Heartbeat, type Panel } from "../contract/dashboard";
 import type { Instant, SessionDate } from "../contract/time";
@@ -17,7 +16,6 @@ export interface DayFigures {
 
 export interface Exposure {
   readonly count: number;
-  /** The sum of each position's share of equity. Zero when flat. */
   readonly gross: number;
 }
 
@@ -41,7 +39,6 @@ export function nowFigures(doc: Dashboard): NowFigures {
   };
 }
 
-/** The Watchdog's next run as the strip words it. */
 export type NextRun =
   | { readonly kind: "in"; readonly at: Instant }
   | { readonly kind: "due" }
@@ -57,7 +54,6 @@ export function nextRun(heartbeat: Heartbeat, now: Instant): NextRun {
   return nextDueAt > now ? { kind: "in", at: nextDueAt } : { kind: "due" };
 }
 
-/** The newest closed trade, by exit time. Null when nothing has closed. */
 export function lastClosedTrade(doc: Dashboard): Trade | null {
   const rows = viewOf(doc.features.trades)?.rows ?? [];
   return rows.reduce<Trade | null>((latest, trade) => (trade.exit !== null && (latest === null || trade.exit.at > (latest.exit?.at ?? 0)) ? trade : latest), null);

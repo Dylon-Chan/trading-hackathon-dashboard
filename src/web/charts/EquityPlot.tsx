@@ -21,7 +21,6 @@ export interface Spot {
   readonly y: number;
 }
 
-/** A sample as the line passes through it: where it sits on the page, and a key that says which sample it is. */
 export interface Trace {
   readonly key: string;
   readonly x: number;
@@ -51,6 +50,9 @@ export function polylineLength(trace: readonly { readonly x: number; readonly y:
   }
   return total;
 }
+
+/** The dot is 5px across inside its 2px halo, which the surface colour draws over the line. */
+const NOW_DOT = 3.5;
 
 const sameSample = (a: Trace, b: Trace): boolean => a.key === b.key;
 
@@ -121,7 +123,7 @@ export function EquityPlot(props: EquityPlotProps): ReactNode {
           transition={{ x: SPRING.snappy, y: SPRING.snappy, opacity: { duration: DURATION.base, delay: DURATION.draw } }}
         >
           <circle className={styles["nowRing"]} r={2.5} />
-          <circle className={styles["nowDot"]} r={2.5} />
+          <circle className={styles["nowDot"]} r={NOW_DOT} />
         </m.g>
       )}
     </m.g>

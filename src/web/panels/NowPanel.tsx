@@ -27,7 +27,6 @@ function Cell({ label, children }: { readonly label: string; readonly children: 
 interface SessionWords {
   readonly word: string;
   readonly tone: LampTone;
-  /** Whether `next` is the open or the close. */
   readonly verb: "opens" | "closes";
 }
 

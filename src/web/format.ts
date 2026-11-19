@@ -129,7 +129,6 @@ export function formatClock(at: Instant, timezone: string, seconds = false): str
 
 const WEEKDAYS = new Map<string, Intl.DateTimeFormat>();
 
-/** "Mon 09:30" on the exchange clock, for an instant too far off to count down to. */
 export function formatWeekdayClock(at: Instant, timezone: string): string {
   let format = WEEKDAYS.get(timezone);
   if (format === undefined) {

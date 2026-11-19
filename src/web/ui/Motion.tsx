@@ -15,7 +15,6 @@ export function MotionRoot({ children }: { readonly children: ReactNode }): Reac
   );
 }
 
-/** Numbers a grid's children, so each card's entrance is delayed by its place. */
 export function Ordered({ children }: { readonly children: ReactNode }): ReactNode {
   return Children.toArray(children).map((child, index) => (
     <EnterIndex.Provider key={isValidElement(child) && child.key !== null ? child.key : index} value={index}>
@@ -81,7 +80,7 @@ export function Num({ value, format, flash, className }: { readonly value: numbe
   const target = format(value);
   const tweened = useTweened(value);
   const text = useTransform(tweened, (latest) => format(latest));
-  const [chars, setChars] = useState(target.length);
+  const [chars, setChars] = useState(Math.max(target.length, format(0).length));
   if (target.length > chars) setChars(target.length);
   return (
     <span className={cx(styles["num"], className)} style={{ minWidth: `${chars}ch` }}>
@@ -121,7 +120,6 @@ interface GrowProps {
   readonly children?: ReactNode;
 }
 
-/** A bar that grows from its left edge. `index` delays it, so a column of bars fills top to bottom. */
 export function Grow({ index = 0, className, percent, tone, square = false, children }: GrowProps): ReactNode {
   const initial = useStart({ clipPath: square ? HIDDEN_SQUARE : HIDDEN });
   return (

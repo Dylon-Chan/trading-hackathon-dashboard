@@ -10,7 +10,6 @@ export interface TabOption<Value extends string> {
   readonly mono?: boolean;
 }
 
-/** The ink pill is one element that springs to whichever tab is selected. Each group has its own, so it never flies to another group. */
 export function PillTabs<Value extends string>(props: {
   readonly options: readonly TabOption<Value>[];
   readonly value: Value;

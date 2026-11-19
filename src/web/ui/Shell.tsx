@@ -54,7 +54,6 @@ function useTip(): { readonly shown: boolean; readonly handlers: Pick<HTMLAttrib
   };
 }
 
-/** Springs out 6px after a short rest, and leaves at once. */
 function Tip({ shown, children }: { readonly shown: boolean; readonly children: ReactNode }): ReactNode {
   const initial = useStart({ opacity: 0, x: -6, y: "-50%" });
   return (
@@ -90,7 +89,6 @@ function ThemeControl(): ReactNode {
   );
 }
 
-/** The key that does what the control does, in a small mono cap after its name. */
 function Keycap({ children }: { readonly children: string }): ReactNode {
   return <kbd className={styles["keycap"]}>{children}</kbd>;
 }

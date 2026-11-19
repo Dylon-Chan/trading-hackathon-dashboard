@@ -13,7 +13,6 @@ import styles from "./Panels.module.css";
 
 const TITLE = "Latest decisions";
 
-/** A row that arrives live slides down from this far above. */
 const ARRIVAL_DROP = 8;
 /** Each row has a fixed height and sits at a place set by transform, so a new line moves the others without moving the layout. */
 const ROW_HEIGHT = 40;

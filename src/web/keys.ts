@@ -25,7 +25,6 @@ export interface KeyPress {
 
 export const PAGE_KEYS = ["1", "2", "3", "4", "5"] as const;
 
-/** `1` to `5` switch pages, `[` and `]` move the day, the arrows do too when nothing has focus, and `t` cycles the theme. */
 export function shortcutFor(press: KeyPress): Shortcut | null {
   if (press.modified || press.typing) return null;
   const page = PAGE_KEYS.indexOf(press.key as (typeof PAGE_KEYS)[number]);
@@ -46,7 +45,6 @@ export function shortcutFor(press: KeyPress): Shortcut | null {
   }
 }
 
-/** The day `step` places from `selected` among the days that have data. It stops at either end instead of wrapping. */
 export function adjacentDay(days: readonly SessionDate[], selected: SessionDate | null, step: -1 | 1): SessionDate | null {
   if (days.length === 0) return null;
   const at = selected === null ? -1 : days.indexOf(selected);
@@ -65,7 +63,6 @@ function isFocusFree(): boolean {
   return active === null || active === document.body || active.id === "content";
 }
 
-/** One listener for the whole page. A key the chart or a control already used is left alone. */
 export function useShortcuts(): void {
   const { data: doc } = useDashboard();
   const [selected, select] = useSelectedDate();
