@@ -102,16 +102,17 @@ Publish the site with the access scope you picked. After a deploy, the first req
 ## Check that the data is live
 
 1. Open the site. Next to the day pills, the header chip shows a dot and the age of the data. The frozen copy shows an age in hours. The live copy shows **just now** or **1 min ago**, and the chip's tooltip reads **Live** while the market is open.
-2. During market hours, open `/api/data/dashboard.json` on the site in the browser, then again a minute later. `generatedAt` differs between the two, and so does the `etag` response header.
+2. During market hours, open `/api/data/dashboard.json` on the site in the browser, then again two minutes later. `generatedAt` differs between the two, and so does the `etag` response header. The function refreshes once a minute at most, and less often between scheduled runs, so a minute apart can show the same document.
 
 If a check fails, the response body names the cause:
 
 | Response | Cause |
 |---|---|
-| `503 {"error":"syncing"}` for more than a minute | Each request runs out of budget before the sync finishes. Raise `budgetMs`, but keep it under the function's time limit. A budget under about 2 seconds never finishes, because listing the sessions alone takes that long. |
+| `503 {"error":"syncing"}` for more than a minute | Each request runs out of budget before the sync finishes. Raise `budgetMs`, but keep it under the function's time limit. A budget under about 2 seconds never finishes, because listing the sessions takes that long and the list starts over on each request. |
 | `500 {"error":"publish-refused"}` | The token or the account id survived redaction, so nothing was published. Run `pnpm verify:live` on a laptop to see which document holds it. |
 | `500 {"error":"internal"}` | The store failed. Check the table and the CacheStore glue. |
 | `sources` in `dashboard.json` holds `"error":"unauthorised"` | The `QODER_PAT` Secret is wrong or expired. |
+| `sources` in `dashboard.json` holds `"error":"rate-limited"` | Qoder asked the function to wait, and the wait was longer than `budgetMs`. The function tries again a minute later. |
 | The browser's network panel shows requests for `data/dashboard.json`, not the function's route | The export ran without `DASHBOARD_DATA_BASE`. Export again with it. |
 
 ## Run without a database
@@ -121,7 +122,7 @@ If a check fails, the response body names the cause:
 ## How the hosted copy differs from the laptop server
 
 - The function refreshes only when a request arrives. A site nobody opens does not call Qoder at all.
-- The mirror fetches the event log of a Watchdog run only while that run is the latest of its day. A laptop server that runs all day sees each run while it is the latest. A site that nobody opened during the session does not, so for those runs the equity curve uses the time in the Watchdog's own file instead of the broker's. In the run on the development machine, this gave 13 equity samples for the day instead of 14, with the same values.
+- The mirror fetches the event log of a Watchdog run only while that run is the latest of its day. A laptop server that runs all day sees each run while it is the latest. A site that nobody opened during the session does not, so for those runs the equity curve takes its samples from the Watchdog's own files instead of the broker's results, with the file's times. On the development machine, a cold function and a laptop cache that had run all morning gave 13 equity samples for the day against 14. The values matched only because the account did not move that day, so expect the two curves to differ when it does.
 - A refresh holds the `lease:v1/lock` row for `budgetMs` plus 10 seconds. If the runtime stops the function in the middle of a refresh, the next refresh waits until that row expires.
 
 ## Example glue
