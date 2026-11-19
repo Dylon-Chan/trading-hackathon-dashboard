@@ -83,6 +83,9 @@ export function TimelineLegend(): ReactNode {
 }
 
 const LABEL_WIDTH = 112;
+const NARROW_LABEL_WIDTH = 84;
+/** Hour labels closer than this are thinned to every second or third hour. */
+const MIN_TICK_SPACING = 56;
 const LANE_HEIGHT = 40;
 const MARK_HEIGHT = 18;
 const AXIS_HEIGHT = 28;
@@ -111,10 +114,12 @@ export function PipelineTimeline(props: {
   const ends = runs.map((run) => (run.endedAt === null ? minuteOf(run.startedAt, calendar) : minuteOf(run.endedAt, calendar)));
   const first = Math.min(9 * 60, Math.floor(Math.min(...starts) / 60) * 60);
   const last = Math.max(16 * 60 + 30, Math.ceil(Math.max(...ends) / 60) * 60);
-  const plotWidth = Math.max(40, width - LABEL_WIDTH - 8);
+  const labelWidth = width < 480 ? NARROW_LABEL_WIDTH : LABEL_WIDTH;
+  const plotWidth = Math.max(40, width - labelWidth - 8);
   const x = scaleLinear().domain([first, last]).range([0, plotWidth]);
   const hours: number[] = [];
-  for (let minute = Math.ceil(first / 60) * 60; minute <= last; minute += 60) hours.push(minute);
+  const tickEvery = Math.max(1, Math.ceil(MIN_TICK_SPACING / (plotWidth / ((last - first) / 60))));
+  for (let minute = Math.ceil(first / 60) * 60, index = 0; minute <= last; minute += 60, index += 1) if (index % tickEvery === 0) hours.push(minute);
 
   const markOf = (run: Run): { readonly left: number; readonly width: number } => {
     const start = minuteOf(run.startedAt, calendar);
@@ -159,7 +164,7 @@ export function PipelineTimeline(props: {
   const cursorRun = cursor === null ? null : (byLane(cursor.lane)[cursor.index] ?? null);
   const shownId = hover ?? cursorRun?.id ?? null;
   const shown = shownId === null ? null : runs.find((run) => run.id === shownId);
-  const anchor = shown === null || shown === undefined ? null : { x: LABEL_WIDTH + markOf(shown).left, y: LANES.findIndex((entry) => entry.id === laneOf(shown)) * LANE_HEIGHT };
+  const anchor = shown === null || shown === undefined ? null : { x: labelWidth + markOf(shown).left, y: LANES.findIndex((entry) => entry.id === laneOf(shown)) * LANE_HEIGHT };
 
   return (
     <div ref={frame} className={styles["frame"]} style={{ height }}>
@@ -182,7 +187,7 @@ export function PipelineTimeline(props: {
               <text className={timeline["laneName"]} x={0} y={top + LANE_HEIGHT / 2} dy="0.32em">
                 {lane.name}
               </text>
-              <g transform={`translate(${LABEL_WIDTH},${top})`}>
+              <g transform={`translate(${labelWidth},${top})`}>
                 {list.map((run) => {
                   const { left, width: markWidth } = markOf(run);
                   const mark = lane.id === "setup" ? timeline["setup"] : failed(run) ? timeline["fail"] : "";
@@ -213,7 +218,7 @@ export function PipelineTimeline(props: {
             </g>
           );
         })}
-        <g transform={`translate(${LABEL_WIDTH},${LANES.length * LANE_HEIGHT})`}>
+        <g transform={`translate(${labelWidth},${LANES.length * LANE_HEIGHT})`}>
           {hours.map((minute) => (
             <text key={minute} className={styles["axisText"]} x={x(minute)} y={20} textAnchor="middle">
               {`${String(minute / 60).padStart(2, "0")}:00`}

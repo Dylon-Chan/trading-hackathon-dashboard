@@ -1,6 +1,6 @@
-import type { Dashboard, DecisionPage, EquityDay } from "../../src/contract/dashboard";
-import type { Instant } from "../../src/contract/time";
-import type { Run } from "../../src/contract/vocabulary";
+import type { Dashboard, DecisionFilter, DecisionPage, EquityDay } from "../../src/contract/dashboard";
+import type { Instant, SessionDate } from "../../src/contract/time";
+import type { Decision, Run } from "../../src/contract/vocabulary";
 
 /**
  * The tools project that type-checks `test/` does not reference `src/web`, so a literal import of web code or of
@@ -71,4 +71,18 @@ export async function loadCharts(): Promise<ChartsModule> {
   const modules: object[] = [];
   for (const specifier of [equity, bars, timeline, hops, time]) modules.push((await import(specifier)) as object);
   return Object.assign({}, ...modules) as ChartsModule;
+}
+
+export interface DecisionsModule {
+  readonly collapseSkips: (rows: readonly Decision[]) => readonly (
+    | { readonly kind: "decision"; readonly id: string; readonly row: Decision }
+    | { readonly kind: "skips"; readonly id: string; readonly rows: readonly Decision[] }
+  )[];
+  readonly parseDecisionFilter: (params: URLSearchParams, date: SessionDate) => DecisionFilter;
+}
+
+export async function loadDecisions(): Promise<DecisionsModule> {
+  const panel = "../../src/web/panels/DecisionsPanel";
+  const filter = "../../src/web/filter";
+  return Object.assign({}, (await import(panel)) as object, (await import(filter)) as object) as DecisionsModule;
 }

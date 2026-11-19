@@ -54,7 +54,7 @@ export function ReasonList({ groups }: { readonly groups: readonly { readonly st
               {group.reasons.map((reason, index) => (
                 <li key={`${reason.reason.untrusted}|${String(reason.leg)}|${index}`} className={styles["reason"]}>
                   <span className={styles["reasonText"]}>
-                    <Untrusted text={reason.reason} clamp={1} />
+                    <Untrusted text={reason.reason} clamp={2} />
                   </span>
                   <span className={styles["thin"]} aria-hidden="true">
                     <span className={styles["thinFill"]} style={{ display: "block", width: `${(reason.count / peak) * 100}%` }} />
