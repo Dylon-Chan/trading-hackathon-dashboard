@@ -59,6 +59,7 @@ export default tseslint.config(
       ...react.configs["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
       "react/no-danger": "error",
+      "react/prop-types": "off",
     },
   },
   {
