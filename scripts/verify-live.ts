@@ -86,7 +86,6 @@ async function main(): Promise<void> {
     row(`sync ${source.source}`, "synced, no error", source.error ?? (source.syncedAt === null ? "never synced" : "synced, no error"), source.error === null && source.syncedAt !== null);
   }
 
-  // (a)
   const equity = viewOf(doc, "equity");
   const csv = raw.memory.find((file) => file.path === "trader/equity.csv")?.content ?? "";
   const closes = csv.split("\n").slice(1).map((line) => line.trim().split(",")).filter((cells) => cells.length === 2);
@@ -96,7 +95,6 @@ async function main(): Promise<void> {
     row(`(a) close ${date}`, show(value), show(close), sameNumber(Number(value), close));
   }
 
-  // (b)
   const sessions = raw.runs.sessions;
   const watchdogCash = sessions
     .filter((session) => field(session, "template", "name") === "trader-watchdog" && field(session, "source_type") === "schedule")
@@ -113,7 +111,6 @@ async function main(): Promise<void> {
     sameNumber(rawTotal, live?.equity),
   );
 
-  // (c)
   const orders = new Map<string, { avg: number; qty: number }>();
   const addOrders = (payload: unknown): void => {
     for (const order of asArray(field(payload, "data", "orders") ?? field(payload, "orders"))) {
@@ -143,12 +140,10 @@ async function main(): Promise<void> {
     }
   }
 
-  // (d)
   const rawCredits = sessions.reduce<number>((sum, session) => sum + Number(field(session, "usage", "total_credits") ?? 0), 0);
   const credits = viewOf(doc, "credits")?.total;
   row(`(d) credits over ${sessions.length} sessions`, rawCredits.toFixed(4), show(credits === undefined ? undefined : credits.toFixed(4)), typeof credits === "number" && Math.abs(rawCredits - credits) < 1e-6);
 
-  // (e)
   const token = options.qoder.pat.reveal();
   const accountId = options.accountId?.reveal() ?? null;
   const accountPattern = accountId === null ? null : new RegExp(`(?<![0-9])${accountId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![0-9])`);
