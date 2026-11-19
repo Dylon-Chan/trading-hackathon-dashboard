@@ -175,7 +175,7 @@ const pinSchema = z.object({
   schema: z.literal(1),
   owner: z.object({ repo: z.string(), commit: z.string(), pinnedAt: z.string() }),
   startEquity: z.number().positive(),
-  calendar: z.object({ timezone: z.string(), sessions: z.array(z.string()), half_days: z.array(z.string()) }),
+  calendar: z.object({ timezone: z.string(), sessions: z.array(z.string()).min(1), half_days: z.array(z.string()) }),
   limits: z.array(z.object({ commit: z.string(), committedAt: z.string(), limits: limitsFileSchema })).min(1),
   schedules: z.array(z.object({ name: z.string(), template: z.string(), timeout_ms: z.number(), message: z.string() })),
   agentNames: z.record(z.string(), z.string()),

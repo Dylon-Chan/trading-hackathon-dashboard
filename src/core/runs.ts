@@ -368,7 +368,8 @@ export interface DetailNeed {
  *
  *   threads       every session (agents, per-agent credits, setup-check windows)
  *   events        Orchestrator entry and SPY-close runs, and api-triggered Orchestrator runs (hop latency, cycle type)
- *                 the latest Watchdog session of each exchange date (live account, the day's full order list)
+ *                 the latest Watchdog sessions of each exchange date, all of them when two start together
+ *                 (live account, the day's full order list)
  *                 every terminated session (the stop reason)
  *   threadEvents  the same Orchestrator runs (the Executor's order-sent instant)
  *
@@ -381,14 +382,15 @@ export function detailNeeds(sessions: readonly unknown[], config: TradingConfig)
     const at = session.success ? instantFromIso(session.data.created_at) : null;
     return session.success && at !== null ? [{ item: session.data, at, template: templateOf(session.data, config) }] : [];
   });
-  const latestWatchdog = new Map<string, { id: string; at: Instant }>();
+  const latestWatchdog = new Map<string, { ids: string[]; at: Instant }>();
   for (const { item, at, template } of parsed) {
     if (template !== "watchdog" || isSetupSession(item)) continue;
     const date = sessionDateOf(at, config.calendar);
     const current = latestWatchdog.get(date);
-    if (current === undefined || at > current.at) latestWatchdog.set(date, { id: item.id, at });
+    if (current === undefined || at > current.at) latestWatchdog.set(date, { ids: [item.id], at });
+    else if (at === current.at) current.ids.push(item.id);
   }
-  const latestIds = new Set([...latestWatchdog.values()].map(({ id }) => id));
+  const latestIds = new Set([...latestWatchdog.values()].flatMap(({ ids }) => ids));
   const needs = new Map<string, DetailNeed>();
   for (const { item, template } of parsed) {
     const kind = item.source_type === "schedule" ? scheduleKind(item.title, config, []) : null;
