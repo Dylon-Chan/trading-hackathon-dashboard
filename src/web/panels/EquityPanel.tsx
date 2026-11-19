@@ -9,7 +9,6 @@ import { Card, DataTable, PillTabs, Signed } from "../ui";
 
 type Scope = "all" | "day";
 
-/** Daily closes and the intraday samples. The tabs switch between every session and the day picked in the header. */
 export const EquityPanel: PanelComponent<"equity"> = ({ view, doc, span, rows, error }) => {
   const [selected] = useSelectedDate();
   const [scope, setScope] = useState<Scope>("all");

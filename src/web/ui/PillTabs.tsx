@@ -8,7 +8,6 @@ export interface TabOption<Value extends string> {
   readonly mono?: boolean;
 }
 
-/** A track with an ink indicator that slides to the selected tab. */
 export function PillTabs<Value extends string>(props: {
   readonly options: readonly TabOption<Value>[];
   readonly value: Value;

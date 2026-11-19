@@ -16,7 +16,6 @@ const MARGIN = { top: 12, right: 12, bottom: 28, left: 64 } as const;
 const SESSION_GAP = 0.06;
 /** A stop line joins the scale once equity comes within this share of start equity of it. */
 const NEAR_SHARE = 0.01;
-/** Least distance between the baselines of two direct labels. */
 const LABEL_GAP = 18;
 
 export interface EquityPoint {
@@ -48,7 +47,6 @@ export function equityPoints(days: readonly EquityDay[], calendar: TradingCalend
   return { points, width: Math.max(1, days.length + (days.length - 1) * SESSION_GAP) };
 }
 
-/** Baselines of direct labels, nudged apart so none is nearer another than `gap`, and kept within `low` to `high`. Input order is kept. */
 export function spreadLabels(wanted: readonly number[], gap: number, low: number, high: number): number[] {
   const entries = wanted.map((y, index) => ({ y, index })).sort((a, b) => a.y - b.y);
   let previous = low - gap;
@@ -81,7 +79,6 @@ export function EquityChart(props: {
   readonly view: EquityView;
   readonly calendar: TradingCalendar;
   readonly height: number;
-  /** One session, drawn at full width. Null draws every session. */
   readonly day?: SessionDate | null;
 }): ReactNode {
   const { view, calendar, height, day = null } = props;

@@ -16,7 +16,6 @@ export const LEG_LABELS: Readonly<Record<Leg, string>> = {
   spy_close: "SPY close",
 };
 
-/** "US.MDLN" -> "MDLN". */
 export function symbolOf(ticker: Ticker): string {
   return ticker.startsWith("US.") ? ticker.slice(3) : ticker;
 }

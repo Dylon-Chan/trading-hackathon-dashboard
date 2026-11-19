@@ -11,7 +11,7 @@ const WORDS: Readonly<Record<HeartbeatState, { readonly tone: LampTone; readonly
   unknown: { tone: "idle", word: "Unknown" },
 };
 
-/** The Watchdog heartbeat as a lamp and a word. The state is judged here, from the browser's clock. */
+/** The state is judged here, from the browser's clock. */
 export function HeartbeatDot({ heartbeat }: { readonly heartbeat: Heartbeat }): ReactNode {
   const now = useNow(15);
   const { tone, word } = WORDS[heartbeatState(heartbeat, now)];

@@ -1,14 +1,6 @@
 /**
- * The browser's only door to data. Hooks read relative `data/…` URLs resolved against `document.baseURI`,
- * so the same bundle works behind the local server, under a sub-path, and from a folder of exported files.
- * A `file://` export carries the data as scripts instead: `window.__DASHBOARD__` and `window.__DECISIONS__`
- * (a record of pages by session date), read before any fetch.
- *
- * Nothing else in `web/` calls `fetch`. `web/` imports from `contract/` only: the build's project
- * references reject an import from `core/` or `node/`.
- *
- * In `vite dev`, `?sample` serves the fixture in `test/fixtures/dashboard.sample.ts` and never fetches.
- * The branch is behind `import.meta.env.DEV`, so a production bundle holds no fixture.
+ * A `file://` page cannot fetch, so an export carries the data as `window.__DASHBOARD__` and `window.__DECISIONS__`,
+ * and those are read before any fetch. `?sample` is behind `import.meta.env.DEV`, so a production bundle holds no fixture.
  */
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
@@ -26,11 +18,8 @@ declare global {
 }
 
 export interface Loaded<T> {
-  /** The last good copy. Stays on screen when a later poll fails. */
   readonly data: T | null;
-  /** When this browser last received a good answer. */
   readonly checkedAt: Instant | null;
-  /** True when the last poll failed. The header chip turns amber and nothing else changes. */
   readonly unreachable: boolean;
 }
 
@@ -66,8 +55,6 @@ function createStore<T>(initial: T, onFirstSubscriber?: () => (() => void) | voi
   };
 }
 
-// ── the clock ───────────────────────────────────────────────────────────────────────────────────
-
 /** Non-zero only for a sample scenario, which pins the page to the moment the fixture describes. */
 let clockOffsetMilliseconds = 0;
 
@@ -84,13 +71,10 @@ const clockStore = createStore<Instant>(browserNow(), () => {
   };
 });
 
-/** The browser's clock as an Instant, re-rendering on an interval. Ages and the heartbeat state are computed from this. */
 export function useNow(everySeconds = 30): Instant {
   const step = everySeconds * 1000;
   return useSyncExternalStore(clockStore.subscribe, () => (Math.floor(clockStore.get() / step) * step) as Instant);
 }
-
-// ── sample scenarios (dev only) ─────────────────────────────────────────────────────────────────
 
 const SAMPLE_NAMES = ["closed", "live", "stale", "error", "empty"] as const satisfies readonly SampleFixture.SampleName[];
 
@@ -113,8 +97,6 @@ async function loadSample(name: SampleFixture.SampleName): Promise<void> {
   samplePages = new Map(scenario.decisionPages.map((page) => [page.date, page]));
   dashboardStore.set({ data: scenario.dashboard, checkedAt: scenario.dashboard.generatedAt, unreachable: false });
 }
-
-// ── the dashboard document ──────────────────────────────────────────────────────────────────────
 
 let etag: string | null = null;
 
@@ -174,12 +156,9 @@ function startDashboard(): () => void {
 
 const dashboardStore: Store<Loaded<Dashboard>> = createStore<Loaded<Dashboard>>(NOT_LOADED, startDashboard);
 
-/** Polls `data/dashboard.json` every 15 s while the tab is visible. A 304, or an unchanged ETag, costs no parse and no render. */
 export function useDashboard(): Loaded<Dashboard> {
   return useSyncExternalStore(dashboardStore.subscribe, dashboardStore.get);
 }
-
-// ── decision pages ──────────────────────────────────────────────────────────────────────────────
 
 type PageStoreValue = Readonly<Record<string, Loaded<DecisionPage> & { readonly version: Instant | null }>>;
 
@@ -214,7 +193,7 @@ async function loadPage(date: SessionDate, version: Instant | null): Promise<voi
   }
 }
 
-/** `data/decisions/<date>.json`. A past session never changes, so it is fetched once. The focus session follows the dashboard. */
+/** A past session never changes, so it is fetched once. The focus session follows the dashboard. */
 export function useDecisionPage(date: SessionDate | null): Loaded<DecisionPage> {
   const { data: dashboard } = useDashboard();
   const pages = useSyncExternalStore(pageStore.subscribe, pageStore.get);
@@ -226,9 +205,6 @@ export function useDecisionPage(date: SessionDate | null): Loaded<DecisionPage> 
   return (date === null ? undefined : pages[date]) ?? NOT_LOADED;
 }
 
-// ── the selected day and the decision filter ────────────────────────────────────────────────────
-
-/** The `date` in the URL when it is a session in the calendar, else the focus session. Shared by the header pills and every panel. */
 export function useSelectedDate(): readonly [SessionDate | null, (date: SessionDate) => void] {
   const { params } = useRoute();
   const { data: dashboard } = useDashboard();
@@ -241,7 +217,6 @@ export function useSelectedDate(): readonly [SessionDate | null, (date: SessionD
   return [selected, select];
 }
 
-/** The decision log's filter, read from and written to the URL (`#/decisions?date=2026-11-18&action=HALT`). */
 export function useDecisionFilter(): readonly [DecisionFilter | null, (patch: Partial<DecisionFilter>) => void] {
   const { params } = useRoute();
   const [date] = useSelectedDate();

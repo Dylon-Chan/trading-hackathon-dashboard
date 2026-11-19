@@ -27,7 +27,6 @@ export function formatLimitValue(gauge: Pick<LimitGauge, "unit">, value: number 
   return formatRatio(value, value >= 1 ? 0 : value >= 0.01 ? 1 : 2);
 }
 
-/** The bound that binds first: the smallest for a ceiling, the largest for a floor. */
 export function bindingBound(gauge: LimitGauge): number {
   const values = gauge.bounds.map((bound) => bound.value);
   return gauge.sense === "at-most" ? Math.min(...values) : Math.max(...values);
@@ -42,11 +41,7 @@ type Tone = "ok" | "watch" | "tripped";
 
 const STATUS_TONES: Readonly<Record<LimitGauge["status"], Tone>> = { ok: "ok", near: "watch", breached: "tripped", unknown: "ok" };
 
-/**
- * A ring that fills to `usage`, with a tick on the ring at each bound. After the close, with the account flat,
- * it fills to the session's peak instead, so the ring still shows how far the day went. A dot marks the peak
- * whenever the ring is not already filled to it.
- */
+/** After the close, with the account flat, the ring fills to the session's peak, so it still shows how far the day went. */
 export function RingGauge({ gauge, atRest }: { readonly gauge: LimitGauge; readonly atRest: boolean }): ReactNode {
   const scale = Math.max(...gauge.bounds.map((bound) => bound.value));
   const cap = bindingBound(gauge);

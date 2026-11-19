@@ -4,7 +4,6 @@ import { PAGES, type PageId } from "./pages";
 import { loadingCard, renderPanel } from "./panels";
 import { Bento, Card, Shell } from "./ui";
 
-/** Every page is this component. Adding a page is one entry in `PAGES`. */
 export function Page(props: { readonly id: PageId }): ReactNode {
   const { data: doc, unreachable } = useDashboard();
   const page = PAGES[props.id];

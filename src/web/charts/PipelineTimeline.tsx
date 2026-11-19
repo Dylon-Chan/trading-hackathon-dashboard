@@ -66,7 +66,6 @@ export function failed(run: Run): boolean {
   return run.outcome.kind === "halted" || run.outcome.kind === "terminated";
 }
 
-/** What the mark colours mean. Burnt orange is a run that halted or was terminated. */
 export function TimelineLegend(): ReactNode {
   return (
     <ul className={styles["legend"]} aria-label="Legend">
@@ -84,7 +83,6 @@ export function TimelineLegend(): ReactNode {
 
 const LABEL_WIDTH = 112;
 const NARROW_LABEL_WIDTH = 84;
-/** Hour labels closer than this are thinned to every second or third hour. */
 const MIN_TICK_SPACING = 56;
 const LANE_HEIGHT = 40;
 const MARK_HEIGHT = 18;

@@ -13,7 +13,6 @@ export const STAGE_NAMES: Readonly<Record<FunnelStageId, string>> = {
   exited: "Exited",
 };
 
-/** Where the candidates that did not reach each stage were lost. */
 export const LOSS_NAMES: Readonly<Record<FunnelStageId, string>> = {
   scouted: "Dropped at scouting",
   proposed: "Skipped by the Strategist",
@@ -41,7 +40,6 @@ export function FunnelChart({ day }: { readonly day: FunnelDay }): ReactNode {
   );
 }
 
-/** Ranked reasons with thin bars, grouped by the stage they stopped. Bars are linear within a group. */
 export function ReasonList({ groups }: { readonly groups: readonly { readonly stage: FunnelStageId; readonly reasons: readonly ReasonCount[] }[] }): ReactNode {
   return (
     <div className={styles["reasons"]}>

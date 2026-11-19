@@ -1,8 +1,3 @@
-/**
- * Number and time formatting. Pure, so the tests can hold it to the figures the page prints.
- * A negative number uses U+2212 so it lines up with "+" in DM Mono, and every signed figure carries its sign.
- */
-
 import type { Instant, SessionDate } from "../contract/time";
 
 export const MINUS = "−";
@@ -28,7 +23,6 @@ export function roundTo(value: number, places: number): number {
   return (Math.sign(value) * Math.round(Number((Math.abs(value) * scale).toPrecision(12)))) / scale;
 }
 
-/** 1234.5 -> "1,234.50". The sign is not added. */
 export function formatNumber(value: number, places = 2): string {
   return numberFormat(places).format(Math.abs(roundTo(value, places)));
 }
@@ -37,7 +31,6 @@ export function formatUsd(value: number, places = 2): string {
   return `${value < 0 ? MINUS : ""}$${formatNumber(value, places)}`;
 }
 
-/** A ratio as a percentage without a sign: 0.38 -> "38.0%". */
 export function formatRatio(value: number, places = 1): string {
   return `${formatNumber(value * 100, places)}%`;
 }
@@ -97,7 +90,6 @@ export function formatAge(seconds: number): string {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
-/** "2026-11-18" -> "Nov 18". */
 export function formatDay(date: SessionDate): string {
   const month = MONTHS[Number(date.slice(5, 7)) - 1] ?? date.slice(5, 7);
   return `${month} ${String(Number(date.slice(8, 10)))}`;
@@ -105,7 +97,6 @@ export function formatDay(date: SessionDate): string {
 
 const CLOCKS = new Map<string, Intl.DateTimeFormat>();
 
-/** The exchange clock, "12:05" or "12:05:33". */
 export function formatClock(at: Instant, timezone: string, seconds = false): string {
   const key = `${timezone}|${String(seconds)}`;
   let format = CLOCKS.get(key);
@@ -122,18 +113,15 @@ export function formatClock(at: Instant, timezone: string, seconds = false): str
   return format.format(at);
 }
 
-/** "exit-logged-twice" -> "Exit logged twice". */
 export function humanise(code: string): string {
   const words = code.replace(/[-_]+/g, " ").trim();
   return words === "" ? code : words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Axis ticks: whole dollars with grouping. */
 export function formatAxisUsd(value: number): string {
   return formatNumber(value, 0);
 }
 
-/** A price at the precision it is quoted at. */
 export function formatPrice(value: number): string {
   return formatNumber(value, value >= 1000 ? 1 : 2);
 }

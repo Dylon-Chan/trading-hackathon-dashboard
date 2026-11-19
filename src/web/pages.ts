@@ -1,11 +1,3 @@
-/**
- * The five pages and where each feature sits on them. Spans are columns of the 12-column bento grid.
- * A panel that renders several cards splits its placement itself. The placement is also the size of the
- * bare card `renderPanel` draws for the empty and error states, so the grid keeps its shape in both.
- *
- * `PAGES` is typed by `FeatureId`, so a feature placed on no page does not compile.
- */
-
 import type { Exact } from "../contract/assert";
 import type { FeatureId } from "../contract/dashboard";
 
@@ -22,9 +14,7 @@ export interface Placement {
 
 export interface PageSpec {
   readonly title: string;
-  /** Hash route. `/` is the overview. */
   readonly path: string;
-  /** Name of an icon in the rail. */
   readonly icon: "grid" | "list" | "trend" | "shield" | "flow";
   readonly panels: readonly Placement[];
   readonly size: PanelSize;

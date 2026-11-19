@@ -1,8 +1,4 @@
-/**
- * Hash routing. A route is a path and its query, both after the `#`: `#/decisions?date=2026-11-18&action=HALT`.
- * The query lives after the hash so a static host and a `file://` export keep working, and so `?sample`
- * in `location.search` survives navigation.
- */
+/** The query lives after the `#` so a static host and a `file://` export keep working, and so `?sample` in `location.search` survives navigation. */
 
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
@@ -85,7 +81,7 @@ export function useRoute(): Route {
   return useSyncExternalStore(subscribe, currentRoute);
 }
 
-/** Merges `patch` into the query. A `null` value removes the key. Replaces the history entry: a filter is not a page. */
+/** A filter is not a page, so this replaces the history entry. */
 export function patchParams(patch: Readonly<Record<string, string | null>>): void {
   const route = currentRoute();
   const params = new URLSearchParams(route.params);
@@ -98,7 +94,6 @@ export function patchParams(patch: Readonly<Record<string, string | null>>): voi
   notify();
 }
 
-/** The hash for a page link, keeping the selected day. */
 export function hrefFor(path: string, route: Route): string {
   const date = route.params.get("date");
   return `#${path}${date === null ? "" : `?date=${date}`}`;

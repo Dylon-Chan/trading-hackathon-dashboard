@@ -5,7 +5,6 @@ import { hrefFor, useRoute } from "../route";
 import { Card, Signed, Stat } from "../ui";
 import styles from "./Panels.module.css";
 
-/** Cumulative return leads. Everything else is a figure in a ruled grid, Sharpe with its sample size and error. */
 export const MetricsPanel: PanelComponent<"metrics"> = ({ view, span, rows, error }) => {
   const route = useRoute();
   const { trades, sharpe } = view;

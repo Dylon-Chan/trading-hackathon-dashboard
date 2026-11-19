@@ -9,7 +9,6 @@ import styles from "./Panels.module.css";
 
 type HopRow = Hop & { readonly medianSeconds: number | null; readonly n: number };
 
-/** Median seconds per hop and the entry cycles that went furthest. Hop series are Strategist, Risk Manager, Executor and the hand-offs between. */
 export const LatencyPanel: PanelComponent<"latency"> = ({ view, doc, span, rows, error }) => {
   const cycles = useMemo(
     () =>

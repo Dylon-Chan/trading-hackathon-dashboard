@@ -7,7 +7,6 @@ import { hrefFor, useRoute } from "../route";
 import { Card, Clock, DataTable, Signed } from "../ui";
 import styles from "./Panels.module.css";
 
-/** Open positions with the stop and the distance to it, or the word Flat. Working orders follow when there are any. */
 export const LivePanel: PanelComponent<"live"> = ({ view, doc, size, span, rows, error }) => {
   const route = useRoute();
   return (

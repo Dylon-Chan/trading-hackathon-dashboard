@@ -19,7 +19,6 @@ const CHECK_LABELS: Readonly<Record<TradeCheck, string>> = {
   "fees-unknown": "Fees unknown",
 };
 
-/** The trade table, and beside the leg cards a P&L bar per closed trade. The table is the bar chart's table equivalent. */
 export const TradesPanel: PanelComponent<"trades"> = ({ view, doc, span, rows, error }) => {
   const closed = view.rows.filter((trade) => trade.exit !== null && trade.netPnlUsd !== null).sort((a, b) => (a.exit?.at ?? 0) - (b.exit?.at ?? 0));
   const bars: readonly Bar[] = closed.map((trade) => ({

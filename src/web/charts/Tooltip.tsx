@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./Chart.module.css";
 
-/** Light card that follows a chart's focus. Values lead, labels follow. Never the only way to read a value: a table sits beside every chart. */
 export function Tooltip(props: {
   readonly x: number;
   readonly y: number;
@@ -33,7 +32,6 @@ export function TipHead({ children }: { readonly children: ReactNode }): ReactNo
   return <div className={`num ${styles["tipHead"] ?? ""}`}>{children}</div>;
 }
 
-/** The table equivalent of a chart: collapsed, one click away, on the same page. */
 export function ChartTable({ label, open = false, fill = false, children }: { readonly label?: string; readonly open?: boolean; readonly fill?: boolean; readonly children: ReactNode }): ReactNode {
   return (
     <details className={`${styles["table"] ?? ""}${fill ? ` ${styles["tableFill"] ?? ""}` : ""}`} open={open}>

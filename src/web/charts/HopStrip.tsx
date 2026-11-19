@@ -18,7 +18,6 @@ export function HopLegend(): ReactNode {
   );
 }
 
-/** The median of each hop as one bar, widths proportional to seconds. Hops nobody completed draw nothing. */
 export function HopStrip({ medians }: { readonly medians: LatencyView["medians"] }): ReactNode {
   const parts = medians.flatMap((hop) => {
     const series = hopSeries(hop.from);
@@ -33,7 +32,6 @@ export function HopStrip({ medians }: { readonly medians: LatencyView["medians"]
   );
 }
 
-/** One bar per row, one segment per series, all rows on the same scale. */
 export function StackedBars({ rows }: { readonly rows: readonly { readonly label: string; readonly parts: Readonly<Record<string, number>> }[] }): ReactNode {
   const totals = rows.map((row) => Object.values(row.parts).reduce((sum, value) => sum + value, 0));
   const peak = Math.max(1, ...totals);

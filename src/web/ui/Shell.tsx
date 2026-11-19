@@ -56,7 +56,6 @@ function DayPills(): ReactNode {
   );
 }
 
-/** The dark icon rail, the page title, the session-day pills and the data-age chip. */
 export function Shell({ page, children }: { readonly page: PageId; readonly children: ReactNode }): ReactNode {
   const route = useRoute();
   return (

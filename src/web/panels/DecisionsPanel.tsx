@@ -30,7 +30,6 @@ type DisplayRow =
   | { readonly kind: "decision"; readonly id: string; readonly row: Decision }
   | { readonly kind: "skips"; readonly id: string; readonly rows: readonly Decision[] };
 
-/** One row per cycle and reason for SKIP lines, placed where the first of them happened. */
 export function collapseSkips(rows: readonly Decision[]): readonly DisplayRow[] {
   const display: DisplayRow[] = [];
   const groups = new Map<string, Decision[]>();
@@ -73,7 +72,6 @@ function ActionPill({ action }: { readonly action: Action }): ReactNode {
   }
 }
 
-/** Filters live in the URL, rows come from one file per session. `view` is the per-day index. */
 export const DecisionsPanel: PanelComponent<"decisions"> = ({ view, doc, span, rows: spanRows, error }) => {
   const [filter, setFilter] = useDecisionFilter();
   const { data: page } = useDecisionPage(filter?.date ?? null);

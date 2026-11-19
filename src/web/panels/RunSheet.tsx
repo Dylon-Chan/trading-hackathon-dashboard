@@ -23,7 +23,6 @@ export function outcomeTone(run: Run): LampTone {
   }
 }
 
-/** The session's threads on the run's own time axis: when each agent started and ended, so the gaps between them are the hand-offs. */
 export function RunDetail({ run, calendar }: { readonly run: Run; readonly calendar: TradingCalendar }): ReactNode {
   const begin = run.startedAt;
   const lastEnd = run.agents.reduce<number>((latest, agent) => Math.max(latest, agent.endedAt ?? agent.startedAt), begin);
@@ -68,7 +67,7 @@ export function RunDetail({ run, calendar }: { readonly run: Run; readonly calen
   );
 }
 
-/** The side sheet on the Agents page. Not modal: the timeline stays usable beside it. Escape closes it and focus goes back to where it was. */
+/** Not modal: the timeline stays usable beside it. */
 export function RunSheet({ run, calendar, onClose }: { readonly run: Run; readonly calendar: TradingCalendar; readonly onClose: () => void }): ReactNode {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {

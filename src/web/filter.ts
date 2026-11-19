@@ -4,7 +4,6 @@ import { ACTIONS, AGENT_ROLES, type Action, type AgentRole, type Ticker } from "
 
 const TICKER = /^US\.[A-Z0-9.]{1,8}$/;
 
-/** Unknown values fall back to no filter. */
 export function parseDecisionFilter(params: URLSearchParams, date: SessionDate): DecisionFilter {
   const agent = params.get("agent");
   const action = params.get("action");

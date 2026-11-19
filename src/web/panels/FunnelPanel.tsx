@@ -30,7 +30,6 @@ function merge(days: readonly FunnelDay[]): FunnelDay {
   return { date: days[0]?.date ?? ("" as FunnelDay["date"]), stages };
 }
 
-/** The overview tile shows the picked day. The Decisions page shows the funnel beside the reasons, with a tab for all days. */
 export const FunnelPanel: PanelComponent<"funnel"> = ({ view, size, span, rows, error }) => {
   const route = useRoute();
   const [selected] = useSelectedDate();

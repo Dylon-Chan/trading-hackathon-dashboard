@@ -8,10 +8,7 @@ import { useElementWidth } from "./useElementWidth";
 
 const MARGIN = { top: 12, right: 12, bottom: 22, left: 12 } as const;
 
-/**
- * Cumulative R after each closed trade, from zero. The x axis runs to the sample the leg's rule needs,
- * so the empty room on the right is the distance still to go. The dashed line is the rule's R threshold.
- */
+/** The x axis runs to the sample the leg's rule needs, so the empty room on the right is the distance still to go. */
 export function CumulativeRChart({ leg, height = 132 }: { readonly leg: LegState; readonly height?: number }): ReactNode {
   const [frame, width] = useElementWidth();
   if (width === 0) return <div ref={frame} className={styles["frame"]} style={{ height }} />;

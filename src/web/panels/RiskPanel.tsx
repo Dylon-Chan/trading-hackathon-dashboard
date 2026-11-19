@@ -84,7 +84,6 @@ const KIND_LAMP: Readonly<Record<RiskView["halts"][number]["kind"], { readonly t
   failure: { tone: "watch", word: "Failure" },
 };
 
-/** The tile on the overview, and on the Risk page the state, the halts timeline and the drawdown ladder as three cards. */
 export const RiskPanel: PanelComponent<"risk"> = ({ view, doc, size, span, rows, error }) => {
   const route = useRoute();
   if (size === "tile") {

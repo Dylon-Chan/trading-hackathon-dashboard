@@ -8,7 +8,6 @@ import type { PanelComponent } from "../panels";
 import { Card, DataTable, Stat } from "../ui";
 import styles from "./Panels.module.css";
 
-/** Total, credits per day, credits per agent and per closed trade. */
 export const CreditsPanel: PanelComponent<"credits"> = ({ view, span, rows, error }) => {
   const bars: readonly Bar[] = view.byDay.map((day) => ({
     key: day.date,

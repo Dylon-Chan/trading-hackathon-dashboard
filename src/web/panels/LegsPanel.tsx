@@ -11,7 +11,6 @@ const STATE: Readonly<Record<"ok" | "watch" | "invalidated", { readonly tone: La
   invalidated: { tone: "tripped", word: "Invalidated" },
 };
 
-/** One card per leg: cumulative R, trades toward the sample, the state as a lamp and the rule in one line. */
 export const LegsPanel: PanelComponent<"legs"> = ({ view, span, error }) => (
   <>
     {view.legs.map((leg) => {

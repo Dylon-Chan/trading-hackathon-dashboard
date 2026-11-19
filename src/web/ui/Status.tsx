@@ -4,7 +4,7 @@ import styles from "./Status.module.css";
 
 export type LampTone = "ok" | "watch" | "tripped" | "idle";
 
-/** A 12px disc with a soft outer ring, always beside a word. A lamp reports state. It is never a control. */
+/** A lamp reports state. It is never a control. */
 export function StatusLamp({ tone, children }: { readonly tone: LampTone; readonly children: ReactNode }): ReactNode {
   return (
     <span className={styles["lamp"]}>
@@ -16,14 +16,13 @@ export function StatusLamp({ tone, children }: { readonly tone: LampTone; readon
 
 export type MeterTone = "ok" | "watch" | "tripped";
 
-/** Where `used` sits against `cap`: amber from 80% of the cap, burnt orange at the cap. The tick marks the cap. */
 export function meterTone(used: number, cap: number): MeterTone {
   return used >= cap ? "tripped" : used >= cap * 0.8 ? "watch" : "ok";
 }
 
 const METER_HEADROOM = 1.25;
 
-/** An 8px inset track with a pill fill and a tick at the cap. The track runs to 125% of the cap so a breach shows past the tick. */
+/** The track runs to 125% of the cap so a breach shows past the tick. */
 export function Meter({ label, used, cap, children }: { readonly label: string; readonly used: number; readonly cap: number; readonly children: ReactNode }): ReactNode {
   const scale = cap * METER_HEADROOM;
   const width = Math.min(1, Math.max(0, used / scale)) * 100;
@@ -42,7 +41,6 @@ export function Meter({ label, used, cap, children }: { readonly label: string; 
   );
 }
 
-/** Equal segments with 2px gaps. `used` of `cap` filled. */
 export function SegmentBar({ used, cap, segments = cap }: { readonly used: number; readonly cap: number; readonly segments?: number }): ReactNode {
   const filled = Math.round(Math.min(1, Math.max(0, used / cap)) * segments);
   return (

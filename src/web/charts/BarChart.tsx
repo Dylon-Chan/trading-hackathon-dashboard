@@ -9,10 +9,8 @@ export interface Bar {
   readonly key: string;
   readonly label: string;
   readonly value: number;
-  /** The text printed at the bar's end. */
   readonly valueText: string;
   readonly tone: "gain" | "loss" | "series";
-  /** Tooltip rows. */
   readonly tip: ReactNode;
 }
 
@@ -21,7 +19,6 @@ const BAR_MAX = 24;
 const BAND_MAX = 120;
 const CORNER = 4;
 
-/** Square at the baseline, rounded at the data end. */
 export function barPath(x: number, baseline: number, end: number, width: number, corner: number): string {
   const height = Math.abs(end - baseline);
   const r = Math.min(corner, height, width / 2);
@@ -32,7 +29,6 @@ export function barPath(x: number, baseline: number, end: number, width: number,
   return `M${x},${baseline}L${x},${end - r}Q${x},${end} ${x + r},${end}L${right - r},${end}Q${right},${end} ${right},${end - r}L${right},${baseline}Z`;
 }
 
-/** Vertical bars from one baseline, 2px apart, a value at each end and a tooltip per bar. Not animated. */
 export function BarChart({ bars: items, height, label }: { readonly bars: readonly Bar[]; readonly height: number; readonly label: string }): ReactNode {
   const [frame, width] = useElementWidth();
   const [active, setActive] = useState<string | null>(null);

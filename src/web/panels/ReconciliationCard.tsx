@@ -83,7 +83,6 @@ function DaysTable({ days }: { readonly days: readonly Day[] }): ReactNode {
   );
 }
 
-/** The Reporter's own figures against this page's recomputed ones, and each day's gross P&L against the change in equity. */
 export function ReconciliationCard({ reporter, reconciliation, error }: { readonly reporter: ReporterCrossCheck | null; readonly reconciliation: TradesView["reconciliation"]; readonly error: SourceStatus["source"] | null }): ReactNode {
   return (
     <Card title="Reconciliation" span={12} error={error}>

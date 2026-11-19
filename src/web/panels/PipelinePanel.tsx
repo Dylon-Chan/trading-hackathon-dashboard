@@ -12,7 +12,6 @@ import { Card, Clock, DataTable, Stat, StatusLamp, Untrusted } from "../ui";
 import styles from "./Panels.module.css";
 import { RunDetail, RunSheet, outcomeTone } from "./RunSheet";
 
-/** The day's runs as lanes, one per schedule family. A click opens the run's threads in a side sheet, and the run id lives in the URL. */
 export const PipelinePanel: PanelComponent<"pipeline"> = ({ view, doc, span, rows, error }) => {
   const [selected] = useSelectedDate();
   const { params } = useRoute();

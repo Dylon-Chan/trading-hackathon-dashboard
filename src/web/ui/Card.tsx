@@ -11,22 +11,17 @@ const SOURCE_NAMES: Readonly<Record<SourceStatus["source"], string>> = {
 
 export interface CardProps {
   readonly title?: string;
-  /** Columns of the 12-column bento grid. */
   readonly span?: Span;
   readonly rows?: 2 | undefined;
   /** Makes the whole card a link and turns on the 2px hover lift. Cards with controls inside must not set it. */
   readonly to?: string | undefined;
   readonly aside?: ReactNode;
-  /** The panel has no data: one muted line, centred. `children` is ignored. */
   readonly empty?: string;
-  /** A source failed: one line naming it above `children`, which hold the last good data if there is any. */
   readonly error?: SourceStatus["source"] | null;
-  /** Skeleton blocks, no spinner. */
   readonly loading?: boolean;
   readonly children?: ReactNode;
 }
 
-/** The one card. Surface, 20px radius, 1px line, layered shadow, 24px padding. */
 export function Card({ title, span = 12, rows, to, aside, empty, error = null, loading = false, children }: CardProps): ReactNode {
   const failed = error !== null;
   return (

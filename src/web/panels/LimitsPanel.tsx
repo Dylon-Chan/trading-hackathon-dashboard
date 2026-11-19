@@ -18,7 +18,6 @@ function boundText(gauge: LimitGauge, owner: "design" | "competition"): string {
   return bound === undefined ? "—" : formatLimitValue(gauge, bound.value);
 }
 
-/** Limits against usage as a row of ring gauges, with the figures in a table beneath them. */
 export const LimitsPanel: PanelComponent<"limits"> = ({ view, doc, span, rows, error }) => {
   const atRest = !marketIsOpen(useNow(15), doc.calendar);
   return (

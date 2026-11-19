@@ -7,7 +7,6 @@ import styles from "./DataTable.module.css";
 export interface Column<Row> {
   readonly head: string;
   readonly align?: "start" | "end";
-  /** Renders the cell in DM Mono. For columns of figures and ids. */
   readonly mono?: boolean;
   readonly nowrap?: boolean;
   /** Under 640px the column leaves the row and sits full width on a line of its own beneath it. */
@@ -21,15 +20,10 @@ export function DataTable<Row>(props: {
   readonly rows: readonly Row[];
   readonly rowKey: (row: Row) => string;
   readonly columns: readonly Column<Row>[];
-  /** Rows expand in place when given. */
   readonly detail?: (row: Row) => ReactNode;
-  /** The table's accessible name. */
   readonly label: string;
-  /** Scrolls the body inside this height, with the header held at the top. */
   readonly maxHeight?: number;
-  /** Tighter rows, for a small table beside a chart. */
   readonly dense?: boolean;
-  /** Takes the height the card has left and scrolls inside it. */
   readonly fill?: boolean;
 }): ReactNode {
   const { rows, rowKey, columns, detail, label, maxHeight, dense = false, fill = false } = props;

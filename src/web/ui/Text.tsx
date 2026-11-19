@@ -15,7 +15,6 @@ export function Untrusted({ text, clamp }: { readonly text: UntrustedText; reado
   );
 }
 
-/** A decision's `data`, or a report's prose, in a scrollable mono block. Text only. */
 export function UntrustedBlock({ content }: { readonly content: UntrustedJson | UntrustedText }): ReactNode {
   const value = "untrustedJson" in content ? content.untrustedJson : content.untrusted;
   return (
@@ -41,7 +40,6 @@ export function Stat({ label, children, size = "stat" }: { readonly label: strin
   );
 }
 
-/** Exchange-clock time, in DM Mono. */
 export function Clock({ at, calendar, withDate = false, seconds = false }: { readonly at: Instant; readonly calendar: TradingCalendar; readonly withDate?: boolean; readonly seconds?: boolean }): ReactNode {
   const clock = formatClock(at, calendar.timezone, seconds);
   return (
@@ -51,7 +49,6 @@ export function Clock({ at, calendar, withDate = false, seconds = false }: { rea
   );
 }
 
-/** "4 min ago", recomputed from `useNow`. */
 export function Age({ since }: { readonly since: Instant | null }): ReactNode {
   const now = useNow(15);
   if (since === null) return <span>never</span>;
