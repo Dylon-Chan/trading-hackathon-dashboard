@@ -1,7 +1,9 @@
 /**
  * A script a reviewer can rerun. Loads the built `dist/function/live.mjs`, not the sources, gives it the
  * real token and a fresh `memoryStore()`, and calls it the way a host would. It checks that
- *   (a) a cold store answers 200 after a few calls, and no call runs past the budget by more than 5 s
+ *   (a) a cold store answers 200 after a few calls, and no call runs past the budget by more than 5 s.
+ *       After (c), a refresh that comes due publishes a new document in the same instance and in a
+ *       second instance over the same store, which starts with nothing in memory.
  *   (b) a warm call sends nothing to Qoder, and a matching If-None-Match gets 304
  *   (c) the function's dashboard agrees with the Node engine's on every panel, apart from
  *       `generatedAt` and sync times. The engine starts from an empty cache too: the mirror keeps the
@@ -10,10 +12,11 @@
  *       refresh interval, and try again a few times if Qoder changed between the two syncs.
  *   (d) no response byte holds the token or the account id
  *   (e) every request to Qoder was a GET with no body
- * It prints one table of calls and one of checks, and exits non-zero on any failure. The token comes
- * from the same place the server reads it and is never printed.
+ * `--store-delay-ms` makes every store operation wait that long first, to stand in for a database. It
+ * prints one table of calls and one of checks, and exits non-zero on any failure. The token comes from
+ * the same place the server reads it and is never printed.
  *
- *   pnpm verify:function [--budget-ms <ms>]
+ *   pnpm verify:function [--budget-ms <ms>] [--store-delay-ms <ms>]
  */
 
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -33,12 +36,17 @@ const COMPARE_ATTEMPTS = 4;
 const PAST_ANY_CADENCE_MS = 16 * 60_000;
 const URL_BASE = "https://function.invalid/api/data/";
 
-const flag = process.argv.indexOf("--budget-ms");
-const budgetMs = flag === -1 ? 20_000 : Number(process.argv[flag + 1]);
-if (!(budgetMs > 0)) {
-  console.error("verify:function: --budget-ms takes a positive number of milliseconds");
-  process.exit(2);
+function numberFlag(name: string, fallback: number, valid: (value: number) => boolean): number {
+  const at = process.argv.indexOf(name);
+  const value = at === -1 ? fallback : Number(process.argv[at + 1]);
+  if (!valid(value)) {
+    console.error(`verify:function: ${name} takes a number of milliseconds`);
+    process.exit(2);
+  }
+  return value;
 }
+const budgetMs = numberFlag("--budget-ms", 20_000, (value) => value > 0);
+const storeDelayMs = numberFlag("--store-delay-ms", 0, (value) => value >= 0);
 if (!existsSync(BUNDLE)) {
   console.error("verify:function: dist/function/live.mjs is missing. Run pnpm build:function.");
   process.exit(2);
@@ -54,40 +62,73 @@ const accountId = options.accountId?.reveal() ?? null;
 const live = (await import(pathToFileURL(BUNDLE).href)) as typeof Live;
 
 const upstream: { readonly method: string; readonly hasBody: boolean }[] = [];
-const recordingFetch: typeof fetch = (input, init) => {
+let lastAnswerAt = 0;
+const recordingFetch: typeof fetch = async (input, init) => {
   upstream.push({ method: init?.method ?? (input instanceof Request ? input.method : "GET"), hasBody: init?.body !== undefined && init.body !== null });
-  return fetch(input, init);
+  try {
+    return await fetch(input, init);
+  } finally {
+    lastAnswerAt = performance.now();
+  }
 };
 
-const io = { reads: 0, writes: 0, largestWrite: 0 };
+const io = { reads: 0, writes: 0, other: 0, largestWrite: 0 };
 const memory = live.memoryStore();
+const pause = (): Promise<void> => (storeDelayMs === 0 ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve, storeDelayMs)));
 const store: Live.CacheStore = {
-  read: (key) => {
+  read: async (key) => {
     io.reads += 1;
+    await pause();
     return memory.read(key);
   },
-  write: (key, value) => {
+  write: async (key, value) => {
     io.writes += 1;
     io.largestWrite = Math.max(io.largestWrite, value.length);
+    await pause();
     return memory.write(key, value);
   },
-  remove: (key) => memory.remove(key),
-  list: (prefix) => memory.list(prefix),
-  lease: (name, ttlMs) => memory.lease(name, ttlMs),
+  remove: async (key) => {
+    io.other += 1;
+    await pause();
+    return memory.remove(key);
+  },
+  list: async (prefix) => {
+    io.other += 1;
+    await pause();
+    return memory.list(prefix);
+  },
+  lease: async (name, ttlMs) => {
+    io.other += 1;
+    await pause();
+    const lease = await memory.lease(name, ttlMs);
+    return lease === null
+      ? null
+      : {
+          release: async () => {
+            io.other += 1;
+            await pause();
+            return lease.release();
+          },
+        };
+  },
 };
 
 let offset = 0;
 let frozen: number | null = null;
 const clock = (): Instant => (frozen ?? Date.now() + offset) as Instant;
-const handler = live.createLiveHandler({ pat: token, accountId, store, budgetMs, fetch: recordingFetch, now: clock });
+const handlerOptions = { pat: token, accountId, store, budgetMs, fetch: recordingFetch, now: clock } satisfies Live.LiveHandlerOptions;
+const handler = live.createLiveHandler(handlerOptions);
 
 interface Call {
   readonly label: string;
   readonly status: number;
   readonly ms: number;
+  /** From the last Qoder answer to the response: reading the store, deriving and publishing. */
+  readonly tailMs: number | null;
   readonly gets: number;
   readonly reads: number;
   readonly writes: number;
+  readonly other: number;
   readonly largestWrite: number;
   readonly body: string;
   readonly etag: string | null;
@@ -95,21 +136,25 @@ interface Call {
 const calls: Call[] = [];
 const responseBytes: string[] = [];
 
-async function call(label: string, path: string, headers: Record<string, string> = {}): Promise<Call> {
-  const before = { gets: upstream.length, reads: io.reads, writes: io.writes };
+async function call(label: string, path: string, headers: Record<string, string> = {}, through = handler): Promise<Call> {
+  const before = { gets: upstream.length, reads: io.reads, writes: io.writes, other: io.other };
   io.largestWrite = 0;
   const started = performance.now();
-  const response = await handler(new Request(URL_BASE + path, { headers }));
+  const response = await through(new Request(URL_BASE + path, { headers }));
   const body = await response.text();
-  const ms = Math.round(performance.now() - started);
+  const ended = performance.now();
+  const ms = Math.round(ended - started);
+  const gets = upstream.length - before.gets;
   responseBytes.push(JSON.stringify([...response.headers]), body);
   const done: Call = {
     label,
     status: response.status,
     ms,
-    gets: upstream.length - before.gets,
+    tailMs: gets === 0 ? null : Math.round(ended - lastAnswerAt),
+    gets,
     reads: io.reads - before.reads,
     writes: io.writes - before.writes,
+    other: io.other - before.other,
     largestWrite: io.largestWrite,
     body,
     etag: response.headers.get("etag"),
@@ -203,6 +248,18 @@ if (cold?.status === 200) {
   } finally {
     rmSync(engineCache, { recursive: true, force: true });
   }
+
+  frozen = null;
+  const refreshed = (entry: Call, asked: Instant): boolean => entry.status === 200 && (JSON.parse(entry.body) as Dashboard).generatedAt >= asked;
+  offset += PAST_ANY_CADENCE_MS;
+  const dueAsked = clock();
+  const due = await call("due, same instance", "dashboard.json");
+  row("(a) due refresh in the same instance", `new document, <= ${budgetMs + SLACK_MS} ms`, `${refreshed(due, dueAsked) ? "new" : "old"}, ${due.ms} ms`, refreshed(due, dueAsked) && due.ms <= budgetMs + SLACK_MS);
+  offset += PAST_ANY_CADENCE_MS;
+  const second = live.createLiveHandler(handlerOptions);
+  const freshAsked = clock();
+  const fresh = await call("due, new instance", "dashboard.json", {}, second);
+  row("(a) due refresh in a new instance", `new document, <= ${budgetMs + SLACK_MS} ms`, `${refreshed(fresh, freshAsked) ? "new" : "old"}, ${fresh.ms} ms`, refreshed(fresh, freshAsked) && fresh.ms <= budgetMs + SLACK_MS);
 }
 
 const everything = responseBytes.join("\n");
@@ -218,9 +275,20 @@ const methods = [...new Set(upstream.map((request) => request.method))];
 row(`(e) methods sent to Qoder in ${upstream.length} requests`, "GET, no body", `${methods.join(", ")}${upstream.some((request) => request.hasBody) ? ", with a body" : ""}`, methods.length === 1 && methods[0] === "GET" && !upstream.some((request) => request.hasBody));
 
 const kib = (bytes: number): string => (bytes === 0 ? "" : `${(bytes / 1024).toFixed(0)} KiB`);
+console.log(`budget ${budgetMs} ms, store delay ${storeDelayMs} ms per operation\n`);
 table(
-  ["call", "status", "ms", "GETs", "store reads", "store writes", "largest write"],
-  calls.map((entry) => [entry.label, String(entry.status), String(entry.ms), String(entry.gets), String(entry.reads), String(entry.writes), kib(entry.largestWrite)]),
+  ["call", "status", "ms", "after Qoder ms", "GETs", "store reads", "store writes", "other store ops", "largest write"],
+  calls.map((entry) => [
+    entry.label,
+    String(entry.status),
+    String(entry.ms),
+    entry.tailMs === null ? "" : String(entry.tailMs),
+    String(entry.gets),
+    String(entry.reads),
+    String(entry.writes),
+    String(entry.other),
+    kib(entry.largestWrite),
+  ]),
 );
 console.log("");
 table(
