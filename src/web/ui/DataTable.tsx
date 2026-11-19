@@ -56,8 +56,8 @@ export function DataTable<Row>(props: {
                 <span className="sr-only">Details</span>
               </th>
             )}
-            {inline.map((column) => (
-              <th key={column.head} className={cx(styles["th"], column.align === "end" && styles["end"])} scope="col">
+            {inline.map((column, index) => (
+              <th key={index} className={cx(styles["th"], column.align === "end" && styles["end"])} scope="col">
                 {column.head}
               </th>
             ))}
@@ -77,8 +77,8 @@ export function DataTable<Row>(props: {
                       </button>
                     </td>
                   )}
-                  {inline.map((column) => (
-                    <td key={column.head} className={cx(styles["td"], column.align === "end" && styles["end"], column.mono === true && "num", column.nowrap === true && styles["nowrap"])}>
+                  {inline.map((column, index) => (
+                    <td key={index} className={cx(styles["td"], column.align === "end" && styles["end"], column.mono === true && "num", column.nowrap === true && styles["nowrap"])}>
                       {column.cell(row)}
                     </td>
                   ))}
@@ -86,8 +86,8 @@ export function DataTable<Row>(props: {
                 {stacked.length === 0 ? null : (
                   <tr className={styles["stackRow"]}>
                     <td className={styles["td"]} colSpan={span}>
-                      {stacked.map((column) => (
-                        <Fragment key={column.head}>{column.cell(row)}</Fragment>
+                      {stacked.map((column, index) => (
+                        <Fragment key={index}>{column.cell(row)}</Fragment>
                       ))}
                     </td>
                   </tr>
