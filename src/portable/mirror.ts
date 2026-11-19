@@ -68,13 +68,22 @@ export interface MirrorWriter extends Lease {
    * One incremental pass over both sources. Idempotent. Safe to interrupt at any point.
    * Remote failures do not throw. They come back as an error code on the source's status,
    * and the cache keeps what it had.
+   *
+   * With a budget, the pass stops sending requests once `budgetMs` of wall-clock time has gone and
+   * aborts the ones in flight. It keeps everything it saved, leaves the statuses of the sources it did
+   * not finish as they were, and returns `complete: false`. The next pass continues from there.
    */
-  sync(): Promise<readonly SourceStatus[]>;
+  sync(budgetMs?: number): Promise<SyncResult>;
+}
+
+export interface SyncResult {
+  readonly complete: boolean;
+  readonly sources: readonly SourceStatus[];
 }
 
 // ── transport ────────────────────────────────────────────────────────────────────────────────
 
-type FailureCode = Exclude<SourceStatus["error"], null> | "not-found";
+type FailureCode = Exclude<SourceStatus["error"], null> | "not-found" | "out-of-time";
 
 /** Carries a fixed code, the HTTP status and a path template. Never a header, a body or an id. */
 class MirrorError extends Error {
@@ -110,6 +119,7 @@ function timeout(ms: number): { readonly signal: AbortSignal; readonly done: () 
   return { signal: controller.signal, done: () => clearTimeout(timer) };
 }
 
+/** One pass's connection to Qoder: at most four requests in flight, none sent after `deadline`. */
 class Transport {
   #inFlight = 0;
   readonly #waiting: (() => void)[] = [];
@@ -121,6 +131,7 @@ class Transport {
     readonly pat: Secret,
     fetchImpl: typeof fetch,
     sleep: (ms: number) => Promise<void>,
+    readonly deadline: number,
   ) {
     this.#fetch = fetchImpl;
     this.#sleep = sleep;
@@ -146,10 +157,14 @@ class Transport {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       if (attempt > 0) {
         const exponential = BACKOFF_BASE_MS * 2 ** (attempt - 1) + Math.random() * BACKOFF_BASE_MS;
-        await this.#sleep(Math.min(BACKOFF_CAP_MS, Math.max(exponential, retryAfterMs)));
+        const wait = Math.min(BACKOFF_CAP_MS, Math.max(exponential, retryAfterMs));
+        if (Date.now() + wait >= this.deadline) throw new MirrorError("out-of-time", null, route);
+        await this.#sleep(wait);
       }
       const outcome = await this.#slot(async () => {
-        const limit = timeout(TIMEOUT_MS);
+        const remaining = this.deadline - Date.now();
+        if (remaining <= 0) return { error: new MirrorError("out-of-time", null, route), retryAfterMs: 0 };
+        const limit = timeout(Math.min(TIMEOUT_MS, remaining));
         try {
           const response = await this.#fetch(url, {
             method: "GET",
@@ -164,7 +179,7 @@ class Transport {
           const body: unknown = await response.json();
           return { body };
         } catch {
-          return { error: new MirrorError("unreachable", null, route), retryAfterMs: 0 };
+          return { error: new MirrorError(Date.now() >= this.deadline ? "out-of-time" : "unreachable", null, route), retryAfterMs: 0 };
         } finally {
           limit.done();
         }
@@ -320,15 +335,6 @@ async function extendEvents(store: CacheStore, transport: Transport, key: string
 
 export function openMirror(options: MirrorOptions): Mirror {
   const { store, credentials } = options;
-  const transport =
-    credentials === null
-      ? null
-      : new Transport(
-          options.baseUrl ?? QODER_FORWARD_API,
-          credentials.pat,
-          options.fetch ?? fetch,
-          options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
-        );
 
   async function syncMemory(api: Transport, storeId: string): Promise<void> {
     const listPath = `/memory_stores/${storeId}/memories`;
@@ -409,23 +415,35 @@ export function openMirror(options: MirrorOptions): Mirror {
     await writeJson(store, SCHEDULES, schedules);
   }
 
-  async function syncSource(source: SourceStatus["source"], run: () => Promise<void>, stored: StoredStatus): Promise<void> {
+  /** False when the budget ran out, which leaves the source's status as it was. */
+  async function syncSource(source: SourceStatus["source"], run: () => Promise<void>, stored: StoredStatus): Promise<boolean> {
     try {
       await run();
       stored[source] = { syncedAt: options.now(), error: null };
+      return true;
     } catch (error) {
-      const code = error instanceof MirrorError && error.code !== "not-found" ? error.code : "unreachable";
-      stored[source] = { syncedAt: stored[source].syncedAt, error: code };
+      const code = error instanceof MirrorError ? error.code : "unreachable";
+      if (code === "out-of-time") return false;
+      stored[source] = { syncedAt: stored[source].syncedAt, error: code === "not-found" ? "unreachable" : code };
+      return true;
     }
   }
 
-  async function sync(): Promise<readonly SourceStatus[]> {
+  async function sync(budgetMs?: number): Promise<SyncResult> {
     const stored = await readStatus(store);
-    if (transport === null || credentials === null) return statusesOf(stored, false);
-    await syncSource("memory-store", () => syncMemory(transport, credentials.memoryStoreId), stored);
-    await syncSource("sessions", () => syncSessions(transport), stored);
+    if (credentials === null) return { complete: true, sources: statusesOf(stored, false) };
+    const transport = new Transport(
+      options.baseUrl ?? QODER_FORWARD_API,
+      credentials.pat,
+      options.fetch ?? fetch,
+      options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
+      budgetMs === undefined ? Number.POSITIVE_INFINITY : Date.now() + budgetMs,
+    );
+    const complete =
+      (await syncSource("memory-store", () => syncMemory(transport, credentials.memoryStoreId), stored)) &&
+      (await syncSource("sessions", () => syncSessions(transport), stored));
     await writeJson(store, STATUS, stored);
-    return statusesOf(stored, true);
+    return { complete, sources: statusesOf(stored, true) };
   }
 
   return {

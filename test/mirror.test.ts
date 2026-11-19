@@ -50,7 +50,7 @@ async function sync(mirror: Mirror): Promise<readonly SourceStatus[]> {
   const writer = await mirror.writer(60_000);
   if (writer === null) throw new Error("another writer holds the cache");
   try {
-    return await writer.sync();
+    return (await writer.sync()).sources;
   } finally {
     await writer.release();
   }
@@ -121,6 +121,46 @@ describe("mirror", () => {
     const refetched = api.requests.slice(before).filter((request) => isContentFetch(request.url));
     expect(refetched.some((request) => served.has(request.url.pathname))).toBe(false);
     expect(new Set([...served, ...refetched.map((request) => request.url.pathname)]).size).toBe(wantedMemories);
+  });
+
+  it("stops a pass at its budget with no error on any source, and converges over later passes", async () => {
+    const cacheDir = tempDir();
+    const api = fakeQoder(world);
+    const budgetMs = 25;
+    const passes: { complete: boolean; ms: number; sources: readonly SourceStatus[] }[] = [];
+    while (passes.at(-1)?.complete !== true && passes.length < 200) {
+      const writer = await mirrorOf(cacheDir, api).writer(60_000);
+      if (writer === null) throw new Error("another writer holds the cache");
+      const started = Date.now();
+      const result = await writer.sync(budgetMs);
+      passes.push({ ...result, ms: Date.now() - started });
+      await writer.release();
+    }
+    expect(passes.length).toBeGreaterThan(2);
+    expect(passes.at(-1)?.complete).toBe(true);
+    expect(passes.flatMap((pass) => pass.sources).filter((status) => status.error !== null)).toEqual([]);
+    expect(passes.filter((pass) => !pass.complete).map((pass) => pass.sources.find((status) => status.source === "sessions")?.syncedAt)).not.toContain(evening);
+    expect(Math.max(...passes.map((pass) => pass.ms))).toBeLessThan(budgetMs + 500);
+
+    const contentFetches = api.requests.filter((request) => isContentFetch(request.url)).length;
+    expect(contentFetches).toBeGreaterThanOrEqual(wantedMemories);
+    expect(contentFetches).toBeLessThanOrEqual(wantedMemories + 4 * passes.length);
+    const mirrored = openBooks(await mirrorOf(cacheDir, null).read(), config, evening);
+    const direct = openBooks(fixtureEvidence(), config, evening);
+    expect(mirrored.trades).toEqual(direct.trades);
+    expect(mirrored.runs.runs).toEqual(direct.runs.runs);
+  });
+
+  it("gives up a retry whose backoff would end past the budget", async () => {
+    sleeps.length = 0;
+    const api = fakeQoder(world);
+    api.intercept = (url) => (url.pathname.endsWith("/memories") ? new Response("", { status: 429, headers: { "retry-after": "30" } }) : null);
+    const writer = await mirrorOf(tempDir(), api).writer(60_000);
+    const result = await writer?.sync(5_000);
+    await writer?.release();
+    expect(result?.complete).toBe(false);
+    expect(result?.sources.map((status) => status.error)).toEqual([null, null]);
+    expect(sleeps).toEqual([]);
   });
 
   it("continues an event log from its last event after a failure on the second page", async () => {
