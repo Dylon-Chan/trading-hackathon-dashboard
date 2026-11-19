@@ -1,7 +1,8 @@
 /**
  * An export carries the data as `window.__DASHBOARD__` and `window.__DECISIONS__`. A `file://` page cannot
  * fetch, so there the embedded copy is all it shows. Over http the embedded copy is only the first paint:
- * the page still polls `data/`, so a host whose data files change shows the change without a reload.
+ * the page still polls its data base, so a host whose data changes shows the change without a reload.
+ * The data base is `data/` beside the page, or `window.__DATA_BASE__` when the export set one.
  * `?sample` is behind `import.meta.env.DEV`, so a production bundle holds no fixture.
  */
 
@@ -17,6 +18,7 @@ declare global {
   interface Window {
     __DASHBOARD__?: Dashboard;
     __DECISIONS__?: Readonly<Record<string, DecisionPage>>;
+    __DATA_BASE__?: string;
   }
 }
 
@@ -30,6 +32,10 @@ const POLL_MILLISECONDS = 15_000;
 
 function canFetch(): boolean {
   return location.protocol !== "file:";
+}
+
+function dataUrl(path: string): URL {
+  return new URL(path, new URL(window.__DATA_BASE__ ?? "data/", document.baseURI));
 }
 const NOT_LOADED: Loaded<never> = { data: null, checkedAt: null, unreachable: false };
 
@@ -117,7 +123,7 @@ function isDecisionPage(value: unknown): value is DecisionPage {
 
 async function pollDashboard(): Promise<void> {
   try {
-    const response = await fetch(new URL("data/dashboard.json", document.baseURI), { cache: "no-cache" });
+    const response = await fetch(dataUrl("dashboard.json"), { cache: "no-cache" });
     if (!response.ok) throw new Error(`dashboard.json answered ${response.status}`);
     const tag = response.headers.get("etag");
     const held = dashboardStore.get();
@@ -191,7 +197,7 @@ async function loadPage(date: SessionDate, version: Instant | null): Promise<voi
     }
     if (requestedSample() !== null) return;
     if (embedded !== undefined && held?.data == null) put({ data: embedded, checkedAt: browserNow(), unreachable: false });
-    const response = await fetch(new URL(`data/${decisionsPath(date)}`, document.baseURI), { cache: "no-cache" });
+    const response = await fetch(dataUrl(decisionsPath(date)), { cache: "no-cache" });
     if (!response.ok) throw new Error(`${decisionsPath(date)} answered ${response.status}`);
     const body: unknown = await response.json();
     if (!isDecisionPage(body)) throw new Error("not a decision page");

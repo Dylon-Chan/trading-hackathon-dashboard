@@ -10,7 +10,7 @@ import { deriveDashboard } from "../src/core/features";
 import { createApp } from "../src/node/app";
 import { refreshInterval } from "../src/core/cadence";
 import { engineOptionsFromEnv, openEngine } from "../src/node/engine";
-import { writeSite } from "../src/node/site";
+import { dataBaseOf, writeSite } from "../src/node/site";
 import { Published, PublishRefused } from "../src/portable/publish";
 import { Secret } from "../src/portable/secret";
 import { fakeQoder, worldFrom, type World } from "./helpers/fake-qoder";
@@ -224,6 +224,30 @@ describe("static export", async () => {
     expect(Object.keys(window.__DECISIONS__ ?? {})).toEqual(["2026-11-17", "2026-11-18"]);
     expect(window.__DECISIONS__?.["2026-11-18"]).toEqual(JSON.parse(readFileSync(join(out, "data", "decisions", "2026-11-18.json"), "utf8")));
     expect(readFileSync(join(out, "data.js"), "utf8")).not.toContain(TOKEN);
+  });
+
+  it("points the page at another data base when given one, and still embeds the data for the first paint", async () => {
+    const run = (out: string): { __DATA_BASE__?: string; __DASHBOARD__?: unknown } => {
+      const window: { __DATA_BASE__?: string; __DASHBOARD__?: unknown } = {};
+      runInNewContext(readFileSync(join(out, "data.js"), "utf8"), { window });
+      return window;
+    };
+    const elsewhere = join(tempDir(), "site");
+    await writeSite(published, webBuild("var a=1;"), elsewhere, "/api/data/");
+    expect(run(elsewhere).__DATA_BASE__).toBe("/api/data/");
+    expect(run(elsewhere).__DASHBOARD__).toEqual(JSON.parse(readFileSync(join(elsewhere, "data", "dashboard.json"), "utf8")));
+    const beside = join(tempDir(), "site");
+    await writeSite(published, webBuild("var a=1;"), beside);
+    expect("__DATA_BASE__" in run(beside)).toBe(false);
+  });
+
+  it("reads DASHBOARD_DATA_BASE as a path or an http(s) URL that ends in a slash", () => {
+    expect(dataBaseOf(undefined)).toBeNull();
+    expect(dataBaseOf(" ")).toBeNull();
+    expect(dataBaseOf("/api/data")).toBe("/api/data/");
+    expect(dataBaseOf("api/data/")).toBe("api/data/");
+    expect(dataBaseOf("https://fn.example.com/data")).toBe("https://fn.example.com/data/");
+    expect(() => dataBaseOf("javascript:alert(1)")).toThrow(/not an http or https location/);
   });
 
   it("leaves a bundle with dynamic imports as a module and says it needs a web server", async () => {

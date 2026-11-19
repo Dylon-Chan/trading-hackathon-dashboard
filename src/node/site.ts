@@ -6,7 +6,9 @@
  *   - the data as a classic script, `data.js`, which sets `window.__DASHBOARD__` to the dashboard
  *     document and `window.__DECISIONS__` to the decision pages keyed by session date, the same JSON
  *     the server sends. The browser's data layer (`src/web/data.ts`) reads them before any `fetch`,
- *     which `file://` refuses.
+ *     which `file://` refuses. Over http they are the first paint, and the page then polls its data
+ *     base: `data/` beside the page, or the `window.__DATA_BASE__` that `data.js` sets when the export
+ *     is given one.
  *   - the app as a classic script, because browsers refuse module scripts from `file://`. When the
  *     bundle has no import, export or `import.meta`, it is wrapped in a strict-mode function and loaded
  *     with `defer`. Otherwise it is left as a module and only a hosted copy works.
@@ -28,7 +30,24 @@ export interface SiteReport {
   readonly opensFromDisk: boolean;
 }
 
-export async function writeSite(published: Published, webDir: string, outDir: string): Promise<SiteReport> {
+/**
+ * Reads `DASHBOARD_DATA_BASE`: a path such as `/api/data/` or an http(s) URL where the page fetches
+ * `dashboard.json` and the decision pages. Null when unset, which keeps `data/` beside the page.
+ */
+export function dataBaseOf(value: string | undefined): string | null {
+  const base = value?.trim() ?? "";
+  if (base === "") return null;
+  let url: URL;
+  try {
+    url = new URL(base, "https://page.invalid/");
+  } catch {
+    throw new Error(`DASHBOARD_DATA_BASE ${JSON.stringify(base)} is not a path or a URL`);
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error(`DASHBOARD_DATA_BASE ${JSON.stringify(base)} is not an http or https location`);
+  return base.endsWith("/") ? base : `${base}/`;
+}
+
+export async function writeSite(published: Published, webDir: string, outDir: string, dataBase: string | null = null): Promise<SiteReport> {
   await rm(outDir, { recursive: true, force: true });
   await cp(webDir, outDir, { recursive: true });
   const decoder = new TextDecoder();
@@ -44,7 +63,8 @@ export async function writeSite(published: Published, webDir: string, outDir: st
     if (path === "dashboard.json") dashboard = decoder.decode(resource.body);
     else if (date !== undefined) pages.push(`${JSON.stringify(date)}:${decoder.decode(resource.body)}`);
   }
-  await writeFile(join(outDir, STATIC_DATA_SCRIPT), `window.__DASHBOARD__=${dashboard};\nwindow.__DECISIONS__={${pages.join(",\n")}};\n`);
+  const base = dataBase === null ? "" : `window.__DATA_BASE__=${JSON.stringify(dataBase)};\n`;
+  await writeFile(join(outDir, STATIC_DATA_SCRIPT), `${base}window.__DASHBOARD__=${dashboard};\nwindow.__DECISIONS__={${pages.join(",\n")}};\n`);
 
   const indexFile = join(outDir, "index.html");
   let html = await readFile(indexFile, "utf8");
