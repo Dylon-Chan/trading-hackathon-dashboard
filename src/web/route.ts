@@ -1,0 +1,89 @@
+/**
+ * Hash routing. A route is a path and its query, both after the `#`: `#/decisions?date=2026-11-18&action=HALT`.
+ * The query lives after the hash so a static host and a `file://` export keep working, and so `?sample`
+ * in `location.search` survives navigation.
+ */
+
+import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
+
+export interface Route {
+  readonly path: string;
+  readonly params: URLSearchParams;
+}
+
+function parseHash(hash: string): Route {
+  const body = hash.startsWith("#") ? hash.slice(1) : hash;
+  const split = body.indexOf("?");
+  const path = split === -1 ? body : body.slice(0, split);
+  return { path: path === "" ? "/" : path, params: new URLSearchParams(split === -1 ? "" : body.slice(split + 1)) };
+}
+
+let cachedHash: string | null = null;
+let cachedRoute: Route = parseHash("");
+const listeners = new Set<() => void>();
+
+function currentRoute(): Route {
+  if (location.hash !== cachedHash) {
+    cachedHash = location.hash;
+    cachedRoute = parseHash(cachedHash);
+  }
+  return cachedRoute;
+}
+
+function notify(): void {
+  listeners.forEach((listener) => {
+    listener();
+  });
+}
+
+let shownPath: string | null = null;
+
+function onHashChange(): void {
+  const next = parseHash(location.hash).path;
+  const changed = shownPath !== null && next !== shownPath;
+  shownPath = next;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (changed && !reduced && "startViewTransition" in document) {
+    document.startViewTransition(() => {
+      flushSync(notify);
+    });
+    return;
+  }
+  notify();
+}
+
+function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0) {
+    shownPath = currentRoute().path;
+    window.addEventListener("hashchange", onHashChange);
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("hashchange", onHashChange);
+  };
+}
+
+export function useRoute(): Route {
+  return useSyncExternalStore(subscribe, currentRoute);
+}
+
+/** Merges `patch` into the query. A `null` value removes the key. Replaces the history entry: a filter is not a page. */
+export function patchParams(patch: Readonly<Record<string, string | null>>): void {
+  const route = currentRoute();
+  const params = new URLSearchParams(route.params);
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null) params.delete(key);
+    else params.set(key, value);
+  }
+  const query = params.toString();
+  history.replaceState(null, "", `${location.pathname}${location.search}#${route.path}${query === "" ? "" : `?${query}`}`);
+  notify();
+}
+
+/** The hash for a page link, keeping the selected day. */
+export function hrefFor(path: string, route: Route): string {
+  const date = route.params.get("date");
+  return `#${path}${date === null ? "" : `?date=${date}`}`;
+}

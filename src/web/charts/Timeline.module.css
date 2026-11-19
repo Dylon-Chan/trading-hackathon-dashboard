@@ -1,0 +1,51 @@
+.mark {
+  fill: var(--ink);
+  transition: opacity var(--m-in) var(--m-ease);
+}
+
+.fail { fill: var(--loss); }
+.setup { fill: var(--muted); }
+
+.ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.laneLine {
+  stroke: var(--line);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.laneName {
+  fill: var(--muted);
+  font-size: var(--t-label);
+  font-weight: 500;
+}
+
+.laneFocus {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  rx: 8;
+}
+
+.hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.swatchOk {
+  background: var(--ink);
+}
+
+.swatchFail {
+  background: var(--loss);
+}
+
+.runs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}

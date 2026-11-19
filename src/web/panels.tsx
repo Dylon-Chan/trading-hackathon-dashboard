@@ -1,19 +1,17 @@
 /**
- * One panel per feature, and the pages that place them.
+ * One panel per feature, and `renderPanel`, which places them.
  *
  * A panel is a function of its feature's view. It fetches nothing and knows nothing about
- * Qoder, Moomoo or files. `PANELS` and `PAGES` are both typed by `FeatureId`, so:
- *   - a feature without a panel does not compile
- *   - a feature placed on no page does not compile
- * The rail, the routes and the page titles are generated from `PAGES`.
+ * Qoder, Moomoo or files. `PANELS` is typed by `FeatureId`, so a feature without a panel does not compile,
+ * and `PAGES` (in `pages.ts`) is typed the same way, so a feature placed on no page does not compile.
  *
  * `renderPanel` is where the `Panel<V>` state of each feature is handled, so no panel inspects sync status.
  */
 
 import type { ReactNode } from "react";
 import { FEATURES, type Dashboard, type FeatureId, type FeatureViews, type Panel, type SourceStatus } from "../contract/dashboard";
-import { assertNever, type Exact } from "../contract/assert";
-import { Card } from "./ui";
+import { assertNever } from "../contract/assert";
+import type { PanelSize, Placement, Span } from "./pages";
 import { CreditsPanel } from "./panels/CreditsPanel";
 import { DecisionsPanel } from "./panels/DecisionsPanel";
 import { EquityPanel } from "./panels/EquityPanel";
@@ -26,15 +24,16 @@ import { MetricsPanel } from "./panels/MetricsPanel";
 import { PipelinePanel } from "./panels/PipelinePanel";
 import { RiskPanel } from "./panels/RiskPanel";
 import { TradesPanel } from "./panels/TradesPanel";
-
-/** `tile` is the compact form on the overview. `full` is the form on the feature's own page. */
-export type PanelSize = "tile" | "full";
+import { Card } from "./ui";
 
 export type PanelComponent<Id extends FeatureId> = (props: {
   readonly view: FeatureViews[Id];
   /** For the calendar, the focus session and source status. Panels do not reach into other features' views. */
   readonly doc: Dashboard;
   readonly size: PanelSize;
+  /** The columns the page gives this feature. A panel that draws several cards divides them. */
+  readonly span: Span;
+  readonly rows: 2 | undefined;
   /** Set when `view` is the last good copy because this source failed. Pass it to `<Card error>`. */
   readonly error: SourceStatus["source"] | null;
 }) => ReactNode;
@@ -54,47 +53,44 @@ export const PANELS: { readonly [Id in FeatureId]: PanelComponent<Id> } = {
   credits: CreditsPanel,
 };
 
-export interface PageSpec {
-  readonly title: string;
-  /** Hash route. `/` is the overview. */
-  readonly path: string;
-  /** Name of an icon in the rail. */
-  readonly icon: "grid" | "list" | "trend" | "shield" | "flow";
-  readonly panels: readonly FeatureId[];
-  readonly size: PanelSize;
-}
-
-/** In rail order. */
-export const PAGES = {
-  overview: { title: "Overview", path: "/", icon: "grid", size: "tile", panels: ["equity", "metrics", "risk", "live", "funnel"] },
-  decisions: { title: "Decisions", path: "/decisions", icon: "list", size: "full", panels: ["funnel", "decisions"] },
-  trades: { title: "Trades", path: "/trades", icon: "trend", size: "full", panels: ["trades", "legs"] },
-  risk: { title: "Risk", path: "/risk", icon: "shield", size: "full", panels: ["risk", "limits"] },
-  agents: { title: "Agents", path: "/agents", icon: "flow", size: "full", panels: ["pipeline", "latency", "credits"] },
-} as const satisfies Record<string, PageSpec>;
-
-export type PageId = keyof typeof PAGES;
-
-type PlacedFeatures = (typeof PAGES)[PageId]["panels"][number];
-/** Fails to compile when a feature is placed on no page. */
-export const everyFeatureHasAPage: Exact<PlacedFeatures, FeatureId> = true;
+/** One line per feature, shown centred and muted when the source answered and holds nothing. */
+const EMPTY_LINES: Readonly<Record<FeatureId, string>> = {
+  equity: "No sessions yet",
+  funnel: "No candidates yet",
+  decisions: "No decisions yet",
+  limits: "No account data yet",
+  risk: "No risk data yet",
+  metrics: "No closed sessions yet",
+  trades: "No trades yet",
+  pipeline: "No runs yet",
+  live: "No account data yet",
+  latency: "No entry cycles yet",
+  legs: "No trades yet",
+  credits: "No runs yet",
+};
 
 /** Renders one feature from the document, handling its data, empty and error states. */
-export function renderPanel<Id extends FeatureId>(id: Id, doc: Dashboard, size: PanelSize): ReactNode {
+export function renderPanel<Id extends FeatureId>(placement: Placement & { readonly feature: Id }, doc: Dashboard, size: PanelSize): ReactNode {
+  const { feature: id, span, rows } = placement;
   const panel: Panel<FeatureViews[Id]> = doc.features[id];
   const Component: PanelComponent<Id> = PANELS[id];
   switch (panel.state) {
     case "data":
-      return <Component key={id} view={panel.view} doc={doc} size={size} error={null} />;
+      return <Component key={id} view={panel.view} doc={doc} size={size} span={span} rows={rows} error={null} />;
     case "empty":
-      return <Card key={id} title={FEATURES[id].title} empty />;
+      return <Card key={id} title={FEATURES[id].title} span={span} rows={rows} empty={EMPTY_LINES[id]} />;
     case "error":
       return panel.view === null ? (
-        <Card key={id} title={FEATURES[id].title} error={panel.source} />
+        <Card key={id} title={FEATURES[id].title} span={span} rows={rows} error={panel.source} />
       ) : (
-        <Component key={id} view={panel.view} doc={doc} size={size} error={panel.source} />
+        <Component key={id} view={panel.view} doc={doc} size={size} span={span} rows={rows} error={panel.source} />
       );
     default:
       return assertNever(panel);
   }
+}
+
+/** The card a feature shows while the document is loading. */
+export function loadingCard(placement: Placement): ReactNode {
+  return <Card key={placement.feature} title={FEATURES[placement.feature].title} span={placement.span} rows={placement.rows} loading />;
 }
