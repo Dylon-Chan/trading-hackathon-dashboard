@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LimitGauge, LimitId } from "../../contract/dashboard";
 import { formatNumber, formatRatio } from "../format";
+import { meterTone } from "../ui/Status";
 import styles from "./Ring.module.css";
 
 const LABELS: Readonly<Record<LimitId, string>> = {
@@ -22,7 +23,8 @@ export function limitLabel(id: LimitId): string {
 
 export function formatLimitValue(gauge: Pick<LimitGauge, "unit">, value: number | null): string {
   if (value === null) return "—";
-  return gauge.unit === "count" ? formatNumber(value, 0) : formatRatio(value, value >= 1 ? 0 : 1);
+  if (gauge.unit === "count") return formatNumber(value, 0);
+  return formatRatio(value, value >= 1 ? 0 : value >= 0.01 ? 1 : 2);
 }
 
 /** The bound that binds first: the smallest for a ceiling, the largest for a floor. */
@@ -36,16 +38,28 @@ function pointOnRing(fraction: number, radius: number): { readonly x: number; re
   return { x: CENTRE + radius * Math.sin(angle), y: CENTRE - radius * Math.cos(angle) };
 }
 
-/** A ring that fills to `usage`, with a tick on the ring at each bound and a dot where the session's peak reached. */
-export function RingGauge({ gauge }: { readonly gauge: LimitGauge }): ReactNode {
+type Tone = "ok" | "watch" | "tripped";
+
+const STATUS_TONES: Readonly<Record<LimitGauge["status"], Tone>> = { ok: "ok", near: "watch", breached: "tripped", unknown: "ok" };
+
+/**
+ * A ring that fills to `usage`, with a tick on the ring at each bound. After the close, with the account flat,
+ * it fills to the session's peak instead, so the ring still shows how far the day went. A dot marks the peak
+ * whenever the ring is not already filled to it.
+ */
+export function RingGauge({ gauge, atRest }: { readonly gauge: LimitGauge; readonly atRest: boolean }): ReactNode {
   const scale = Math.max(...gauge.bounds.map((bound) => bound.value));
-  const fraction = gauge.usage === null ? 0 : Math.min(1, Math.max(0, gauge.usage / scale));
-  const tone = gauge.status === "breached" ? "tripped" : gauge.status === "near" ? "watch" : "ok";
   const cap = bindingBound(gauge);
-  const peak = gauge.peak === null ? null : pointOnRing(Math.min(1, gauge.peak / scale), RADIUS);
+  const flat = gauge.usage === null || gauge.usage === 0;
+  const drawn = atRest && flat && gauge.peak !== null ? gauge.peak : gauge.usage;
+  const fraction = drawn === null ? 0 : Math.min(1, Math.max(0, drawn / scale));
+  const tone: Tone = drawn === gauge.usage || gauge.sense === "at-least" ? STATUS_TONES[gauge.status] : meterTone(drawn ?? 0, cap);
+  const peak = gauge.peak === null || gauge.peak === drawn ? null : pointOnRing(Math.min(1, gauge.peak / scale), RADIUS);
+  const usageText = formatLimitValue(gauge, gauge.usage);
+  const peakText = gauge.peak === null ? null : formatLimitValue(gauge, gauge.peak);
   const detail = [
-    `${LABELS[gauge.id]} ${formatLimitValue(gauge, gauge.usage)}`,
-    gauge.peak === null ? null : `peak ${formatLimitValue(gauge, gauge.peak)}`,
+    `${LABELS[gauge.id]} ${usageText}`,
+    peakText === null ? null : `peak ${peakText}`,
     ...gauge.bounds.map((bound) => `${bound.owner} ${gauge.sense === "at-least" ? "minimum" : "cap"} ${formatLimitValue(gauge, bound.value)}`),
   ]
     .filter((part): part is string => part !== null)
@@ -70,15 +84,16 @@ export function RingGauge({ gauge }: { readonly gauge: LimitGauge }): ReactNode 
             const outer = pointOnRing(Math.min(1, bound.value / scale), RADIUS + 5);
             return <line key={bound.owner} className={styles["boundTick"]} x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} />;
           })}
-          {peak === null || gauge.peak === gauge.usage ? null : <circle className={styles["peak"]} cx={peak.x} cy={peak.y} r={4} />}
+          {peak === null ? null : <circle className={styles["peak"]} cx={peak.x} cy={peak.y} r={4} />}
         </svg>
-        <span className={`num ${styles["core"] ?? ""}`}>{formatLimitValue(gauge, gauge.usage)}</span>
+        <span className={`num ${styles["core"] ?? ""}`}>{usageText}</span>
       </div>
       <figcaption className={styles["caption"]}>
         <span className={styles["name"]}>{LABELS[gauge.id]}</span>
         <span className={`num ${styles["cap"] ?? ""}`}>
           {gauge.sense === "at-least" ? "min" : "cap"} {formatLimitValue(gauge, cap)}
         </span>
+        {peakText === null || peakText === usageText ? null : <span className={`num ${styles["cap"] ?? ""}`}>peak {peakText}</span>}
       </figcaption>
     </figure>
   );
