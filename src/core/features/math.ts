@@ -55,6 +55,15 @@ export function focusDate(books: Books): SessionDate {
   return date;
 }
 
+/**
+ * The newest session up to the focus that the account was observed in, else the focus itself.
+ * Before the open the focus session has no observation yet, and yesterday's usage is the evidence.
+ */
+export function accountDate(books: Books): SessionDate {
+  const focus = focusDate(books);
+  return books.account.filter((observation) => observation.date <= focus).at(-1)?.date ?? focus;
+}
+
 /** `day/<date>.json`, else the previous close, else start equity. */
 export function dayOpenEquity(date: SessionDate, books: Books): number {
   const recorded = books.state.dayOpen.get(date);

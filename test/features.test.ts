@@ -189,10 +189,10 @@ describe("panel states", () => {
     expect(dashboard.configOwner.limitsVersions.map((version) => version.commit)).toEqual([V1, "956e0bffb1cd75a0a35a6c4e4643e72f5f4b4b1e"]);
   });
 
-  it("before the 19 Nov open, shows the new session's limits as empty and keeps the history", () => {
+  it("before the 19 Nov open, keeps the last observed session's limit usage and the history", () => {
     const { dashboard } = deriveDashboard(openBooks(fixtureEvidence(), config, at("2026-11-19T08:00:00-05:00")));
     expect(dashboard.focus).toBe("2026-11-19");
-    expect(dashboard.features.limits.state).toBe("empty");
+    expect(dashboard.features.limits.state === "data" && dashboard.features.limits.view.date).toBe(day18);
     expect(dashboard.features.live.state).toBe("data");
     expect(dashboard.features.risk.state === "data" && dashboard.features.risk.view.day).toBeNull();
     expect(dashboard.features.equity.state === "data" && dashboard.features.equity.view.days.map((day) => day.date)).toEqual([day17, day18]);

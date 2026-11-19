@@ -2,7 +2,7 @@ import type { LimitBound, LimitGauge, LimitId, LimitsView } from "../../contract
 import { sessionDateOf } from "../../contract/time";
 import type { AccountObservation } from "../broker";
 import type { Books } from "../books";
-import { dayOpenEquity, focusDate, limitsOn, observationsOn } from "./math";
+import { accountDate, dayOpenEquity, limitsOn, observationsOn } from "./math";
 
 type Positional = Exclude<AccountObservation, { readonly fidelity: "journal" }>;
 
@@ -28,7 +28,7 @@ function statusOf(usage: number | null, sense: LimitGauge["sense"], bounds: read
 }
 
 /**
- * Feature 4. The gauges describe the focus date and use the limits in force at that date's open.
+ * Feature 4. The gauges describe `accountDate` (the focus date once it has an observation) and use the limits in force at that date's open.
  *   obs = latest observation on the focus date that has positions (broker, else watchdog-file)
  *   largest-position  max |qty × price| / equity
  *                     bounds: design maxPosition; competition maxSingleStock × startEquity / equity
@@ -45,7 +45,7 @@ function statusOf(usage: number | null, sense: LimitGauge["sense"], bounds: read
  */
 export function deriveLimits(books: Books): LimitsView {
   const { config } = books;
-  const date = focusDate(books);
+  const date = accountDate(books);
   const version = limitsOn(date, books);
   const { design, competition } = version.limits;
   const positional = observationsOn(date, books).filter((observation): observation is Positional => observation.fidelity !== "journal");
