@@ -67,8 +67,19 @@
   }
 }
 
-.row[data-open='true'] > .td {
+.row[data-open='true'] > .td,
+.row[data-stacked='true'] > .td {
   border-bottom-color: transparent;
+}
+
+.row[data-stacked='true'] > .td {
+  padding-bottom: 2px;
+}
+
+.stackRow > .td {
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .toggle {
