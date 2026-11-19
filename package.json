@@ -18,8 +18,8 @@
     "verify:live": "tsx --env-file-if-exists=.env scripts/verify-live.ts",
     "config:pin": "tsx scripts/pin-trading-config.ts",
     "config:check": "tsx scripts/pin-trading-config.ts --check",
-    "cache:prune": "tsx scripts/prune-cache.ts",
-    "check:bundle": "tsx scripts/check-bundle.ts"
+    "cache:prune": "tsx --env-file-if-exists=.env scripts/prune-cache.ts",
+    "check:bundle": "tsx --env-file-if-exists=.env scripts/check-bundle.ts"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "^5.3.0",
