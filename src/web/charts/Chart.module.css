@@ -50,6 +50,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.levels {
+  margin-top: var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+
 .refLine {
   stroke: var(--muted);
   stroke-width: 1;

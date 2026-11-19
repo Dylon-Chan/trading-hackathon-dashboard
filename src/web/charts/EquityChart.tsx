@@ -16,6 +16,8 @@ const MARGIN = { top: 12, right: 12, bottom: 28, left: 64 } as const;
 const SESSION_GAP = 0.06;
 /** A stop line joins the scale once equity comes within this share of start equity of it. */
 const NEAR_SHARE = 0.01;
+/** Least distance between the baselines of two direct labels. */
+const LABEL_GAP = 18;
 
 export interface EquityPoint {
   readonly x: number;
@@ -44,6 +46,24 @@ export function equityPoints(days: readonly EquityDay[], calendar: TradingCalend
     if (day.close !== null) push(1, null, day.close, "close", null);
   });
   return { points, width: Math.max(1, days.length + (days.length - 1) * SESSION_GAP) };
+}
+
+/** Baselines of direct labels, nudged apart so none is nearer another than `gap`, and kept within `low` to `high`. Input order is kept. */
+export function spreadLabels(wanted: readonly number[], gap: number, low: number, high: number): number[] {
+  const entries = wanted.map((y, index) => ({ y, index })).sort((a, b) => a.y - b.y);
+  let previous = low - gap;
+  for (const entry of entries) {
+    entry.y = Math.max(entry.y, previous + gap, low);
+    previous = entry.y;
+  }
+  let next = high + gap;
+  for (const entry of [...entries].reverse()) {
+    entry.y = Math.min(entry.y, next - gap, high);
+    next = entry.y;
+  }
+  const placed = wanted.map(() => 0);
+  for (const entry of entries) placed[entry.index] = entry.y;
+  return placed;
 }
 
 const pointBisector = bisector<EquityPoint, number>((point) => point.x);
@@ -90,6 +110,16 @@ export function EquityChart(props: {
     return { x, y, floor, ceiling };
   }, [points, span, plotWidth, plotHeight, shown, view.startEquity]);
 
+  const stopLines = [
+    { id: "stop", name: "Daily stop", text: (entry: EquityDay) => `daily stop −${formatRatio((entry.open - entry.dailyStopLine) / entry.open, 0)}`, value: (entry: EquityDay) => entry.dailyStopLine },
+    { id: "kill", name: "Kill switch", text: (entry: EquityDay) => `kill switch −${formatRatio((view.startEquity - entry.killLine) / view.startEquity, 0)}`, value: (entry: EquityDay) => entry.killLine },
+  ] as const;
+  const onScale = last === undefined ? [] : stopLines.filter((spec) => spec.value(last) >= scales.floor);
+  const offScale = last === undefined ? [] : stopLines.filter((spec) => spec.value(last) < scales.floor);
+  const levels = last === undefined || offScale.length === 0 ? null : (
+    <p className={`num ${styles["levels"] ?? ""}`} style={{ marginLeft: MARGIN.left }}>{offScale.map((spec) => `${spec.name} ${formatNumber(spec.value(last), 0)}`).join(" · ")}</p>
+  );
+
   if (width === 0 || points.length === 0 || last === undefined) return <div ref={frame} className={styles["frame"]} style={{ height }} />;
 
   const { x, y, floor, ceiling } = scales;
@@ -97,15 +127,11 @@ export function EquityChart(props: {
   const areaPath = area<EquityPoint>().x((point) => x(point.x)).y0((point) => y(point.peak)).y1((point) => y(point.equity))(points) ?? "";
   const ticks = niceTicks(floor, ceiling, 4).filter((tick) => tick >= floor && tick <= ceiling);
 
+  const labelY = spreadLabels(onScale.map((spec) => y(spec.value(last)) - 6), LABEL_GAP, 10, plotHeight - 6);
   const dayStops = shown.map((entry, index) => {
     const from = x(index * (1 + SESSION_GAP));
     return { entry, from, to: from + plotWidth / span };
   });
-  const stopLines = [
-    { id: "stop", text: (entry: EquityDay) => `daily stop −${formatRatio((entry.open - entry.dailyStopLine) / entry.open, 0)}`, value: (entry: EquityDay) => entry.dailyStopLine },
-    { id: "kill", text: (entry: EquityDay) => `kill switch −${formatRatio((view.startEquity - entry.killLine) / view.startEquity, 0)}`, value: (entry: EquityDay) => entry.killLine },
-  ] as const;
-
   const select = (index: number): void => {
     setActive(Math.max(0, Math.min(points.length - 1, index)));
   };
@@ -131,96 +157,88 @@ export function EquityChart(props: {
   const hours = day === null ? [] : [10, 11, 12, 13, 14, 15, 16].map((hour) => ({ hour, fraction: (hour * 60 - OPEN_MINUTES) / SESSION_MINUTES }));
 
   return (
-    <div ref={frame} className={styles["frame"]} style={{ height }}>
-      <svg
-        className={styles["svg"]}
-        width={width}
-        height={height}
-        role="group"
-        aria-label="Equity over time. Use the arrow keys to read each value."
-        tabIndex={0}
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => { setActive(null); }}
-        onFocus={() => { if (active === null) select(points.length - 1); }}
-        onBlur={() => { setActive(null); }}
-        onKeyDown={onKeyDown}
-      >
-        <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
-          {ticks.map((tick) => (
-            <g key={tick}>
-              <line className={styles["grid"]} x1={0} x2={plotWidth} y1={y(tick)} y2={y(tick)} />
-              <text className={styles["axisText"]} x={-12} y={y(tick)} dy="0.32em" textAnchor="end">
-                {formatAxisUsd(tick)}
-              </text>
-            </g>
-          ))}
-          <line className={styles["axisLine"]} x1={0} x2={plotWidth} y1={plotHeight} y2={plotHeight} />
-
-          <path className={styles["drawdown"]} d={areaPath} />
-
-          {stopLines.map((spec) => {
-            const visible = dayStops.filter(({ entry }) => spec.value(entry) >= floor);
-            const pinned = spec.value(last) < floor;
-            const lastVisible = visible[visible.length - 1];
-            const baseline = plotHeight;
-            return (
-              <g key={spec.id}>
-                {visible.map(({ entry, from, to }) => (
-                  <line key={entry.date} className={styles["refLine"]} x1={from} x2={to} y1={y(spec.value(entry))} y2={y(spec.value(entry))} />
-                ))}
-                {lastVisible === undefined ? null : (
-                  <text className={styles["labelText"]} x={plotWidth} y={y(spec.value(lastVisible.entry)) - 6} textAnchor="end">
-                    {spec.text(lastVisible.entry)}
-                  </text>
-                )}
-                {pinned ? (
-                  <text className={styles["axisText"]} x={plotWidth} y={baseline - (spec.id === "stop" ? 24 : 6)} textAnchor="end">
-                    {`↓ ${spec.text(last)} · ${formatNumber(spec.value(last), 0)}`}
-                  </text>
-                ) : null}
+    <>
+      <div ref={frame} className={styles["frame"]} style={{ height }}>
+        <svg
+          className={styles["svg"]}
+          width={width}
+          height={height}
+          role="group"
+          aria-label="Equity over time. Use the arrow keys to read each value."
+          tabIndex={0}
+          onPointerMove={onPointerMove}
+          onPointerLeave={() => { setActive(null); }}
+          onFocus={() => { if (active === null) select(points.length - 1); }}
+          onBlur={() => { setActive(null); }}
+          onKeyDown={onKeyDown}
+        >
+          <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
+            {ticks.map((tick) => (
+              <g key={tick}>
+                <line className={styles["grid"]} x1={0} x2={plotWidth} y1={y(tick)} y2={y(tick)} />
+                <text className={styles["axisText"]} x={-12} y={y(tick)} dy="0.32em" textAnchor="end">
+                  {formatAxisUsd(tick)}
+                </text>
               </g>
-            );
-          })}
+            ))}
+            <line className={styles["axisLine"]} x1={0} x2={plotWidth} y1={plotHeight} y2={plotHeight} />
 
-          <path className={styles["line"]} d={linePath} />
+            <path className={styles["drawdown"]} d={areaPath} />
 
-          {lastClose.map(({ entry, close }) => {
-            const index = shown.indexOf(entry);
-            return <circle key={entry.date} className={styles["dot"]} cx={x(index * (1 + SESSION_GAP) + 1)} cy={y(close)} r={4} />;
-          })}
-
-          {day === null
-            ? dayStops.map(({ entry, from, to }) => (
-                <text key={entry.date} className={styles["axisText"]} x={(from + to) / 2} y={plotHeight + 20} textAnchor="middle">
-                  {formatDay(entry.date)}
+            {onScale.map((spec, index) => (
+              <g key={spec.id}>
+                {dayStops
+                  .filter(({ entry }) => spec.value(entry) >= floor)
+                  .map(({ entry, from, to }) => (
+                    <line key={entry.date} className={styles["refLine"]} x1={from} x2={to} y1={y(spec.value(entry))} y2={y(spec.value(entry))} />
+                  ))}
+                <text className={styles["labelText"]} x={plotWidth} y={labelY[index] ?? 0} textAnchor="end">
+                  {spec.text(last)}
                 </text>
-              ))
-            : hours.map(({ hour, fraction }) => (
-                <text key={hour} className={styles["axisText"]} x={x(fraction)} y={plotHeight + 20} textAnchor="middle">
-                  {`${hour}:00`}
-                </text>
-              ))}
+              </g>
+            ))}
 
-          {current === null ? null : (
-            <g>
-              <line className={styles["crosshair"]} x1={x(current.x)} x2={x(current.x)} y1={0} y2={plotHeight} />
-              <circle className={styles["dot"]} cx={x(current.x)} cy={y(current.equity)} r={4} />
-            </g>
-          )}
-        </g>
-      </svg>
-      {current === null || currentDay === null || currentDay === undefined ? null : (
-        <Tooltip x={MARGIN.left + x(current.x)} y={MARGIN.top + y(current.equity) - 64} width={width}>
-          <TipHead>{pointLabel(current, calendar)}</TipHead>
-          <TipRow name="Equity">${formatNumber(current.equity)}</TipRow>
-          <TipRow name="Day P&L">
-            <Signed value={current.equity - currentDay.open} format="usd" />
-          </TipRow>
-        </Tooltip>
-      )}
-      <span className="sr-only" aria-live="polite">
-        {current === null ? "" : `${pointLabel(current, calendar)}, equity ${formatNumber(current.equity)} dollars`}
-      </span>
-    </div>
+            <path className={styles["line"]} d={linePath} />
+
+            {lastClose.map(({ entry, close }) => {
+              const index = shown.indexOf(entry);
+              return <circle key={entry.date} className={styles["dot"]} cx={x(index * (1 + SESSION_GAP) + 1)} cy={y(close)} r={4} />;
+            })}
+
+            {day === null
+              ? dayStops.map(({ entry, from, to }) => (
+                  <text key={entry.date} className={styles["axisText"]} x={(from + to) / 2} y={plotHeight + 20} textAnchor="middle">
+                    {formatDay(entry.date)}
+                  </text>
+                ))
+              : hours.map(({ hour, fraction }) => (
+                  <text key={hour} className={styles["axisText"]} x={x(fraction)} y={plotHeight + 20} textAnchor="middle">
+                    {`${hour}:00`}
+                  </text>
+                ))}
+
+            {current === null ? null : (
+              <g>
+                <line className={styles["crosshair"]} x1={x(current.x)} x2={x(current.x)} y1={0} y2={plotHeight} />
+                <circle className={styles["dot"]} cx={x(current.x)} cy={y(current.equity)} r={4} />
+              </g>
+            )}
+          </g>
+        </svg>
+        {current === null || currentDay === null || currentDay === undefined ? null : (
+          <Tooltip x={MARGIN.left + x(current.x)} y={MARGIN.top + y(current.equity) - 64} width={width}>
+            <TipHead>{pointLabel(current, calendar)}</TipHead>
+            <TipRow name="Equity">${formatNumber(current.equity)}</TipRow>
+            <TipRow name="Day P&L">
+              <Signed value={current.equity - currentDay.open} format="usd" />
+            </TipRow>
+          </Tooltip>
+        )}
+        <span className="sr-only" aria-live="polite">
+          {current === null ? "" : `${pointLabel(current, calendar)}, equity ${formatNumber(current.equity)} dollars`}
+        </span>
+      </div>
+      {levels}
+    </>
   );
 }

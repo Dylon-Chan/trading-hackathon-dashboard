@@ -4,7 +4,7 @@ import type { EquityView } from "../../src/contract/dashboard";
 import type { Run } from "../../src/contract/vocabulary";
 import { instantFromIso } from "../../src/contract/time";
 import { barPath } from "../../src/web/charts/BarChart";
-import { equityPoints } from "../../src/web/charts/EquityChart";
+import { equityPoints, spreadLabels } from "../../src/web/charts/EquityChart";
 import { hopSeries } from "../../src/web/charts/hops";
 import { laneOf } from "../../src/web/charts/PipelineTimeline";
 import { sessionFraction } from "../../src/web/charts/time";
@@ -103,5 +103,24 @@ describe("hop series", () => {
     expect(assigned.slice(0, -1).every((series) => series !== null)).toBe(true);
     expect(assigned.at(-1)).toBeNull();
     expect(new Set(assigned.filter((series) => series !== null)).size).toBe(4);
+  });
+});
+
+describe("direct labels", () => {
+  it("leaves labels that already clear each other where they are", () => {
+    expect(spreadLabels([40, 120], 18, 10, 200)).toEqual([40, 120]);
+  });
+
+  it("pushes apart two labels that would collide, whatever order they arrive in", () => {
+    const [first, second] = spreadLabels([100, 96], 18, 10, 200);
+    expect(Math.abs((first ?? 0) - (second ?? 0))).toBeGreaterThanOrEqual(18);
+    expect(first).toBeGreaterThan(second ?? 0);
+  });
+
+  it("keeps every label inside the plot, even when they are crowded against the bottom", () => {
+    const placed = spreadLabels([196, 198, 199], 18, 10, 200);
+    expect(Math.max(...placed)).toBeLessThanOrEqual(200);
+    expect(Math.min(...placed)).toBeGreaterThanOrEqual(10);
+    expect(new Set(placed).size).toBe(3);
   });
 });
