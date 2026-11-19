@@ -22,6 +22,7 @@ const CHIP_NAMES: Readonly<Record<ChipTone, string>> = {
   live: "Live",
   stale: "Stale",
   closed: "Market closed",
+  unreachable: "Unreachable",
 };
 
 function DataChip(): ReactNode {
