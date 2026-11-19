@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env node_modules/vite/bin/vite.js",
     "build": "vite build && vite build --ssr",
+    "build:function": "vite build --config vite.function.config.ts && tsx scripts/check-function.ts",
     "start": "node --env-file-if-exists=.env dist/server/server.js",
     "export": "node --env-file-if-exists=.env dist/server/export.js",
     "test": "vitest run",

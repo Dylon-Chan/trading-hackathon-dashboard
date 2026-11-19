@@ -23,7 +23,7 @@ export interface Lease {
   release(): Promise<void>;
 }
 
-/** A store that lives as long as the process. For tests, and for a host with no database. */
+/** A store in memory, for tests and for a host with no database. Every cold start begins empty. */
 export function memoryStore(): CacheStore {
   const values = new Map<string, string>();
   const leases = new Map<string, { readonly holder: object; readonly expiresAt: number }>();
