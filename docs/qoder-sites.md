@@ -99,7 +99,7 @@ If the function lives on another origin, set `DASHBOARD_DATA_BASE` to its full `
 
 ## Publish
 
-Publish the site with the access scope you picked. After a deploy, the first request for `dashboard.json` syncs about 470 GETs from Qoder and writes about 700 keys to the table. Until the first sync finishes, the function answers `503` with `{"error":"syncing"}`, and the page shows its embedded snapshot. The next section gives how long that takes.
+Publish the site with the access scope you picked. After a deploy, the first request for `dashboard.json` syncs about 470 GETs from Qoder and writes about 700 keys to the table. Until the first sync finishes, the function answers `503` with `{"error":"syncing"}`, the page shows its embedded snapshot, and the header chip reads **Unreachable**. The next section gives how long that takes.
 
 ## The database's speed sets the refresh time
 
@@ -130,7 +130,7 @@ If a check fails, the response body names the cause:
 | Response | Cause |
 |---|---|
 | `503 {"error":"syncing"}` for more than a minute | Each request runs out of budget before the sync finishes. Raise `budgetMs`, but keep it under the function's time limit. A budget under about 2 seconds plus six store operations never finishes, because listing the sessions takes that long and the list starts over on each request. |
-| The chip's tooltip reads **Unreachable** | The page's requests to the function's route fail, or answer something other than the dashboard's JSON, such as the site's HTML. Open the route as in check 2 to see what it answers. |
+| The chip's tooltip reads **Unreachable** | The page's requests to the function's route fail, or answer something other than the dashboard's JSON, such as the site's HTML. Right after a deploy this is expected until the first sync finishes. Open the route as in check 2 to see what it answers. |
 | `500 {"error":"publish-refused"}` | The token or the account id survived redaction, so nothing was published. Run `pnpm verify:live` on a laptop to see which document holds it. |
 | `500 {"error":"internal"}` | The store failed. Check the table and the CacheStore glue. |
 | `sources` in `dashboard.json` holds `"error":"unauthorised"` | The `QODER_PAT` Secret is wrong or expired. |
