@@ -194,7 +194,7 @@ describe("panel states", () => {
     expect(dashboard.focus).toBe("2026-11-19");
     expect(dashboard.features.limits.state === "data" && dashboard.features.limits.view.date).toBe(day18);
     expect(dashboard.features.live.state).toBe("data");
-    expect(dashboard.features.risk.state === "data" && dashboard.features.risk.view.day).toBeNull();
+    expect(dashboard.features.risk.state === "data" && dashboard.features.risk.view.day?.date).toBe(day18);
     expect(dashboard.features.equity.state === "data" && dashboard.features.equity.view.days.map((day) => day.date)).toEqual([day17, day18]);
   });
 

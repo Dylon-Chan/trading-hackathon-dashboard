@@ -3,7 +3,7 @@ import type { Instant } from "../../contract/time";
 import type { Run, RunId } from "../../contract/vocabulary";
 import type { Books } from "../books";
 import type { Schedule } from "../runs";
-import { dayOpenEquity, focusDate, limitsOn, observationsOn } from "./math";
+import { accountDate, dayOpenEquity, limitsOn, observationsOn } from "./math";
 
 function runOf(books: Books, at: Instant, agent: HaltRow["agent"]): RunId | null {
   const matches = books.runs.trading.filter(
@@ -38,16 +38,16 @@ function heartbeatOf(books: Books): Heartbeat {
 
 /**
  * Feature 5.
- *   limitsVersion = the limits in force at the focus date's open; stopAt and killAt come from it
+ *   limitsVersion = the limits in force at `accountDate`'s open; stopAt and killAt come from it
  *   killSwitch = state.killSwitch
- *   day        = latest observation on focus vs day open
+ *   day        = latest observation on `accountDate` vs that day's open, so before the open it is the last session, dated
  *   drawdown   = fromStart on latest equity; fromPeak against the highest equity ever observed
  *   halts      = trading HALT and KILL_SWITCH lines, newest first, runId = the run whose window and agents contain the line
  *   heartbeat  = the trading Watchdog run that ended last, against the earliest upcoming Watchdog schedule run
  */
 export function deriveRisk(books: Books): RiskView {
   const { config, state } = books;
-  const date = focusDate(books);
+  const date = accountDate(books);
   const version = limitsOn(date, books);
   const { design } = version.limits;
 

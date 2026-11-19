@@ -71,6 +71,6 @@ Trading figures are recomputed rather than copied:
 - A close logged by two Watchdog runs counts once.
 - Lines and runs from the 17 Nov setup checks are kept in the decision log and the run list, marked, and left out of every trading figure.
 
-Where the Reporter's own report disagrees, the Metrics panel shows both numbers and the cause. Every defect the readers absorbed is counted in the document's `issues`.
+Where the Reporter's own report disagrees, the Reconciliation card on the Trades page shows both numbers and the cause. Every defect the readers absorbed is counted in the document's `issues`.
 
 Raw responses are cached in `.cache/qoder` (set `DASHBOARD_CACHE_DIR` to move it). Only one process writes there at a time.

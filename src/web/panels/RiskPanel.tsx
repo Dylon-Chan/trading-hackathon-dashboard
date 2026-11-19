@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FEATURES, type RiskView } from "../../contract/dashboard";
 import { HeartbeatDot } from "../charts/HeartbeatDot";
-import { formatRatio } from "../format";
+import { formatDay, formatRatio } from "../format";
 import { AGENT_LABELS } from "../labels";
 import type { PanelComponent } from "../panels";
 import { hrefFor, useRoute } from "../route";
@@ -21,9 +21,16 @@ function RiskState({ view }: { readonly view: RiskView }): ReactNode {
         {killSwitch === null ? <StatusLamp tone="idle">Unknown</StatusLamp> : killSwitch.active ? <StatusLamp tone="tripped">Tripped</StatusLamp> : <StatusLamp tone="ok">Off</StatusLamp>}
       </div>
       <div className={styles["row"]}>
-        <Meter label="Daily loss" used={dayUsed} cap={day?.stopAt ?? 0.03}>
-          {formatRatio(dayUsed, 2)} of {formatRatio(day?.stopAt ?? 0.03, 1)}
-        </Meter>
+        {day === null ? (
+          <>
+            <span className={styles["label"]}>Daily loss</span>
+            <StatusLamp tone="idle">No reading</StatusLamp>
+          </>
+        ) : (
+          <Meter label={`Daily loss, ${formatDay(day.date)}`} used={dayUsed} cap={day.stopAt}>
+            {formatRatio(dayUsed, 2)} of {formatRatio(day.stopAt, 1)}
+          </Meter>
+        )}
       </div>
       <div className={styles["row"]}>
         <Meter label="Drawdown" used={drawdown.fromStart} cap={drawdown.killAt}>
