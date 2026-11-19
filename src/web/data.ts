@@ -146,10 +146,12 @@ async function pollDashboard(): Promise<void> {
 }
 
 function startDashboard(): () => void {
-  const sample = requestedSample();
-  if (sample !== null) {
-    void loadSample(sample);
-    return () => undefined;
+  if (import.meta.env.DEV) {
+    const sample = requestedSample();
+    if (sample !== null) {
+      void loadSample(sample);
+      return () => undefined;
+    }
   }
   const embedded = window.__DASHBOARD__;
   if (embedded !== undefined) {
