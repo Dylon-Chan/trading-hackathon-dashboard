@@ -58,6 +58,8 @@ function onHashChange(): void {
     apply();
     transition.skipTransition();
   }, TRANSITION_GUARD_MILLISECONDS);
+  // `ready` rejects whenever a transition is skipped, by the guard or by a newer navigation.
+  void transition.ready.catch(() => undefined);
   void transition.finished
     .catch(() => undefined)
     .finally(() => {
