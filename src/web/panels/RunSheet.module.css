@@ -13,7 +13,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-pop);
+  box-shadow: var(--elev-3);
   animation: sheet-in var(--m-base) var(--ease-out);
 }
 

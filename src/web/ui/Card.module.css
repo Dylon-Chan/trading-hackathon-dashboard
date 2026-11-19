@@ -6,9 +6,9 @@
   min-width: 0;
   padding: var(--s-5);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--elev-1);
   transition:
     transform var(--m-fast) var(--ease-out),
     border-color var(--m-fast) var(--ease-out),
@@ -19,7 +19,7 @@
   .linked:hover {
     transform: translateY(-2px);
     border-color: var(--line-strong);
-    box-shadow: var(--shadow-card-hover);
+    box-shadow: var(--elev-2);
     transition-duration: var(--m-base), var(--m-fast), var(--m-base);
   }
 }

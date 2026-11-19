@@ -1,3 +1,4 @@
+import "./theme";
 import "@fontsource-variable/urbanist/wght.css";
 import "@fontsource/dm-mono/400.css";
 import "@fontsource/dm-mono/500.css";
