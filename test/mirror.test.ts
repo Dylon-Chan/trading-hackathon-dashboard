@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { openBooks } from "../src/core/books";
 import { detailNeeds, executorThreadIds } from "../src/core/runs";
 import { isMirrored } from "../src/core/store";
-import { openMirror, pruneBlobs, Secret, type Mirror } from "../src/node/mirror";
+import { openMirror, pruneBlobs, type Mirror } from "../src/node/mirror";
+import { Secret } from "../src/portable/secret";
 import { fakeQoder, worldFrom, type FakeQoder } from "./helpers/fake-qoder";
 import { at, fixtureEvidence, pinnedConfig } from "./helpers/fixtures";
 

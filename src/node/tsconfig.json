@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["ES2023"], "types": ["node"], "resolveJsonModule": true, "rootDir": "../..", "outDir": "../../.tsbuild/node" },
-  "include": ["./**/*.ts", "../../trading-config.pin.json"],
-  "references": [{ "path": "../contract" }, { "path": "../core" }]
+  "compilerOptions": { "lib": ["ES2023"], "types": ["node"], "rootDir": "../..", "outDir": "../../.tsbuild/node" },
+  "include": ["./**/*.ts"],
+  "references": [{ "path": "../contract" }, { "path": "../core" }, { "path": "../portable" }]
 }

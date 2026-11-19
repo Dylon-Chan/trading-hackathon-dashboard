@@ -3,6 +3,7 @@
   "references": [
     { "path": "./src/contract" },
     { "path": "./src/core" },
+    { "path": "./src/portable" },
     { "path": "./src/node" },
     { "path": "./src/web" },
     { "path": "./tsconfig.tools.json" }

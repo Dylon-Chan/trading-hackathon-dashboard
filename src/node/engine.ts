@@ -11,20 +11,20 @@
  * A request handler reads `current()` and never waits on Qoder.
  */
 
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 import { z } from "zod";
-import { decisionsPath, type Dashboard, type DecisionPage, type ResourcePath } from "../contract/dashboard";
 import type { Instant } from "../contract/time";
 import { openBooks, type Books, type RawEvidence } from "../core/books";
+import { refreshInterval } from "../core/cadence";
 import { readTradingConfig, type TradingConfig } from "../core/config";
-import { deriveDashboard } from "../core/features";
 import { detailNeeds, executorThreadIds } from "../core/runs";
 import { isMirrored } from "../core/store";
-import { openMirror, Secret } from "./mirror";
-import { pinnedConfigFile } from "./pin";
+import { pinnedConfigFile } from "../portable/pin";
+import { Published, PublishRefused } from "../portable/publish";
+import { Secret } from "../portable/secret";
+import { openMirror } from "./mirror";
 
 export interface EngineOptions {
   /** The only directory written at run time. */
@@ -47,137 +47,6 @@ export interface EngineOptions {
   readonly log?: (line: string) => void;
 }
 
-interface Resource {
-  readonly body: Uint8Array<ArrayBuffer>;
-  readonly etag: string;
-}
-
-/** Thrown when a secret survives redaction. Names the resource, never the value. */
-export class PublishRefused extends Error {}
-
-const REDACTED_TOKEN = "[redacted]";
-
-function digest(bytes: Uint8Array | string): string {
-  return createHash("sha256").update(bytes).digest("hex").slice(0, 32);
-}
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * The two rules every check in this repo uses: the token anywhere, and the account id where no digit
- * touches it on either side (so an epoch timestamp that happens to contain those digits is not a match).
- */
-export class SecretMatcher {
-  readonly #token: string | null;
-  readonly #accountId: string | null;
-  readonly #account: RegExp | null;
-
-  constructor(secrets: { readonly token: Secret | null; readonly accountId: Secret | null }) {
-    this.#token = secrets.token?.reveal() || null;
-    this.#accountId = secrets.accountId?.reveal() || null;
-    this.#account = this.#accountId === null ? null : new RegExp(`(?<![0-9])${escapeRegExp(this.#accountId)}(?![0-9])`, "g");
-  }
-
-  /** "••" and the last two digits, as the account is labelled. */
-  get mask(): string | null {
-    return this.#accountId === null ? null : `••${this.#accountId.slice(-2)}`;
-  }
-
-  redact(text: string): string {
-    let out = text;
-    if (this.#token !== null) out = out.split(this.#token).join(REDACTED_TOKEN);
-    if (this.#account !== null && this.mask !== null) out = out.replace(this.#account, this.mask);
-    return out;
-  }
-
-  /** Which secrets the text still holds. */
-  found(text: string): readonly ("token" | "account id")[] {
-    const found: ("token" | "account id")[] = [];
-    if (this.#token !== null && text.includes(this.#token)) found.push("token");
-    if (this.#account !== null) {
-      this.#account.lastIndex = 0;
-      if (this.#account.test(text)) found.push("account id");
-      this.#account.lastIndex = 0;
-    }
-    return found;
-  }
-}
-
-function redactTree(value: unknown, matcher: SecretMatcher): unknown {
-  if (typeof value === "string") return matcher.redact(value);
-  if (Array.isArray(value)) return value.map((item) => redactTree(item, matcher));
-  if (typeof value === "object" && value !== null) {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, redactTree(item, matcher)]));
-  }
-  return value;
-}
-
-/**
- * A set of serialised, redacted resources. The constructor is private, so the only way to obtain
- * bytes a server may send is `Published.publish`, which redacts.
- */
-export class Published {
-  readonly #resources: ReadonlyMap<ResourcePath, Resource>;
-  readonly #etag: string;
-  readonly #generatedAt: Instant;
-
-  private constructor(resources: ReadonlyMap<ResourcePath, Resource>, generatedAt: Instant) {
-    this.#resources = resources;
-    this.#generatedAt = generatedAt;
-    this.#etag = `"${digest([...resources].map(([path, resource]) => `${path} ${resource.etag}`).join("\n"))}"`;
-  }
-
-  /**
-   * 1. Walk every string leaf of each resource before serialising (so a number such as an epoch
-   *    timestamp or a dollar figure is never touched and the JSON stays valid).
-   *    - token: replace any occurrence with "[redacted]"
-   *    - account id: replace occurrences that have no digit on either side with "••" + last two
-   *    `UntrustedJson` leaves are strings too, so a decision's `data` is covered.
-   * 2. Set `dashboard.account.label` to "Paper ••<last two>".
-   * 3. Serialise, then scan the bytes with the same two rules. A resource that still matches is
-   *    not published: this throws `PublishRefused` and nothing is returned.
-   */
-  static publish(
-    dashboard: Dashboard,
-    decisionPages: readonly DecisionPage[],
-    secrets: { readonly token: Secret | null; readonly accountId: Secret | null },
-  ): Published {
-    const matcher = new SecretMatcher(secrets);
-    const labelled: Dashboard = { ...dashboard, account: { ...dashboard.account, label: matcher.mask === null ? "Paper" : `Paper ${matcher.mask}` } };
-    const documents: [ResourcePath, unknown][] = [["dashboard.json", labelled], ...decisionPages.map((page): [ResourcePath, unknown] => [decisionsPath(page.date), page])];
-    const encoder = new TextEncoder();
-    const resources = new Map<ResourcePath, Resource>();
-    for (const [path, document] of documents) {
-      const text = JSON.stringify(redactTree(document, matcher));
-      const leaked = matcher.found(text);
-      if (leaked.length > 0) throw new PublishRefused(`refused to publish ${path}: the ${leaked.join(" and ")} survived redaction`);
-      const body = encoder.encode(text);
-      resources.set(path, { body: new Uint8Array(body), etag: `"${digest(body)}"` });
-    }
-    return new Published(resources, dashboard.generatedAt);
-  }
-
-  /** Changes exactly when any resource's bytes change. */
-  get etag(): string {
-    return this.#etag;
-  }
-
-  get generatedAt(): Instant {
-    return this.#generatedAt;
-  }
-
-  paths(): readonly ResourcePath[] {
-    return [...this.#resources.keys()];
-  }
-
-  /** Null for an unknown path. The argument is a plain string because it comes from a URL. */
-  get(path: string): { readonly body: Uint8Array<ArrayBuffer>; readonly etag: string } | null {
-    return this.#resources.get(path as ResourcePath) ?? null;
-  }
-}
-
 export interface Engine {
   /**
    * The latest publication. Synchronous and never throws. Before the first refresh completes it
@@ -192,25 +61,6 @@ export interface Engine {
   refresh(): Promise<Published>;
   /** Refreshes until aborted, at the cadence `refreshInterval` gives. */
   run(signal: AbortSignal): Promise<void>;
-}
-
-const MINUTE = 60_000;
-const ACTIVE_INTERVAL_MS = MINUTE;
-const IDLE_INTERVAL_MS = 15 * MINUTE;
-const ACTIVE_WINDOW_MS = 10 * MINUTE;
-
-/**
- * About every minute while trading is on, every fifteen minutes otherwise. "On" comes from what Qoder
- * reports, not from hard-coded market hours: a session is running, or a schedule ran or is due within
- * ten minutes. An idle wait still wakes a minute before the next scheduled run.
- */
-export function refreshInterval(books: Books, now: Instant): number {
-  if (books.runs.runs.some((run) => run.outcome.kind === "running")) return ACTIVE_INTERVAL_MS;
-  const upcoming = books.runs.schedules.filter((schedule) => schedule.active).flatMap((schedule) => schedule.upcomingRunsAt);
-  if (upcoming.some((at) => Math.abs(at - now) <= ACTIVE_WINDOW_MS)) return ACTIVE_INTERVAL_MS;
-  const next = Math.min(...upcoming.filter((at) => at > now));
-  if (!Number.isFinite(next)) return IDLE_INTERVAL_MS;
-  return Math.min(IDLE_INTERVAL_MS, Math.max(ACTIVE_INTERVAL_MS, next - now - MINUTE));
 }
 
 const EMPTY_EVIDENCE: RawEvidence = {
@@ -253,18 +103,17 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
   if (options.accountId === null) log("dashboard: no paper account id found, so published text is masked structurally only");
   if (options.qoder === null) log("dashboard: no QODER_PAT, serving the cache without syncing");
 
-  const build = (raw: RawEvidence): { published: Published; books: Books } => {
+  const build = async (raw: RawEvidence): Promise<{ published: Published; books: Books }> => {
     const books = openBooks(raw, config, now());
-    const { dashboard, decisionPages } = deriveDashboard(books);
-    return { published: Published.publish(dashboard, decisionPages, secrets), books };
+    return { published: await Published.fromBooks(books, secrets), books };
   };
 
   let state: { published: Published; books: Books };
   try {
-    state = build(await mirror.read());
+    state = await build(await mirror.read());
   } catch (error) {
     log(`dashboard: the cached data could not be published (${error instanceof PublishRefused ? error.message : "unreadable cache"}), starting empty`);
-    state = build(EMPTY_EVIDENCE);
+    state = await build(EMPTY_EVIDENCE);
   }
   let inflight: Promise<Published> | null = null;
 
@@ -272,7 +121,7 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
     inflight ??= (async () => {
       try {
         await mirror.sync();
-        state = build(await mirror.read());
+        state = await build(await mirror.read());
         return state.published;
       } finally {
         inflight = null;

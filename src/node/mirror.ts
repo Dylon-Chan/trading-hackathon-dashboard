@@ -27,37 +27,13 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, open, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { inspect } from "node:util";
 import { z } from "zod";
 import type { SourceStatus } from "../contract/dashboard";
 import type { Instant } from "../contract/time";
 import type { RawEvidence } from "../core/books";
 import type { DetailNeed } from "../core/runs";
 import type { StoreFile } from "../core/store";
-
-/**
- * A value that must not reach a log, an error or the browser. `String(secret)`, template literals,
- * `JSON.stringify` and `util.inspect` all give "[secret]". Only `reveal()` returns the value, and
- * it has two callers: the Authorization header here and the redactor in `engine.ts`.
- */
-export class Secret {
-  readonly #value: string;
-  constructor(value: string) {
-    this.#value = value;
-  }
-  reveal(): string {
-    return this.#value;
-  }
-  toString(): string {
-    return "[secret]";
-  }
-  toJSON(): string {
-    return "[secret]";
-  }
-  [inspect.custom](): string {
-    return "[secret]";
-  }
-}
+import type { Secret } from "../portable/secret";
 
 export const QODER_FORWARD_API = "https://api.qoder.com/api/v1/forward";
 

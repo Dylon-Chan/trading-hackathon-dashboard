@@ -14,7 +14,7 @@
 
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { Published } from "./engine";
+import type { Published } from "../portable/publish";
 
 export const STATIC_DATA_SCRIPT = "data.js";
 

@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 
 const NO_REVEAL = {
   selector: "CallExpression[callee.property.name='reveal']",
-  message: "Secret.reveal() is only for node/mirror.ts and node/engine.ts.",
+  message: "Secret.reveal() is only for the mirror and portable/publish.ts.",
 };
 const NO_CLOCK_READ = [
   {
@@ -43,7 +43,7 @@ export default tseslint.config(
   },
   {
     files: ["src/**/*.ts", "src/**/*.tsx"],
-    ignores: ["src/node/mirror.ts", "src/node/engine.ts", "src/contract/**", "src/core/**"],
+    ignores: ["src/node/mirror.ts", "src/portable/publish.ts", "src/contract/**", "src/core/**"],
     rules: { "no-restricted-syntax": ["error", NO_REVEAL] },
   },
   {
