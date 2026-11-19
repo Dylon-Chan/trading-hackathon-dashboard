@@ -2,7 +2,7 @@
 
 A copy published from `pnpm export` alone shows the data as of the export and never changes. These steps add a server function to the same Qoder Site. The function holds the Qoder token as a Secret, answers the page's requests for `dashboard.json` and the decision pages, and refreshes from Qoder when a request finds the data due. No laptop has to stay on.
 
-This path is verified only as far as the bundled handler against the live Qoder API. `pnpm verify:function` ran `dist/function/live.mjs` in Node on a development machine. Nothing here has run on the Qoder Sites runtime, whose language, handler signature, routing, secrets, database and time limit this repo does not know. Qoder's own Sites agent writes the glue, and the checks at the end of this page are the first test of it.
+This path is verified only as far as the bundled handler against the live Qoder API. `pnpm verify:function` ran `dist/function/live.mjs` in Node on a development machine, over an in-memory store that can wait before each operation to stand in for a database. Nothing here has run on the Qoder Sites runtime, whose language, handler signature, routing, secrets, database and time limit this repo does not know. Qoder's own Sites agent writes the glue, and the checks at the end of this page are the first test of it.
 
 ## Decide who can open the site
 
@@ -85,6 +85,8 @@ Do not edit, rebuild or re-bundle live.mjs. Do not change any file outside the n
    - the function's time limit and the budgetMs you set
    - whether you passed waitUntil
    - the database engine, or that you used memoryStore()
+   - how long one `select value from dashboard_cache where key = ...` takes from inside the function,
+     in milliseconds
 ```
 
 If the route that Qoder's agent reports is not `/api/data/`, export again with that route and ask the agent to publish `dist/site` again:
@@ -97,18 +99,38 @@ If the function lives on another origin, set `DASHBOARD_DATA_BASE` to its full `
 
 ## Publish
 
-Publish the site with the access scope you picked. After a deploy, the first request for `dashboard.json` syncs about 430 GETs from Qoder. On the development machine, a 20-second budget finished that sync in one request of about 5 seconds, and a 3-second budget finished it over three requests in one run and four in another. Until the first sync finishes, the function answers `503` with `{"error":"syncing"}`, and the page shows its embedded snapshot.
+Publish the site with the access scope you picked. After a deploy, the first request for `dashboard.json` syncs about 470 GETs from Qoder and writes about 700 keys to the table. Until the first sync finishes, the function answers `503` with `{"error":"syncing"}`, and the page shows its embedded snapshot. The next section gives how long that takes.
+
+## The database's speed sets the refresh time
+
+Each call to the function stops at `budgetMs` and keeps what it did, so the next call continues. A call can end up to one second and eight store operations past `budgetMs`: the operations still running at the deadline, the sync's status, the publication's writes and the lease's release.
+
+`pnpm verify:function --store-delay-ms <ms>` makes every store operation wait that long first, as a site database would. These are its call times with the default 20-second budget, one run at each delay, on the development machine during market hours on 2026-11-19:
+
+| Delay per store operation | Cold store until the first 200 | Due refresh, same instance | Due refresh, new instance |
+|---|---|---|---|
+| 0 ms | 1 call, 5.1 s | 2.4 s, 9 reads | 2.4 s, 464 reads |
+| 20 ms | 1 call, 8.8 s | 2.6 s, 9 reads | 3.4 s, 464 reads |
+| 100 ms | 2 calls: 503 after 20.5 s, then 200 after 9.0 s | 3.9 s, 9 reads | 7.1 s, 466 reads |
+| 1000 ms | 20 calls of 21 to 27 s | 18.5 s, 9 reads | not in one call: the old document after 22.4 s |
+
+About 2.3 seconds of every due refresh is Qoder listing what changed. The same instance keeps the files that never change in memory, so a due refresh waits on about 15 store operations one after another, about 2.4 seconds plus 15 times the delay. A new instance, which every cold start brings, first reads all of about 460 keys, eight at a time, about 2.4 seconds plus 48 times the delay.
+
+The function keeps a one-minute refresh while a due refresh fits in one call. With the default 20-second budget, a warm instance keeps it up to about 1 second per store operation: at 1000 ms, four due refreshes each finished in one call of 18.5 to 21.6 seconds. Above that, the data falls behind. The first refresh after a cold start fits in one call up to about 370 ms, a limit worked out from the slope above, not measured. Above it, that first refresh takes more than one call, and the refreshes after it take one. A shorter budget lowers both limits. Compare them with the select time that Qoder's agent reports.
 
 ## Check that the data is live
 
-1. Open the site. Next to the day pills, the header chip shows a dot and the age of the data. The frozen copy shows an age in hours. The live copy shows **just now** or **1 min ago**, and the chip's tooltip reads **Live** while the market is open.
+1. Open the site. Next to the day pills, the header chip shows a dot and the age of the data. The frozen copy shows an age in hours. The live copy shows **just now** or **1 min ago**, and the chip's tooltip reads **Live** while the market is open. If the dot is orange-red and the tooltip reads **Unreachable**, the page cannot read the function's route. It shows the snapshot from the export, with that snapshot's age, and tries again every 15 seconds.
 2. During market hours, open `/api/data/dashboard.json` on the site in the browser, then again two minutes later. `generatedAt` differs between the two, and so does the `etag` response header. The function refreshes once a minute at most, and less often between scheduled runs, so a minute apart can show the same document.
+3. In the same document, find `"account":{"label":...`. It must read `Paper ••` and two digits. A bare `Paper` means the `PAPER_ACCOUNT_ID` Secret is missing or empty, so agent text that quotes the account id shows it in full. Create the Secret, then deploy the function again. The page itself does not show this label.
+4. Open `/api/data/dashboard.json` in a private window, signed out of Qoder. If the site's access scope is **Only you** or **Only invited users** and the JSON still loads, the function's route does not follow the site's access scope, and anyone with the URL can read the positions and the decisions. Protect the route, or reconsider the scope. This repo has no evidence either way of whether Qoder Sites applies the site's access scope to a server function.
 
 If a check fails, the response body names the cause:
 
 | Response | Cause |
 |---|---|
-| `503 {"error":"syncing"}` for more than a minute | Each request runs out of budget before the sync finishes. Raise `budgetMs`, but keep it under the function's time limit. A budget under about 2 seconds never finishes, because listing the sessions takes that long and the list starts over on each request. |
+| `503 {"error":"syncing"}` for more than a minute | Each request runs out of budget before the sync finishes. Raise `budgetMs`, but keep it under the function's time limit. A budget under about 2 seconds plus six store operations never finishes, because listing the sessions takes that long and the list starts over on each request. |
+| The chip's tooltip reads **Unreachable** | The page's requests to the function's route fail, or answer something other than the dashboard's JSON, such as the site's HTML. Open the route as in check 2 to see what it answers. |
 | `500 {"error":"publish-refused"}` | The token or the account id survived redaction, so nothing was published. Run `pnpm verify:live` on a laptop to see which document holds it. |
 | `500 {"error":"internal"}` | The store failed. Check the table and the CacheStore glue. |
 | `sources` in `dashboard.json` holds `"error":"unauthorised"` | The `QODER_PAT` Secret is wrong or expired. |
@@ -117,13 +139,14 @@ If a check fails, the response body names the cause:
 
 ## Run without a database
 
-`memoryStore()` keeps everything in the function instance's memory. It needs no table and no glue for the store. Each cold start begins empty, so the first request after one syncs about 430 GETs again and answers later than it would with a table, or answers `503` until the sync finishes. Two instances that run at the same time each sync on their own.
+`memoryStore()` keeps everything in the function instance's memory. It needs no table and no glue for the store. Each cold start begins empty, so the first request after one syncs about 470 GETs again and answers later than it would with a table, or answers `503` until the sync finishes. Two instances that run at the same time each sync on their own.
 
 ## How the hosted copy differs from the laptop server
 
 - The function refreshes only when a request arrives. A site nobody opens does not call Qoder at all.
 - The mirror fetches the event log of a Watchdog run only while that run is the latest of its day. A laptop server that runs all day sees each run while it is the latest. A site that nobody opened during the session does not, so for those runs the equity curve takes its samples from the Watchdog's own files instead of the broker's results, with the file's times. On the development machine, a cold function and a laptop cache that had run all morning gave 13 equity samples for the day against 14. The values matched only because the account did not move that day, so expect the two curves to differ when it does.
 - A refresh holds the `lease:v1/lock` row for `budgetMs` plus 10 seconds. If the runtime stops the function in the middle of a refresh, the next refresh waits until that row expires.
+- The function keeps the Memory Store files and the finished sessions it has read in the instance's memory, under 4 MiB of text after three trading days. A cold start loses them, and the first refresh after it reads every key again.
 
 ## Example glue
 
