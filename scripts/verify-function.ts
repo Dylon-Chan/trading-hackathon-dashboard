@@ -1,7 +1,8 @@
 /**
  * A script a reviewer can rerun. Loads the built `dist/function/live.mjs`, not the sources, gives it the
  * real token and a fresh `memoryStore()`, and calls it the way a host would. It checks that
- *   (a) a cold store answers 200 after a few calls, and no call runs past the budget by more than 5 s.
+ *   (a) a cold store answers 200 after a few calls, and no call runs past the budget by more than the
+ *       stated margin: one second and eight store operations.
  *       After (c), a refresh that comes due publishes a new document in the same instance and in a
  *       second instance over the same store, which starts with nothing in memory.
  *   (b) a warm call sends nothing to Qoder, and a matching If-None-Match gets 304
@@ -30,7 +31,6 @@ import { engineOptionsFromEnv, openEngine } from "../src/node/engine";
 import type * as Live from "../src/portable/live";
 
 const BUNDLE = resolve("dist/function/live.mjs");
-const SLACK_MS = 5_000;
 const MAX_COLD_CALLS = 40;
 const COMPARE_ATTEMPTS = 4;
 const PAST_ANY_CADENCE_MS = 16 * 60_000;
@@ -47,6 +47,7 @@ function numberFlag(name: string, fallback: number, valid: (value: number) => bo
 }
 const budgetMs = numberFlag("--budget-ms", 20_000, (value) => value > 0);
 const storeDelayMs = numberFlag("--store-delay-ms", 0, (value) => value >= 0);
+const SLACK_MS = 1_000 + 8 * storeDelayMs;
 if (!existsSync(BUNDLE)) {
   console.error("verify:function: dist/function/live.mjs is missing. Run pnpm build:function.");
   process.exit(2);

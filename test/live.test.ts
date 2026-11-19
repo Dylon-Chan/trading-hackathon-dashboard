@@ -21,6 +21,22 @@ function handlerOf(api: FakeQoder, store: CacheStore, extra: Partial<LiveHandler
 const get = (path: string, headers: Record<string, string> = {}): Request => new Request(`https://site.example${path}`, { headers });
 const firstSessionPages = (api: FakeQoder): number => api.requests.filter((request) => request.url.pathname.endsWith("/sessions") && !request.url.searchParams.has("after_id")).length;
 
+/** Every operation, the lease's release included, waits `delayMs` first, as a database would. */
+function slowStore(store: CacheStore, delayMs: number): CacheStore {
+  const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, delayMs));
+  return {
+    read: async (key) => (await pause(), store.read(key)),
+    write: async (key, value) => (await pause(), store.write(key, value)),
+    remove: async (key) => (await pause(), store.remove(key)),
+    list: async (prefix) => (await pause(), store.list(prefix)),
+    lease: async (name, ttlMs) => {
+      await pause();
+      const lease = await store.lease(name, ttlMs);
+      return lease === null ? null : { release: async () => (await pause(), lease.release()) };
+    },
+  };
+}
+
 async function bytesOf(response: Response): Promise<string> {
   return `${JSON.stringify([...response.headers])}\n${await response.text()}`;
 }
@@ -41,6 +57,21 @@ describe("live handler", () => {
     const dashboard = calls.at(-1)?.body as Dashboard;
     for (const id of Object.keys(FEATURES) as FeatureId[]) expect([id, dashboard.features[id].state]).toEqual([id, "data"]);
     expect(dashboard.account.label).toBe("Paper ••34");
+  });
+
+  it("ends each call over a slow store within the budget and a few store operations, and converges", { timeout: 30_000 }, async () => {
+    const delayMs = 5;
+    const budgetMs = 200;
+    const handler = handlerOf(fakeQoder(mutableWorld()), slowStore(memoryStore(), delayMs), { budgetMs });
+    const calls: { status: number; ms: number }[] = [];
+    while (calls.at(-1)?.status !== 200 && calls.length < 100) {
+      const started = Date.now();
+      const response = await handler(get("/dashboard.json"));
+      calls.push({ status: response.status, ms: Date.now() - started });
+    }
+    expect(calls.at(-1)?.status).toBe(200);
+    expect(calls.length).toBeGreaterThan(1);
+    expect(Math.max(...calls.map((call) => call.ms))).toBeLessThan(budgetMs + 8 * delayMs + 100);
   });
 
   it("lets one of two instances over one store sync while the other answers 503, then serves both from the store", async () => {

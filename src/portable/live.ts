@@ -33,7 +33,7 @@ export interface LiveHandlerOptions {
   /** The paper account id to mask in published text. Null leaves it unmasked in agent text, and the account label reads "Paper". */
   readonly accountId: string | null;
   readonly store: CacheStore;
-  /** Wall-clock budget for one invocation's sync. Keep it a few seconds under the host's time limit. Default 20 000. */
+  /** Wall-clock budget for one invocation, store time included. Keep it a few seconds under the host's time limit. Default 20 000. */
   readonly budgetMs?: number;
   /** The `access-control-allow-origin` to send. Null, the default, sends none: the page and the data share an origin. */
   readonly allowOrigin?: string | null;
@@ -45,7 +45,7 @@ export interface LiveHandlerOptions {
 }
 
 const DEFAULT_BUDGET_MS = 20_000;
-/** Time for reading the store, deriving and writing the publication after the sync's budget. */
+/** How long the writer lease outlives the budget, for the store operations still in flight at the deadline. */
 const LEASE_MARGIN_MS = 10_000;
 /** How long a failed refresh waits before the next request tries again. */
 const RETRY_AFTER_FAILURE_MS = 60_000;
@@ -109,35 +109,46 @@ export function createLiveHandler(options: LiveHandlerOptions): (request: Reques
     }
   }
 
-  async function savePublication(published: Published, dueAt: number, previous: Manifest | null): Promise<void> {
+  /** Old bodies are removed only while there is time. A later publication removes what this one left. */
+  async function savePublication(published: Published, dueAt: number, previous: Manifest | null, deadline: number): Promise<void> {
     const resources: Record<string, string> = {};
     const held = new Set(await store.list(BODIES));
     const decoder = new TextDecoder();
+    const writes: Promise<void>[] = [];
     for (const path of published.paths()) {
       const resource = published.get(path);
       if (resource === null) continue;
       resources[path] = resource.etag;
-      if (!held.has(bodyKey(resource.etag))) await store.write(bodyKey(resource.etag), decoder.decode(resource.body));
+      if (!held.has(bodyKey(resource.etag))) writes.push(store.write(bodyKey(resource.etag), decoder.decode(resource.body)));
     }
+    await Promise.all(writes);
     await store.write(MANIFEST, JSON.stringify({ dueAt, resources } satisfies Manifest));
+    if (Date.now() >= deadline) return;
     const keep = new Set([...Object.values(resources), ...Object.values(previous?.resources ?? {})].map(bodyKey));
-    for (const key of held) if (!keep.has(key)) await store.remove(key).catch(() => undefined);
+    await Promise.all([...held].filter((key) => !keep.has(key)).map((key) => store.remove(key).catch(() => undefined)));
   }
 
-  /** One refresh under the writer lease. Checks freshness again once it holds the lease, so a request that queued behind another refresh does not repeat it. */
-  async function refresh(): Promise<Refresh> {
+  /**
+   * One refresh under the writer lease. Checks freshness again once it holds the lease, so a request that
+   * queued behind another refresh does not repeat it. The sync and the read stop at `deadline` and keep
+   * what they did, the sync in the store and the read in the mirror, so the next request continues.
+   * A read that finished in time is always published.
+   */
+  async function refresh(deadline: number): Promise<Refresh> {
     const writer = await mirror.writer(budgetMs + LEASE_MARGIN_MS);
     if (writer === null) return { kind: "busy" };
     let previous: Manifest | null = null;
     try {
       previous = await readManifest();
       if (previous !== null && previous.dueAt > now()) return { kind: "already-fresh", manifest: previous };
-      const { complete } = await writer.sync(budgetMs);
+      const { complete } = await writer.sync(deadline - Date.now());
       if (!complete) return { kind: "out-of-time" };
+      const evidence = await mirror.read(deadline - Date.now());
+      if (evidence === null) return { kind: "out-of-time" };
       const at = now();
-      const books = openBooks(await mirror.read(), config, at);
+      const books = openBooks(evidence, config, at);
       const published = await Published.fromBooks(books, secrets);
-      await savePublication(published, at + refreshInterval(books, at), previous);
+      await savePublication(published, at + refreshInterval(books, at), previous, deadline);
       return { kind: "published", published };
     } catch (error) {
       if (previous !== null) await store.write(MANIFEST, JSON.stringify({ ...previous, dueAt: now() + RETRY_AFTER_FAILURE_MS } satisfies Manifest)).catch(() => undefined);
@@ -148,8 +159,8 @@ export function createLiveHandler(options: LiveHandlerOptions): (request: Reques
   }
 
   let inflight: Promise<Refresh> | null = null;
-  const refreshOnce = (): Promise<Refresh> => {
-    inflight ??= refresh()
+  const refreshOnce = (deadline: number): Promise<Refresh> => {
+    inflight ??= refresh(deadline)
       .catch((): Refresh => ({ kind: "failed", failure: "internal" }))
       .finally(() => {
         inflight = null;
@@ -181,6 +192,7 @@ export function createLiveHandler(options: LiveHandlerOptions): (request: Reques
   };
 
   return async (request) => {
+    const deadline = Date.now() + budgetMs;
     try {
       if (request.method !== "GET") return json("method-not-allowed");
       const path = RESOURCE.exec(new URL(request.url).pathname)?.[1];
@@ -188,10 +200,10 @@ export function createLiveHandler(options: LiveHandlerOptions): (request: Reques
       const last = await readManifest();
       if (last !== null && last.dueAt > now()) return await fromManifest(request, last, path);
       if (last !== null && options.waitUntil !== undefined) {
-        options.waitUntil(refreshOnce());
+        options.waitUntil(refreshOnce(deadline));
         return await fromManifest(request, last, path);
       }
-      const outcome = await refreshOnce();
+      const outcome = await refreshOnce(deadline);
       switch (outcome.kind) {
         case "published":
           return await fromPublished(request, outcome.published, path);
