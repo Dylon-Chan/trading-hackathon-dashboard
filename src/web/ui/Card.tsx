@@ -1,3 +1,4 @@
+import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SourceStatus } from "../../contract/dashboard";
 import type { Span } from "../pages";
@@ -11,6 +12,10 @@ const SOURCE_NAMES: Readonly<Record<SourceStatus["source"], string>> = {
 
 export interface CardProps {
   readonly title?: string;
+  /** Names a card that has no visible title, such as the strip. */
+  readonly label?: string;
+  /** The page's lead card: the second elevation and a faint gradient. */
+  readonly hero?: boolean;
   readonly span?: Span;
   readonly rows?: 2 | undefined;
   /** Makes the whole card a link and turns on the 2px hover lift. Cards with controls inside must not set it. */
@@ -22,10 +27,10 @@ export interface CardProps {
   readonly children?: ReactNode;
 }
 
-export function Card({ title, span = 12, rows, to, aside, empty, error = null, loading = false, children }: CardProps): ReactNode {
+export function Card({ title, label, hero = false, span = 12, rows, to, aside, empty, error = null, loading = false, children }: CardProps): ReactNode {
   const failed = error !== null;
   return (
-    <section className={cx(styles["card"], to !== undefined && styles["linked"], styles[`s${span}`], rows === 2 && styles["r2"])}>
+    <section className={cx(styles["card"], hero && styles["hero"], to !== undefined && styles["linked"], styles[`s${span}`], rows === 2 && styles["r2"])} aria-label={title === undefined ? label : undefined}>
       {to === undefined ? null : <a className={styles["stretch"]} href={to} aria-label={title} />}
       {title === undefined && aside === undefined ? null : (
         <header className={styles["head"]}>
@@ -47,7 +52,10 @@ export function Card({ title, span = 12, rows, to, aside, empty, error = null, l
             <span />
           </div>
         ) : empty !== undefined && !failed ? (
-          <p className={styles["empty"]}>{empty}</p>
+          <div className={styles["empty"]}>
+            <Inbox size={40} strokeWidth={1.5} aria-hidden="true" />
+            <p>{empty}</p>
+          </div>
         ) : (
           children
         )}

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useDashboard } from "./data";
 import { PAGES, type PageId } from "./pages";
-import { loadingCard, renderPanel } from "./panels";
+import { loadingCard, renderPlacement } from "./panels";
 import { Bento, Card, Shell } from "./ui";
 
 export function Page(props: { readonly id: PageId }): ReactNode {
@@ -16,7 +16,7 @@ export function Page(props: { readonly id: PageId }): ReactNode {
   }
   return (
     <Shell page={props.id}>
-      <Bento>{page.panels.map((placement) => renderPanel(placement, doc, page.size))}</Bento>
+      <Bento>{page.panels.map((placement) => renderPlacement(placement, doc, page.size))}</Bento>
     </Shell>
   );
 }

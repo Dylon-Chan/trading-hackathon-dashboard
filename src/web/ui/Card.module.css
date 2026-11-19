@@ -15,6 +15,11 @@
     box-shadow var(--m-fast) var(--ease-out);
 }
 
+.hero {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--surface), white 3%), var(--surface));
+  box-shadow: var(--elev-2);
+}
+
 @media (hover: hover) {
   .linked:hover {
     transform: translateY(-2px);
@@ -64,9 +69,12 @@
 }
 
 .empty {
-  display: grid;
+  display: flex;
   flex: 1;
-  place-items: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
   min-height: 96px;
   color: var(--muted);
   text-align: center;

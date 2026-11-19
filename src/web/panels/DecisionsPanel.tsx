@@ -1,76 +1,13 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { FEATURES, filterDecisions } from "../../contract/dashboard";
-import { AGENT_ROLES, type Action, type AgentRole, type Decision } from "../../contract/vocabulary";
-import { assertNever } from "../../contract/assert";
+import { AGENT_ROLES, type Action, type AgentRole } from "../../contract/vocabulary";
 import { useDecisionFilter, useDecisionPage } from "../data";
 import { formatNumber } from "../format";
 import { AGENT_LABELS, symbolOf } from "../labels";
 import type { PanelComponent } from "../panels";
 import { Card, Clock, DataTable, PillTabs, Select, Switch, Untrusted, UntrustedBlock } from "../ui";
+import { ACTION_LABELS, ActionPill, TAB_ACTIONS, collapseSkips } from "./decisionRows";
 import styles from "./Panels.module.css";
-
-const ACTION_LABELS: Readonly<Record<Action, string>> = {
-  SCOUT: "Scout",
-  PROPOSE: "Propose",
-  SKIP: "Skip",
-  APPROVE: "Approve",
-  REJECT: "Reject",
-  ENTER: "Enter",
-  EXIT: "Exit",
-  CANCEL: "Cancel",
-  HALT: "Halt",
-  KILL_SWITCH: "Kill switch",
-  NOTE: "Note",
-};
-
-/** The tabs. `CANCEL` and `KILL_SWITCH` are rare enough to find under All. */
-const TAB_ACTIONS: readonly Action[] = ["PROPOSE", "APPROVE", "REJECT", "ENTER", "EXIT", "HALT", "SKIP", "NOTE", "SCOUT"];
-
-type DisplayRow =
-  | { readonly kind: "decision"; readonly id: string; readonly row: Decision }
-  | { readonly kind: "skips"; readonly id: string; readonly rows: readonly Decision[] };
-
-export function collapseSkips(rows: readonly Decision[]): readonly DisplayRow[] {
-  const display: DisplayRow[] = [];
-  const groups = new Map<string, Decision[]>();
-  for (const row of rows) {
-    if (row.action !== "SKIP") {
-      display.push({ kind: "decision", id: row.id, row });
-      continue;
-    }
-    const key = `${row.cycleId ?? "no-cycle"}|${row.reason.untrusted}`;
-    const held = groups.get(key);
-    if (held !== undefined) {
-      held.push(row);
-      continue;
-    }
-    const members = [row];
-    groups.set(key, members);
-    display.push({ kind: "skips", id: `skips:${key}`, rows: members });
-  }
-  return display;
-}
-
-function ActionPill({ action }: { readonly action: Action }): ReactNode {
-  switch (action) {
-    case "ENTER":
-    case "EXIT":
-      return <span className={`${styles["pill"] ?? ""} ${styles["pillTrade"] ?? ""}`}>{ACTION_LABELS[action]}</span>;
-    case "HALT":
-    case "KILL_SWITCH":
-      return <span className={`${styles["pill"] ?? ""} ${styles["pillHalt"] ?? ""}`}>{ACTION_LABELS[action]}</span>;
-    case "SCOUT":
-    case "PROPOSE":
-    case "SKIP":
-    case "APPROVE":
-    case "REJECT":
-    case "CANCEL":
-    case "NOTE":
-      return <span className={styles["pill"]}>{ACTION_LABELS[action]}</span>;
-    default:
-      return assertNever(action);
-  }
-}
 
 export const DecisionsPanel: PanelComponent<"decisions"> = ({ view, doc, span, rows: spanRows, error }) => {
   const [filter, setFilter] = useDecisionFilter();

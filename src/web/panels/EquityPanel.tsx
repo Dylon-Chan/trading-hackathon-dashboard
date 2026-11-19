@@ -2,18 +2,25 @@ import { useState } from "react";
 import { FEATURES } from "../../contract/dashboard";
 import { EquityChart } from "../charts/EquityChart";
 import { ChartTable } from "../charts/Tooltip";
-import { useSelectedDate } from "../data";
+import { useNow, useSelectedDate } from "../data";
 import { formatDay, formatNumber } from "../format";
 import type { PanelComponent } from "../panels";
+import { marketIsOpen } from "../session";
 import { Card, DataTable, PillTabs, Signed } from "../ui";
 
 type Scope = "all" | "day";
 
+/** The reader's choice, kept for the visit: leaving the page and coming back does not undo it. */
+let chosen: Scope | null = null;
+
 export const EquityPanel: PanelComponent<"equity"> = ({ view, doc, span, rows, error }) => {
   const [selected] = useSelectedDate();
-  const [scope, setScope] = useState<Scope>("all");
+  const open = marketIsOpen(useNow(15), doc.calendar);
+  const [scope, setScope] = useState<Scope | null>(chosen);
   const picked = selected !== null && view.days.some((day) => day.date === selected) ? selected : null;
-  const mode: Scope = scope === "day" && picked !== null ? "day" : "all";
+  const liveDay = open && picked !== null && picked === doc.focus && (view.days.find((day) => day.date === picked)?.samples.length ?? 0) > 0;
+  const wanted: Scope = scope ?? (liveDay ? "day" : "all");
+  const mode: Scope = wanted === "day" && picked !== null ? "day" : "all";
   return (
     <Card
       title={FEATURES.equity.title}
@@ -24,7 +31,10 @@ export const EquityPanel: PanelComponent<"equity"> = ({ view, doc, span, rows, e
         <PillTabs<Scope>
           label="Range"
           value={mode}
-          onChange={setScope}
+          onChange={(next) => {
+            chosen = next;
+            setScope(next);
+          }}
           options={[
             { value: "all", label: "All" },
             { value: "day", label: picked === null ? "Day" : formatDay(picked), mono: picked !== null, disabled: picked === null },

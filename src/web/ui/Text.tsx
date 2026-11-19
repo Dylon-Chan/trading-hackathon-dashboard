@@ -4,6 +4,7 @@ import type { UntrustedJson, UntrustedText } from "../../contract/vocabulary";
 import { useNow } from "../data";
 import { ageParts, formatClock, formatDay, formatSigned, type SignedFormat } from "../format";
 import { cx } from "./cx";
+import { Num, type Flash } from "./Motion";
 import styles from "./Text.module.css";
 
 /** The only component that unwraps `UntrustedText`. Emits a text node. Never a link, never HTML. */
@@ -29,6 +30,16 @@ export function Signed({ value, format }: { readonly value: number | null; reado
   if (value === null) return <span className={cx("num", styles["none"])}>{"—"}</span>;
   const { text, direction } = formatSigned(value, format);
   return <span className={cx("num", direction === 1 && styles["gain"], direction === -1 && styles["loss"])}>{text}</span>;
+}
+
+/** A signed figure that counts to its value. Its colour follows the sign it ends on. */
+export function SignedNum({ value, format, flash }: { readonly value: number; readonly format: SignedFormat; readonly flash?: Flash | undefined }): ReactNode {
+  const { direction } = formatSigned(value, format);
+  return (
+    <span className={cx(direction === 1 && styles["gain"], direction === -1 && styles["loss"])}>
+      <Num value={value} format={(latest) => formatSigned(latest, format).text} flash={flash} />
+    </span>
+  );
 }
 
 export function Stat({ label, children, size = "stat" }: { readonly label: string; readonly children: ReactNode; readonly size?: "stat" | "hero" }): ReactNode {

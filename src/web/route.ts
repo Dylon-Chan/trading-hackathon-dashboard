@@ -100,3 +100,8 @@ export function hrefFor(path: string, route: Route): string {
   const date = route.params.get("date");
   return `#${path}${date === null ? "" : `?date=${date}`}`;
 }
+
+/** A link to a page that shows one named day, whatever the route says now. */
+export function hrefForDate(path: string, date: string): string {
+  return `#${path}?date=${date}`;
+}

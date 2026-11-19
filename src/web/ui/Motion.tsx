@@ -49,7 +49,7 @@ export type Flash = "signed" | "neutral";
  * formatter would write. The box keeps the widest text it has shown, so a neighbour never moves.
  * `flash` marks a change a poll delivered with a 2px underline: gain or loss colour by direction for `signed`, ink for `neutral`.
  */
-export function Num({ value, format, flash, className }: { readonly value: number; readonly format: (value: number) => string; readonly flash?: Flash; readonly className?: string }): ReactNode {
+export function Num({ value, format, flash, className }: { readonly value: number; readonly format: (value: number) => string; readonly flash?: Flash | undefined; readonly className?: string }): ReactNode {
   const target = format(value);
   const live = useLive(value, target);
   const tweened = useTweened(value);

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FEATURES, type Dashboard, type FeatureId, type FeatureViews, type Panel, type SourceStatus } from "../contract/dashboard";
 import { assertNever } from "../contract/assert";
-import type { PanelSize, Placement, Span } from "./pages";
+import type { FeaturePlacement, PanelSize, Placement, Span, WidgetId, WidgetPlacement } from "./pages";
 import { CreditsPanel } from "./panels/CreditsPanel";
 import { DecisionsPanel } from "./panels/DecisionsPanel";
 import { EquityPanel } from "./panels/EquityPanel";
@@ -9,10 +9,13 @@ import { FunnelPanel } from "./panels/FunnelPanel";
 import { LatencyPanel } from "./panels/LatencyPanel";
 import { LegsPanel } from "./panels/LegsPanel";
 import { LimitsPanel } from "./panels/LimitsPanel";
+import { LatestPanel } from "./panels/LatestPanel";
 import { LivePanel } from "./panels/LivePanel";
 import { MetricsPanel } from "./panels/MetricsPanel";
+import { NowPanel } from "./panels/NowPanel";
 import { PipelinePanel } from "./panels/PipelinePanel";
 import { RiskPanel } from "./panels/RiskPanel";
+import { RunsPanel } from "./panels/RunsPanel";
 import { TradesPanel } from "./panels/TradesPanel";
 import { Card } from "./ui";
 
@@ -55,7 +58,7 @@ const EMPTY_LINES: Readonly<Record<FeatureId, string>> = {
   credits: "No runs yet",
 };
 
-export function renderPanel<Id extends FeatureId>(placement: Placement & { readonly feature: Id }, doc: Dashboard, size: PanelSize): ReactNode {
+export function renderPanel<Id extends FeatureId>(placement: FeaturePlacement & { readonly feature: Id }, doc: Dashboard, size: PanelSize): ReactNode {
   const { feature: id, span, rows } = placement;
   const panel: Panel<FeatureViews[Id]> = doc.features[id];
   const Component: PanelComponent<Id> = PANELS[id];
@@ -75,6 +78,31 @@ export function renderPanel<Id extends FeatureId>(placement: Placement & { reado
   }
 }
 
+export function renderWidget(placement: WidgetPlacement, doc: Dashboard): ReactNode {
+  const { widget, span } = placement;
+  switch (widget) {
+    case "now":
+      return <NowPanel key={widget} doc={doc} span={span} />;
+    case "latest":
+      return <LatestPanel key={widget} doc={doc} span={span} />;
+    case "runs":
+      return <RunsPanel key={widget} doc={doc} span={span} />;
+    default:
+      return assertNever(widget);
+  }
+}
+
+export function renderPlacement(placement: Placement, doc: Dashboard, size: PanelSize): ReactNode {
+  return "widget" in placement ? renderWidget(placement, doc) : renderPanel(placement, doc, size);
+}
+
+/** The strip has no title: it is the page's own lead, not a card about a feature. */
+const WIDGET_TITLES: Readonly<Record<WidgetId, string | undefined>> = { now: undefined, latest: "Latest decisions", runs: "Runs today" };
+
 export function loadingCard(placement: Placement): ReactNode {
+  if ("widget" in placement) {
+    const title = WIDGET_TITLES[placement.widget];
+    return <Card key={placement.widget} {...(title === undefined ? { label: "Now" } : { title })} span={placement.span} loading />;
+  }
   return <Card key={placement.feature} title={FEATURES[placement.feature].title} span={placement.span} rows={placement.rows} loading />;
 }

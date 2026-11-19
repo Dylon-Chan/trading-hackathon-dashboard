@@ -110,11 +110,34 @@ button.item {
   }
 }
 
+.sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* The bar's height never changes, so the page below it does not move when it sticks. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ground-glass);
+  box-shadow: 0 1px 0 transparent;
+  backdrop-filter: blur(12px) saturate(1.2);
+  transition: box-shadow var(--m-base) var(--ease-out);
+}
+
+.bar[data-stuck='true'] {
+  box-shadow: 0 1px 0 var(--line);
+}
+
 .main {
   max-width: var(--col-max);
   margin: 0 auto;
-  padding: var(--gutter) var(--gutter) var(--gutter) calc(var(--rail-inset) + var(--rail-w) + var(--gutter));
-  view-transition-name: page;
+  padding: var(--s-2) var(--gutter) var(--gutter) calc(var(--rail-inset) + var(--rail-w) + var(--gutter));
 }
 
 .header {
@@ -123,7 +146,20 @@ button.item {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4) var(--s-5);
-  margin-bottom: var(--s-5);
+  max-width: var(--col-max);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--gutter) var(--s-4) calc(var(--rail-inset) + var(--rail-w) + var(--gutter));
+}
+
+/* The stuck title is a scale of the large one, so its size changes without a layout change. 22 / 32. */
+.titleBox {
+  transform-origin: left center;
+  transition: transform var(--m-base) var(--ease-out);
+}
+
+.bar[data-stuck='true'] .titleBox {
+  transform: scale(0.6875);
 }
 
 .title {
@@ -201,14 +237,18 @@ button.item {
   }
 
   .main {
-    padding: var(--gutter) var(--gutter) calc(var(--rail-w) + var(--s-3) + var(--gutter));
+    padding: var(--s-2) var(--gutter) calc(var(--rail-w) + var(--s-3) + var(--gutter));
+  }
+
+  .header {
+    padding: var(--s-3) var(--gutter);
   }
 
   .controls {
     display: contents;
   }
 
-  .title {
+  .titleBox {
     order: 1;
   }
 

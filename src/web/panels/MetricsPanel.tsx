@@ -10,12 +10,9 @@ export const MetricsPanel: PanelComponent<"metrics"> = ({ view, span, rows, erro
   const { trades, sharpe } = view;
   return (
     <Card title={FEATURES.metrics.title} span={span} rows={rows} error={error} to={hrefFor("/trades", route)}>
-      <div className={styles["hero"]}>
-        <Stat label="Cumulative return" size="hero">
-          <Signed value={view.cumulativeReturn} format="percent" />
-        </Stat>
-        <Stat label="Equity">{view.latestEquity === null ? "—" : `$${formatNumber(view.latestEquity.equity)}`}</Stat>
-      </div>
+      <Stat label="Cumulative return" size="hero">
+        <Signed value={view.cumulativeReturn} format="percent" />
+      </Stat>
       <div className={styles["grid2"]}>
         <div className={styles["cell"]}>
           <Stat label="Max drawdown">

@@ -1,5 +1,5 @@
 import { LayoutGrid, List, Moon, ShieldCheck, Sun, SunMoon, TrendingUp, Workflow, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { SessionDate } from "../../contract/time";
 import { useDashboard, useNow, useSelectedDate } from "../data";
 import { formatDay } from "../format";
@@ -73,10 +73,30 @@ function DayPills(): ReactNode {
   );
 }
 
+/** True once the page has scrolled off its top. A sentinel at the top says so, so nothing reads the scroll position. */
+function useStuck(): readonly [boolean, RefObject<HTMLDivElement | null>] {
+  const [stuck, setStuck] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = sentinel.current;
+    if (node === null) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      setStuck(entry !== undefined && !entry.isIntersecting);
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  return [stuck, sentinel];
+}
+
 export function Shell({ page, children }: { readonly page: PageId; readonly children: ReactNode }): ReactNode {
   const route = useRoute();
+  const [stuck, sentinel] = useStuck();
   return (
     <>
+      <div className={styles["sentinel"]} ref={sentinel} aria-hidden="true" />
       <a className={styles["skip"]} href="#content" onClick={(event) => { event.preventDefault(); document.getElementById("content")?.focus(); }}>
         Skip to content
       </a>
@@ -97,14 +117,18 @@ export function Shell({ page, children }: { readonly page: PageId; readonly chil
         </div>
         <ThemeControl />
       </nav>
-      <main className={styles["main"]} id="content" tabIndex={-1}>
-        <header className={styles["header"]}>
-          <h1 className={styles["title"]}>{PAGES[page].title}</h1>
+      <header className={styles["bar"]} data-stuck={stuck}>
+        <div className={styles["header"]}>
+          <div className={styles["titleBox"]}>
+            <h1 className={styles["title"]}>{PAGES[page].title}</h1>
+          </div>
           <div className={styles["controls"]}>
             <DayPills />
             <DataChip />
           </div>
-        </header>
+        </div>
+      </header>
+      <main className={styles["main"]} id="content" tabIndex={-1}>
         {children}
       </main>
     </>

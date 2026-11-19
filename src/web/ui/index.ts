@@ -6,6 +6,6 @@ export { Select, type SelectOption } from "./Select";
 export { Shell } from "./Shell";
 export { Enter, Indicator, MotionRoot, Num, Ordered, Presence, type Flash } from "./Motion";
 export { Button, Meter, SegmentBar, StatusLamp, Switch, meterTone, type LampTone } from "./Status";
-export { Age, Clock, Signed, Stat, Untrusted, UntrustedBlock } from "./Text";
+export { Age, Clock, Signed, SignedNum, Stat, Untrusted, UntrustedBlock } from "./Text";
 export { HeartbeatDot } from "../charts/HeartbeatDot";
 export { RingGauge, formatLimitValue, limitLabel } from "../charts/RingGauge";
