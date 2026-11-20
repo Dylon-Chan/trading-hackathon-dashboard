@@ -1,6 +1,9 @@
 /**
- * A `file://` page cannot fetch, so an export carries the data as `window.__DASHBOARD__` and `window.__DECISIONS__`,
- * and those are read before any fetch. `?sample` is behind `import.meta.env.DEV`, so a production bundle holds no fixture.
+ * An export carries the data as `window.__DASHBOARD__` and `window.__DECISIONS__`. A `file://` page cannot
+ * fetch, so there the embedded copy is all it shows. Over http the embedded copy is only the first paint:
+ * the page still polls its data base, so a host whose data changes shows the change without a reload.
+ * The data base is `data/` beside the page, or `window.__DATA_BASE__` when the export set one.
+ * `?sample` is behind `import.meta.env.DEV`, so a production bundle holds no fixture.
  */
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
@@ -15,6 +18,7 @@ declare global {
   interface Window {
     __DASHBOARD__?: Dashboard;
     __DECISIONS__?: Readonly<Record<string, DecisionPage>>;
+    __DATA_BASE__?: string;
   }
 }
 
@@ -25,6 +29,14 @@ export interface Loaded<T> {
 }
 
 const POLL_MILLISECONDS = 15_000;
+
+function canFetch(): boolean {
+  return location.protocol !== "file:";
+}
+
+function dataUrl(path: string): URL {
+  return new URL(path, new URL(window.__DATA_BASE__ ?? "data/", document.baseURI));
+}
 const NOT_LOADED: Loaded<never> = { data: null, checkedAt: null, unreachable: false };
 
 interface Store<T> {
@@ -111,7 +123,7 @@ function isDecisionPage(value: unknown): value is DecisionPage {
 
 async function pollDashboard(): Promise<void> {
   try {
-    const response = await fetch(new URL("data/dashboard.json", document.baseURI), { cache: "no-cache" });
+    const response = await fetch(dataUrl("dashboard.json"), { cache: "no-cache" });
     if (!response.ok) throw new Error(`dashboard.json answered ${response.status}`);
     const tag = response.headers.get("etag");
     const held = dashboardStore.get();
@@ -139,7 +151,7 @@ function startDashboard(): () => void {
   const embedded = window.__DASHBOARD__;
   if (embedded !== undefined) {
     dashboardStore.set({ data: embedded, checkedAt: browserNow(), unreachable: false });
-    return () => undefined;
+    if (!canFetch()) return () => undefined;
   }
   void pollDashboard();
   const timer = window.setInterval(() => {
@@ -176,19 +188,23 @@ async function loadPage(date: SessionDate, version: Instant | null): Promise<voi
     pageStore.set({ ...pageStore.get(), [date]: { ...loaded, version } });
   };
   try {
-    const embedded = window.__DECISIONS__?.[date] ?? samplePages.get(date);
-    if (embedded !== undefined) {
-      put({ data: embedded, checkedAt: browserNow(), unreachable: false });
+    const sample = samplePages.get(date);
+    const embedded = window.__DECISIONS__?.[date];
+    const offline = sample ?? (canFetch() ? undefined : embedded);
+    if (offline !== undefined) {
+      put({ data: offline, checkedAt: browserNow(), unreachable: false });
       return;
     }
     if (requestedSample() !== null) return;
-    const response = await fetch(new URL(`data/${decisionsPath(date)}`, document.baseURI), { cache: "no-cache" });
+    if (embedded !== undefined && held?.data == null) put({ data: embedded, checkedAt: browserNow(), unreachable: false });
+    const response = await fetch(dataUrl(decisionsPath(date)), { cache: "no-cache" });
     if (!response.ok) throw new Error(`${decisionsPath(date)} answered ${response.status}`);
     const body: unknown = await response.json();
     if (!isDecisionPage(body)) throw new Error("not a decision page");
     put({ data: body, checkedAt: browserNow(), unreachable: false });
   } catch {
-    put({ data: held?.data ?? null, checkedAt: held?.checkedAt ?? null, unreachable: true });
+    const kept = pageStore.get()[date];
+    put({ data: kept?.data ?? null, checkedAt: kept?.checkedAt ?? null, unreachable: true });
   } finally {
     inFlight.delete(key);
   }

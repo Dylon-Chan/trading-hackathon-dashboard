@@ -8,9 +8,11 @@ import type { Instant } from "../src/contract/time";
 import { openBooks, type RawEvidence } from "../src/core/books";
 import { deriveDashboard } from "../src/core/features";
 import { createApp } from "../src/node/app";
-import { engineOptionsFromEnv, openEngine, Published, PublishRefused, refreshInterval } from "../src/node/engine";
-import { Secret } from "../src/node/mirror";
-import { writeSite } from "../src/node/site";
+import { refreshInterval } from "../src/core/cadence";
+import { engineOptionsFromEnv, openEngine } from "../src/node/engine";
+import { dataBaseOf, writeSite } from "../src/node/site";
+import { Published, PublishRefused } from "../src/portable/publish";
+import { Secret } from "../src/portable/secret";
 import { fakeQoder, worldFrom, type World } from "./helpers/fake-qoder";
 import { at, fixtureEvidence, pinnedConfig } from "./helpers/fixtures";
 
@@ -52,9 +54,9 @@ function text(published: Published, path: string): string {
   return new TextDecoder().decode(resource.body);
 }
 
-describe("publish", () => {
+describe("publish", async () => {
   const { dashboard, decisionPages } = deriveDashboard(openBooks(leakyEvidence(), config, evening));
-  const published = Published.publish(dashboard, decisionPages, secrets);
+  const published = await Published.publish(dashboard, decisionPages, secrets);
 
   it("masks the account id and removes the token in agent text, and leaves numbers and longer digit runs alone", () => {
     const page = text(published, "decisions/2026-11-18.json");
@@ -66,28 +68,25 @@ describe("publish", () => {
     expect(JSON.parse(text(published, "dashboard.json"))).toMatchObject({ account: { label: "Paper ••34", startEquity: 100000 } });
   });
 
-  it("publishes the dashboard and one page per session, each with its own etag", () => {
+  it("publishes the dashboard and one page per session, each with its own etag", async () => {
     expect(published.paths()).toEqual(["dashboard.json", "decisions/2026-11-17.json", "decisions/2026-11-18.json"]);
     expect(published.get("dashboard.json")?.etag).toMatch(/^"[0-9a-f]{32}"$/);
     expect(published.get("../secret")).toBeNull();
-    const again = Published.publish(dashboard, decisionPages, secrets);
-    expect(again.etag).toBe(published.etag);
+    const again = await Published.publish(dashboard, decisionPages, secrets);
+    for (const path of published.paths()) expect(again.get(path)?.etag).toBe(published.get(path)?.etag);
   });
 
-  it("refuses to publish when a secret survives redaction, and names no value", () => {
+  it("refuses to publish when a secret survives redaction, and names no value", async () => {
     const numeric: Dashboard = { ...dashboard, account: { ...dashboard.account, startEquity: Number(ACCOUNT) } };
-    expect(() => Published.publish(numeric, [], secrets)).toThrow(PublishRefused);
+    await expect(Published.publish(numeric, [], secrets)).rejects.toThrow(PublishRefused);
     const keyed = { ...dashboard, [TOKEN]: true } as Dashboard;
-    expect(() => Published.publish(keyed, [], secrets)).toThrow(/dashboard\.json: the token survived/);
-    try {
-      Published.publish(numeric, [], secrets);
-    } catch (error) {
-      expect(String(error)).not.toContain(ACCOUNT);
-    }
+    await expect(Published.publish(keyed, [], secrets)).rejects.toThrow(/dashboard\.json: the token survived/);
+    const refusal: unknown = await Published.publish(numeric, [], secrets).catch((error: unknown) => error);
+    expect(String(refusal)).not.toContain(ACCOUNT);
   });
 
-  it("labels the account without digits when no account id is known", () => {
-    expect(JSON.parse(text(Published.publish(dashboard, [], { token: null, accountId: null }), "dashboard.json"))).toMatchObject({ account: { label: "Paper" } });
+  it("labels the account without digits when no account id is known", async () => {
+    expect(JSON.parse(text(await Published.publish(dashboard, [], { token: null, accountId: null }), "dashboard.json"))).toMatchObject({ account: { label: "Paper" } });
   });
 });
 
@@ -161,6 +160,11 @@ describe("refresh cadence", () => {
     expect(refreshInterval(books, (next - minutes(180)) as Instant)).toBe(minutes(15));
   });
 
+  it("refreshes every minute while a source reports an error", () => {
+    const failing = openBooks(fixtureEvidence({ sources: [{ source: "memory-store", syncedAt: null, error: "unreachable" }, { source: "sessions", syncedAt: evening, error: null }] }), config, evening);
+    expect(refreshInterval(failing, (next - minutes(180)) as Instant)).toBe(minutes(1));
+  });
+
   it("refreshes every minute while a session is running", () => {
     const evidence = fixtureEvidence();
     const [head, ...rest] = evidence.runs.sessions as Record<string, unknown>[];
@@ -197,9 +201,9 @@ describe("options from the environment", () => {
   });
 });
 
-describe("static export", () => {
+describe("static export", async () => {
   const { dashboard, decisionPages } = deriveDashboard(openBooks(fixtureEvidence(), config, evening));
-  const published = Published.publish(dashboard, decisionPages, secrets);
+  const published = await Published.publish(dashboard, decisionPages, secrets);
 
   function webBuild(bundle: string): string {
     const dir = tempDir();
@@ -225,6 +229,30 @@ describe("static export", () => {
     expect(Object.keys(window.__DECISIONS__ ?? {})).toEqual(["2026-11-17", "2026-11-18"]);
     expect(window.__DECISIONS__?.["2026-11-18"]).toEqual(JSON.parse(readFileSync(join(out, "data", "decisions", "2026-11-18.json"), "utf8")));
     expect(readFileSync(join(out, "data.js"), "utf8")).not.toContain(TOKEN);
+  });
+
+  it("points the page at another data base when given one, and still embeds the data for the first paint", async () => {
+    const run = (out: string): { __DATA_BASE__?: string; __DASHBOARD__?: unknown } => {
+      const window: { __DATA_BASE__?: string; __DASHBOARD__?: unknown } = {};
+      runInNewContext(readFileSync(join(out, "data.js"), "utf8"), { window });
+      return window;
+    };
+    const elsewhere = join(tempDir(), "site");
+    await writeSite(published, webBuild("var a=1;"), elsewhere, "/api/data/");
+    expect(run(elsewhere).__DATA_BASE__).toBe("/api/data/");
+    expect(run(elsewhere).__DASHBOARD__).toEqual(JSON.parse(readFileSync(join(elsewhere, "data", "dashboard.json"), "utf8")));
+    const beside = join(tempDir(), "site");
+    await writeSite(published, webBuild("var a=1;"), beside);
+    expect("__DATA_BASE__" in run(beside)).toBe(false);
+  });
+
+  it("reads DASHBOARD_DATA_BASE as a path or an http(s) URL that ends in a slash", () => {
+    expect(dataBaseOf(undefined)).toBeNull();
+    expect(dataBaseOf(" ")).toBeNull();
+    expect(dataBaseOf("/api/data")).toBe("/api/data/");
+    expect(dataBaseOf("api/data/")).toBe("api/data/");
+    expect(dataBaseOf("https://fn.example.com/data")).toBe("https://fn.example.com/data/");
+    expect(() => dataBaseOf("javascript:alert(1)")).toThrow(/not an http or https location/);
   });
 
   it("leaves a bundle with dynamic imports as a module and says it needs a web server", async () => {

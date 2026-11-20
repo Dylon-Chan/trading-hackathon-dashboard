@@ -31,20 +31,24 @@ export function defaultDay(doc: Dashboard): SessionDate | null {
   return latest ?? doc.focus;
 }
 
-export type ChipTone = "live" | "stale" | "closed";
+export type ChipTone = "live" | "stale" | "closed" | "unreachable";
 
 export interface DataChip {
   readonly tone: ChipTone;
   readonly ageSeconds: number | null;
 }
 
-/** The age is the stalest source's, so one source that stopped syncing cannot hide behind a fresh one. */
+/**
+ * The age is the stalest source's, so one source that stopped syncing cannot hide behind a fresh one.
+ * A failed poll comes before the market hours: the page cannot know whether newer data exists.
+ */
 export function dataChip(doc: Dashboard, now: Instant, unreachable: boolean): DataChip {
   const synced = doc.sources.map((source) => source.syncedAt);
   const oldest = synced.some((at) => at === null) ? null : Math.min(...synced.map((at) => at ?? now));
   const ageSeconds = oldest === null ? null : Math.max(0, Math.round((now - oldest) / 1000));
+  if (unreachable) return { tone: "unreachable", ageSeconds };
   if (!marketIsOpen(now, doc.calendar)) return { tone: "closed", ageSeconds };
-  const failed = unreachable || doc.sources.some((source) => source.error !== null);
+  const failed = doc.sources.some((source) => source.error !== null);
   const fresh = ageSeconds !== null && ageSeconds < 600;
   return { tone: failed || !fresh ? "stale" : "live", ageSeconds };
 }

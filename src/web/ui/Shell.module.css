@@ -159,6 +159,10 @@
   background: var(--warn);
 }
 
+.dot[data-tone='unreachable'] {
+  background: var(--loss);
+}
+
 @media (width < 768px) {
   .rail {
     top: auto;

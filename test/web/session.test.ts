@@ -39,9 +39,14 @@ describe("the data chip", () => {
     expect(tone("closed")).toBe("closed");
   });
 
-  it("is amber when a source failed or the last poll failed, even if the sync is recent", () => {
+  it("is amber when a source failed, even if the sync is recent", () => {
     expect(tone("error")).toBe("stale");
-    expect(tone("live", true)).toBe("stale");
+  });
+
+  it("says unreachable when the last poll failed, in market hours or not, and keeps the data's own age", () => {
+    for (const name of ["live", "stale", "closed", "error"] as const) expect([name, tone(name, true)]).toEqual([name, "unreachable"]);
+    const { dashboard, now } = sample.sampleScenario("closed");
+    expect(session.dataChip(dashboard, now, true).ageSeconds).toBe(session.dataChip(dashboard, now, false).ageSeconds);
   });
 
   it("measures age from the stalest source", () => {
