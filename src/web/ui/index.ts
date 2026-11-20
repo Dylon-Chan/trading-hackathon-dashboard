@@ -4,7 +4,7 @@ export { DataTable, type Column } from "./DataTable";
 export { PillTabs, type TabOption } from "./PillTabs";
 export { Select, type SelectOption } from "./Select";
 export { Shell } from "./Shell";
-export { Enter, Grow, Indicator, MotionRoot, Num, Ordered, Presence, Stage, type Flash } from "./Motion";
+export { Enter, Grow, MotionRoot, Num, Ordered, Presence, Stage, type Flash } from "./Motion";
 export { Button, Meter, SegmentBar, StatusLamp, Switch, meterTone, type LampTone } from "./Status";
 export { Age, Clock, Signed, SignedNum, Stat, Untrusted, UntrustedBlock } from "./Text";
 export { HeartbeatDot } from "../charts/HeartbeatDot";

@@ -1,4 +1,4 @@
-import { AnimatePresence, domMax, LazyMotion, m, MotionConfig, useTransform } from "motion/react";
+import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig, useTransform } from "motion/react";
 import { Children, isValidElement, useState, type ReactNode } from "react";
 import { DURATION, EASE, IMMEDIATE, EnterIndex, SPRING, STAGGER, entranceDelay, useEnterIndex, useLive, useReducedMotion, useStart, useTweened } from "../motion";
 import { cx } from "./cx";
@@ -8,7 +8,7 @@ import styles from "./Motion.module.css";
 export function MotionRoot({ children }: { readonly children: ReactNode }): ReactNode {
   return (
     <MotionConfig reducedMotion="user">
-      <LazyMotion features={domMax} strict>
+      <LazyMotion features={domAnimation} strict>
         {children}
       </LazyMotion>
     </MotionConfig>
@@ -89,11 +89,6 @@ export function Num({ value, format, flash, className }: { readonly value: numbe
       {flash === undefined ? null : <FlashMark value={value} text={target} kind={flash} />}
     </span>
   );
-}
-
-/** One element that springs between the items of a group. Give each group its own `id`, or the indicator would fly between groups. */
-export function Indicator({ id, active, className }: { readonly id: string; readonly active: boolean; readonly className: string }): ReactNode {
-  return active ? <m.span layoutId={id} className={className} transition={SPRING.snappy} aria-hidden="true" /> : null;
 }
 
 /** Keeps a child on screen while its exit animation runs. A child that is there on mount does not animate in, unless `initial` says it should. */

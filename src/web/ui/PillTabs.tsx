@@ -1,6 +1,5 @@
-import { m } from "motion/react";
-import { useId, type ReactNode } from "react";
-import { Indicator } from "./Motion";
+import { useRef, type ReactNode } from "react";
+import { useSlide } from "./Slide";
 import styles from "./PillTabs.module.css";
 
 export interface TabOption<Value extends string> {
@@ -17,9 +16,11 @@ export function PillTabs<Value extends string>(props: {
   readonly label?: string;
 }): ReactNode {
   const { options, value, onChange, label } = props;
-  const group = useId();
+  const track = useRef<HTMLDivElement>(null);
+  const slide = useSlide(track, value, onChange, styles["indicator"] ?? "");
   return (
-    <m.div layoutScroll className={styles["track"]} role="group" aria-label={label}>
+    <div ref={track} className={styles["track"]} role="group" aria-label={label} data-dragging={slide.dragging} {...slide.handlers}>
+      {slide.indicator}
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -28,16 +29,17 @@ export function PillTabs<Value extends string>(props: {
             type="button"
             className={`${styles["tab"] ?? ""}${option.mono === true ? " num" : ""}`}
             aria-pressed={selected}
+            data-slide={option.value}
+            data-lit={option.value === slide.lit}
             disabled={option.disabled === true}
             onClick={() => {
               onChange(option.value);
             }}
           >
-            <Indicator id={group} active={selected} className={styles["indicator"] ?? ""} />
             <span className={styles["label"]}>{option.label}</span>
           </button>
         );
       })}
-    </m.div>
+    </div>
   );
 }

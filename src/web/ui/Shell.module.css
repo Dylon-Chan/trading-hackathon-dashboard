@@ -33,6 +33,7 @@
 }
 
 .group {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -59,10 +60,8 @@ button.item {
   transition: color var(--m-fast) var(--ease-out);
 }
 
-/* The active disc is one element that springs between items, so it sits behind the icons. */
+/* The active disc is one element that springs between items and can be dragged to one, so it sits behind the icons. */
 .disc {
-  position: absolute;
-  inset: 0;
   background: var(--rail-disc);
   border-radius: 50%;
   box-shadow: var(--shadow-raised);
@@ -83,8 +82,18 @@ button.item {
   }
 }
 
-.item[aria-current='page'] {
+.item[data-lit='true'] {
   color: var(--rail-disc-ink);
+}
+
+.item[aria-current='page'] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.group[data-dragging='true'],
+.group[data-dragging='true'] .item {
+  cursor: grabbing;
 }
 
 .item:focus-visible {

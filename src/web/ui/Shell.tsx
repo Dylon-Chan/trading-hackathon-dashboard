@@ -10,8 +10,9 @@ import { PAGES, type PageId, type PageSpec } from "../pages";
 import { hrefFor, useRoute } from "../route";
 import { dataChip, daysWithData, type ChipTone } from "../session";
 import { cycleTheme, useTheme, type Theme } from "../theme";
-import { Indicator, Presence } from "./Motion";
+import { Presence } from "./Motion";
 import { PillTabs } from "./PillTabs";
+import { useSlide } from "./Slide";
 import { Age } from "./Text";
 import styles from "./Shell.module.css";
 
@@ -93,14 +94,13 @@ function Keycap({ children }: { readonly children: string }): ReactNode {
   return <kbd className={styles["keycap"]}>{children}</kbd>;
 }
 
-function RailItem({ id, active, keycap }: { readonly id: PageId; readonly active: boolean; readonly keycap: string }): ReactNode {
+function RailItem({ id, active, lit, keycap }: { readonly id: PageId; readonly active: boolean; readonly lit: boolean; readonly keycap: string }): ReactNode {
   const route = useRoute();
   const tip = useTip();
   const spec = PAGES[id];
   const Icon = ICONS[spec.icon];
   return (
-    <a className={styles["item"]} href={hrefFor(spec.path, route)} aria-current={active ? "page" : undefined} aria-label={spec.title} {...tip.handlers}>
-      <Indicator id="rail-disc" active={active} className={styles["disc"] ?? ""} />
+    <a className={styles["item"]} href={hrefFor(spec.path, route)} aria-current={active ? "page" : undefined} aria-label={spec.title} data-slide={id} data-lit={lit} draggable={false} {...tip.handlers}>
       <Icon className={styles["icon"]} size={20} strokeWidth={1.75} aria-hidden="true" />
       <Tip shown={tip.shown}>
         {spec.title}
@@ -177,20 +177,31 @@ function useStuck(): readonly [boolean, RefObject<HTMLDivElement | null>] {
 export function Shell({ page, shown, children }: { readonly page: PageId; readonly shown: PageId; readonly children: ReactNode }): ReactNode {
   const [stuck, sentinel] = useStuck();
   useShortcuts();
+  const route = useRoute();
+  const group = useRef<HTMLDivElement>(null);
+  const slide = useSlide(
+    group,
+    page,
+    (id: PageId) => {
+      location.hash = hrefFor(PAGES[id].path, route);
+    },
+    styles["disc"] ?? "",
+  );
   return (
     <>
       <div className={styles["sentinel"]} ref={sentinel} aria-hidden="true" />
       <a className={styles["skip"]} href="#content" onClick={(event) => { event.preventDefault(); document.getElementById("content")?.focus(); }}>
         Skip to content
       </a>
-      <m.nav layoutRoot className={styles["rail"]} aria-label="Pages">
-        <div className={styles["group"]}>
+      <nav className={styles["rail"]} aria-label="Pages">
+        <div ref={group} className={styles["group"]} data-dragging={slide.dragging} {...slide.handlers}>
+          {slide.indicator}
           {(Object.keys(PAGES) as PageId[]).map((id, index) => (
-            <RailItem key={id} id={id} active={id === page} keycap={PAGE_KEYS[index] ?? ""} />
+            <RailItem key={id} id={id} active={id === page} lit={id === slide.lit} keycap={PAGE_KEYS[index] ?? ""} />
           ))}
         </div>
         <ThemeControl />
-      </m.nav>
+      </nav>
       <header className={styles["bar"]} data-stuck={stuck}>
         <div className={styles["header"]}>
           <div className={styles["titleBox"]}>
