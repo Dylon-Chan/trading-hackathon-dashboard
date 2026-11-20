@@ -63,7 +63,7 @@ button.item {
 /* The active disc is one element that springs between items and can be dragged to one, so it sits behind the icons. */
 .disc {
   background: var(--rail-disc);
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   box-shadow: var(--shadow-raised);
 }
 

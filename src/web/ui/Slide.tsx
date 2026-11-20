@@ -1,4 +1,4 @@
-import { animate, m, useMotionValue } from "motion/react";
+import { animate, m, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { SPRING, useReducedMotion } from "../motion";
 
@@ -56,6 +56,35 @@ function readStops<Key extends string>(track: HTMLElement): Stop<Key>[] {
   }));
 }
 
+export interface Edges {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+export type Lead = "lead" | "trail" | "still";
+
+/**
+ * Which edges lead a move from `from` to `to`. The edge on the side it travels toward leads and the far edge
+ * trails, so the indicator stretches along its path and gathers itself in on arrival. An edge that does not move is still.
+ */
+export function edgeRoles(from: Edges, to: Edges): Readonly<Record<keyof Edges, Lead>> {
+  const role = (forward: boolean, delta: number): Lead => (delta === 0 ? "still" : forward ? "lead" : "trail");
+  const dx = to.left + to.right - (from.left + from.right);
+  const dy = to.top + to.bottom - (from.top + from.bottom);
+  return {
+    left: role(dx < 0, to.left - from.left),
+    right: role(dx > 0, to.right - from.right),
+    top: role(dy < 0, to.top - from.top),
+    bottom: role(dy > 0, to.bottom - from.bottom),
+  };
+}
+
+function edgesOf(box: Box): Edges {
+  return { left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height };
+}
+
 interface Press {
   readonly pointerId: number;
   readonly startX: number;
@@ -85,27 +114,27 @@ export interface Slide<Key extends string, Track extends HTMLElement> {
  */
 export function useSlide<Key extends string, Track extends HTMLElement>(track: RefObject<Track | null>, active: Key, onPick: (key: Key) => void, className: string): Slide<Key, Track> {
   const reduced = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const width = useMotionValue(0);
-  const height = useMotionValue(0);
+  const left = useMotionValue(0);
+  const top = useMotionValue(0);
+  const right = useMotionValue(0);
+  const bottom = useMotionValue(0);
+  const width = useTransform(() => right.get() - left.get());
+  const height = useTransform(() => bottom.get() - top.get());
+  const edges: Readonly<Record<keyof Edges, MotionValue<number>>> = { left, top, right, bottom };
   const placed = useRef(false);
   const press = useRef<Press | null>(null);
   const dragged = useRef(false);
   const [over, setOver] = useState<Key | null>(null);
 
   const settle = (box: Box, jump: boolean): void => {
-    const values = [
-      [x, box.x],
-      [y, box.y],
-      [width, box.width],
-      [height, box.height],
-    ] as const;
-    for (const [value, target] of values) {
+    const to = edgesOf(box);
+    const roles = edgeRoles({ left: left.get(), top: top.get(), right: right.get(), bottom: bottom.get() }, to);
+    for (const name of ["left", "top", "right", "bottom"] as const) {
+      const value = edges[name];
       if (jump) {
         value.stop();
-        value.set(target);
-      } else animate(value, target, SPRING.snappy);
+        value.set(to[name]);
+      } else if (roles[name] !== "still") animate(value, to[name], roles[name] === "lead" ? SPRING.snappy : SPRING.soft);
     }
   };
 
@@ -118,25 +147,31 @@ export function useSlide<Key extends string, Track extends HTMLElement>(track: R
     placed.current = true;
   };
 
+  /** The resize observer outlives selection changes, so it calls whichever `place` is current. */
+  const latest = useRef(place);
+  useLayoutEffect(() => {
+    latest.current = place;
+  });
+
   useLayoutEffect(() => {
     place(reduced);
     // `place` reads the current item boxes each time, so only the selection and the motion setting restart it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, reduced]);
 
+  // Set up once. Reconnecting on every selection would fire the observer's first report and cut the glide short.
   useEffect(() => {
     const node = track.current;
     if (node === null) return undefined;
     const observer = new ResizeObserver(() => {
-      place(true);
+      latest.current(true);
     });
     observer.observe(node);
     for (const item of node.querySelectorAll("[data-slide]")) observer.observe(item);
     return () => {
       observer.disconnect();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+  }, [track]);
 
   const release = (event: PointerEvent<Track>): Key | null => {
     const held = press.current;
@@ -151,14 +186,14 @@ export function useSlide<Key extends string, Track extends HTMLElement>(track: R
   return {
     lit: over ?? active,
     dragging: over !== null,
-    indicator: <m.span className={className} style={{ position: "absolute", top: 0, left: 0, x, y, width, height }} aria-hidden="true" />,
+    indicator: <m.span className={className} style={{ position: "absolute", top: 0, left: 0, x: left, y: top, width, height }} aria-hidden="true" />,
     handlers: {
       onPointerDown: (event) => {
         if (event.button !== 0 || !(event.target instanceof Element)) return;
         const item = event.target.closest<HTMLElement>("[data-slide]");
         if (item === null || item.dataset["slide"] !== active) return;
         dragged.current = false;
-        press.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, fromX: x.get(), fromY: y.get() };
+        press.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, fromX: left.get(), fromY: top.get() };
       },
       onPointerMove: (event) => {
         const held = press.current;
@@ -173,22 +208,15 @@ export function useSlide<Key extends string, Track extends HTMLElement>(track: R
           event.currentTarget.setPointerCapture(event.pointerId);
           dragged.current = true;
         }
-        x.stop();
-        y.stop();
-        x.set(clamp(held.fromX + dx, bounds.minX, bounds.maxX));
-        y.set(clamp(held.fromY + dy, bounds.minY, bounds.maxY));
-        const nearest = nearestStop(stops, x.get(), y.get(), { width: width.get(), height: height.get() });
-        if (nearest === null) return;
-        if (nearest.key !== over) {
-          setOver(nearest.key);
-          if (reduced) {
-            width.set(nearest.box.width);
-            height.set(nearest.box.height);
-          } else {
-            animate(width, nearest.box.width, SPRING.snappy);
-            animate(height, nearest.box.height, SPRING.snappy);
-          }
-        }
+        const size = { width: width.get(), height: height.get() };
+        const at = { x: clamp(held.fromX + dx, bounds.minX, bounds.maxX), y: clamp(held.fromY + dy, bounds.minY, bounds.maxY) };
+        for (const value of [left, top, right, bottom]) value.stop();
+        left.set(at.x);
+        top.set(at.y);
+        right.set(at.x + size.width);
+        bottom.set(at.y + size.height);
+        const nearest = nearestStop(stops, at.x, at.y, size);
+        if (nearest !== null && nearest.key !== over) setOver(nearest.key);
       },
       onPointerUp: (event) => {
         const picked = release(event);
