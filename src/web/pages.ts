@@ -6,11 +6,21 @@ export type Span = 3 | 4 | 5 | 6 | 7 | 8 | 12;
 /** `tile` is the compact form on the overview. `full` is the form on the feature's own page. */
 export type PanelSize = "tile" | "full";
 
-export interface Placement {
+export interface FeaturePlacement {
   readonly feature: FeatureId;
   readonly span: Span;
   readonly rows?: 2;
 }
+
+/** A card the web page composes from several features. The contract has no feature for it. */
+export type WidgetId = "now" | "latest" | "runs";
+
+export interface WidgetPlacement {
+  readonly widget: WidgetId;
+  readonly span: Span;
+}
+
+export type Placement = FeaturePlacement | WidgetPlacement;
 
 export interface PageSpec {
   readonly title: string;
@@ -28,11 +38,14 @@ export const PAGES = {
     icon: "grid",
     size: "tile",
     panels: [
+      { widget: "now", span: 12 },
       { feature: "equity", span: 8 },
       { feature: "metrics", span: 4 },
       { feature: "risk", span: 4 },
       { feature: "live", span: 4 },
       { feature: "funnel", span: 4 },
+      { widget: "latest", span: 8 },
+      { widget: "runs", span: 4 },
     ],
   },
   decisions: {
@@ -80,7 +93,7 @@ export const PAGES = {
 
 export type PageId = keyof typeof PAGES;
 
-type PlacedFeatures = (typeof PAGES)[PageId]["panels"][number]["feature"];
+type PlacedFeatures = Extract<(typeof PAGES)[PageId]["panels"][number], { readonly feature: FeatureId }>["feature"];
 /** Fails to compile when a feature is placed on no page. */
 export const everyFeatureHasAPage: Exact<PlacedFeatures, FeatureId> = true;
 

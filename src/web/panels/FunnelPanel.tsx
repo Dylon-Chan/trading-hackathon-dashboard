@@ -67,7 +67,7 @@ export const FunnelPanel: PanelComponent<"funnel"> = ({ view, size, span, rows, 
       >
         {day === null ? null : <FunnelChart day={day} />}
       </Card>
-      <Card title="Skip and reject reasons" span={7} error={error} {...(groups.length === 0 ? { empty: "No skips or rejects yet" } : {})}>
+      <Card title="Skip and reject reasons" span={7} order={1} error={error} {...(groups.length === 0 ? { empty: "No skips or rejects yet" } : {})}>
         {groups.length === 0 ? null : <ReasonList groups={groups} />}
       </Card>
     </>

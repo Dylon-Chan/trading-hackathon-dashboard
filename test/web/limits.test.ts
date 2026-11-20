@@ -21,7 +21,10 @@ function gauge(overrides: Partial<LimitGauge>): LimitGauge {
 }
 
 const render = (value: LimitGauge, atRest: boolean): string => renderToStaticMarkup(createElement(RingGauge, { gauge: value, atRest }));
-const arcOf = (markup: string): string | null => /<circle class="[^"]*arc[^"]*"[^>]*stroke-dasharray="([^"]+)"/.exec(markup)?.[1] ?? null;
+const arcOf = (markup: string): string | null => {
+  const tag = /<circle[^>]*class="[^"]*arc[^"]*"[^>]*>/.exec(markup)?.[0];
+  return tag === undefined ? null : (/data-fraction="([^"]+)"/.exec(tag)?.[1] ?? null);
+};
 
 describe("limit values", () => {
   it("keeps two decimals under 1% so a figure and its cap can be compared", () => {
@@ -44,7 +47,7 @@ describe("the ring gauge", () => {
     const flat = gauge({});
     expect(arcOf(render(flat, false))).toBeNull();
     const atRest = render(flat, true);
-    expect(arcOf(atRest)).not.toBeNull();
+    expect(arcOf(atRest)).toBe("0.647");
     expect(atRest).toContain(">0.00%</span>");
     const holding = gauge({ usage: 0.05 });
     expect(arcOf(render(holding, true))).toBe(arcOf(render(holding, false)));

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LatencyView } from "../../contract/dashboard";
 import { formatSeconds } from "../format";
+import { Grow } from "../ui/Motion";
 import bars from "./Bars.module.css";
 import styles from "./Chart.module.css";
 import { SERIES, hopName, hopSeries } from "./hops";
@@ -40,12 +41,12 @@ export function StackedBars({ rows }: { readonly rows: readonly { readonly label
       {rows.map((row, index) => (
         <li key={row.label} className={bars["stackRow"]}>
           <span className={`num ${bars["stackLabel"] ?? ""}`}>{row.label}</span>
-          <span className={bars["stackBar"]} style={{ width: `${((totals[index] ?? 0) / peak) * 100}%` }}>
+          <Grow square className={bars["stackBar"] ?? ""} index={index} percent={((totals[index] ?? 0) / peak) * 100}>
             {SERIES.flatMap((series) => {
               const value = row.parts[series.key] ?? 0;
               return value <= 0 ? [] : [<span key={series.key} className={`${bars["stackPart"] ?? ""} ${bars[`s-${series.key}`] ?? ""}`} style={{ flexGrow: value, flexBasis: 0 }} title={`${series.name} ${formatSeconds(value)}`} />];
             })}
-          </span>
+          </Grow>
           <span className={`num ${bars["stackTotal"] ?? ""}`}>{formatSeconds(totals[index] ?? 0)}</span>
         </li>
       ))}

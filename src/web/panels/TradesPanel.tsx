@@ -91,7 +91,7 @@ export const TradesPanel: PanelComponent<"trades"> = ({ view, doc, span, rows, e
         />
       </Card>
       <ReconciliationCard reporter={reporter} reconciliation={view.reconciliation} error={error} />
-      <Card title="P&L per trade" span={6} error={error} {...(bars.length === 0 ? { empty: "No closed trades yet" } : {})}>
+      <Card title="P&L per trade" span={6} order={2} error={error} {...(bars.length === 0 ? { empty: "No closed trades yet" } : {})}>
         {bars.length === 0 ? null : <BarChart bars={bars} height={300} label="Net profit and loss per closed trade" />}
       </Card>
     </>

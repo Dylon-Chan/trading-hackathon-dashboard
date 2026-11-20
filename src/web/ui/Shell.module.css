@@ -23,13 +23,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--s-2);
   width: var(--rail-w);
-  background: var(--ink);
+  padding-bottom: var(--s-2);
+  background: var(--rail);
   border-radius: 28px;
   box-shadow: var(--shadow-rail);
-  view-transition-name: rail;
+}
+
+.group {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+button.item {
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .item {
@@ -41,25 +57,58 @@
   color: var(--rail-icon);
   text-decoration: none;
   border-radius: 50%;
-  transition:
-    color var(--m-in) var(--m-ease),
-    background-color var(--m-in) var(--m-ease);
+  transition: color var(--m-fast) var(--ease-out);
+}
+
+/* The active disc is one element that springs between items and can be dragged to one, so it sits behind the icons. */
+.disc {
+  background: var(--rail-disc);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-raised);
+}
+
+.icon {
+  position: relative;
+  transition: transform var(--m-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
   .item:hover {
-    color: var(--bg);
+    color: var(--rail-icon-hover);
+  }
+
+  .item:hover .icon {
+    transform: scale(1.08);
   }
 }
 
+.item[data-lit='true'] {
+  color: var(--rail-disc-ink);
+}
+
 .item[aria-current='page'] {
-  color: var(--ink);
-  background: var(--bg);
-  box-shadow: var(--shadow-raised);
+  cursor: grab;
+  touch-action: none;
+}
+
+.group[data-dragging='true'],
+.group[data-dragging='true'] .item {
+  cursor: grabbing;
 }
 
 .item:focus-visible {
-  outline-color: var(--bg);
+  outline-color: var(--rail-icon-hover);
+}
+
+.keycap {
+  margin-left: var(--s-2);
+  padding: 0 var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  opacity: 0.72;
+  border: 1px solid color-mix(in srgb, var(--bg) 45%, transparent);
+  border-radius: 4px;
 }
 
 .tip {
@@ -74,31 +123,37 @@
   pointer-events: none;
   background: var(--ink);
   border-radius: var(--r-pill);
-  box-shadow: var(--shadow-pop);
-  opacity: 0;
-  transform: translate(-4px, -50%);
-  transition:
-    opacity var(--m-in) var(--m-ease),
-    transform var(--m-in) var(--m-ease);
+  box-shadow: var(--elev-3);
 }
 
-.item:focus-visible .tip {
-  opacity: 1;
-  transform: translate(0, -50%);
+.sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
-@media (hover: hover) {
-  .item:hover .tip {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
+/* The bar's height never changes, so the page below it does not move when it sticks. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ground-glass);
+  box-shadow: 0 1px 0 transparent;
+  backdrop-filter: blur(12px) saturate(1.2);
+  transition: box-shadow var(--m-base) var(--ease-out);
+}
+
+.bar[data-stuck='true'] {
+  box-shadow: 0 1px 0 var(--line);
 }
 
 .main {
   max-width: var(--col-max);
   margin: 0 auto;
-  padding: var(--gutter) var(--gutter) var(--gutter) calc(var(--rail-inset) + var(--rail-w) + var(--gutter));
-  view-transition-name: page;
+  padding: var(--s-2) var(--gutter) var(--gutter) calc(var(--rail-inset) + var(--rail-w) + var(--gutter));
 }
 
 .header {
@@ -107,7 +162,20 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4) var(--s-5);
-  margin-bottom: var(--s-5);
+  max-width: var(--col-max);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--gutter) var(--s-4) calc(var(--rail-inset) + var(--rail-w) + var(--gutter));
+}
+
+/* The stuck title is a scale of the large one, so its size changes without a layout change. 22 / 32. */
+.titleBox {
+  transform-origin: left center;
+  transition: transform var(--m-base) var(--ease-out);
+}
+
+.bar[data-stuck='true'] .titleBox {
+  transform: scale(0.6875);
 }
 
 .title {
@@ -133,6 +201,8 @@
   align-items: center;
   gap: var(--s-2);
   height: 40px;
+  /* Wide enough for the longest age it prints, so a refresh never moves the day pills beside it. */
+  min-width: 136px;
   padding: 0 var(--s-4);
   font-size: var(--t-label);
   font-weight: 500;
@@ -140,7 +210,48 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--elev-1);
+}
+
+.dotBox {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+/* One ring each time a poll returns a new document. It starts invisible, so reduced motion shows nothing. */
+.ring {
+  position: absolute;
+  inset: 0;
+  background: var(--idle);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: chip-ring var(--m-draw) var(--ease-out) 1;
+}
+
+.ring[data-tone='live'] {
+  background: var(--gain);
+}
+
+.ring[data-tone='stale'] {
+  background: var(--warn);
+}
+
+.ring[data-tone='unreachable'] {
+  background: var(--loss);
+}
+
+@keyframes chip-ring {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
 }
 
 .dot {
@@ -170,10 +281,14 @@
     bottom: var(--s-3);
     left: var(--s-3);
     flex-direction: row;
-    justify-content: space-around;
     width: auto;
     height: var(--rail-w);
     padding: 0 var(--s-2);
+  }
+
+  .group {
+    flex-direction: row;
+    justify-content: space-around;
   }
 
   .tip {
@@ -181,14 +296,18 @@
   }
 
   .main {
-    padding: var(--gutter) var(--gutter) calc(var(--rail-w) + var(--s-3) + var(--gutter));
+    padding: var(--s-2) var(--gutter) calc(var(--rail-w) + var(--s-3) + var(--gutter));
+  }
+
+  .header {
+    padding: var(--s-3) var(--gutter);
   }
 
   .controls {
     display: contents;
   }
 
-  .title {
+  .titleBox {
     order: 1;
   }
 

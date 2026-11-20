@@ -1,0 +1,142 @@
+.strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-2) var(--s-5);
+  border-left: 1px solid var(--line);
+}
+
+.cell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cell:last-child {
+  padding-right: 0;
+}
+
+.label {
+  color: var(--muted);
+  font-size: var(--t-label);
+  font-weight: 500;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-end;
+  gap: var(--s-1) var(--s-3);
+  min-width: 0;
+  min-height: 48px;
+}
+
+.equity {
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.value {
+  font-size: var(--t-stat);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.word {
+  font-size: var(--t-stat);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.aside {
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* Five cells do not fit across a tablet, so the equity takes a row of its own and the other four share the next. */
+@media (width < 1280px) {
+  .strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--s-3);
+  }
+
+  .cell {
+    padding-inline: var(--s-4);
+  }
+
+  .line {
+    min-height: 0;
+  }
+
+  .cell:first-child {
+    grid-column: 1 / -1;
+    padding: var(--s-2) 0 var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cell:nth-child(2) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (width < 900px) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cell:nth-child(n + 2) {
+    padding: var(--s-3) var(--s-4);
+    border-left: 0;
+  }
+
+  .cell:nth-child(2n + 2) {
+    padding-left: 0;
+  }
+
+  .cell:nth-child(2n + 3) {
+    border-left: 1px solid var(--line);
+  }
+
+  .cell:nth-child(n + 4) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (width < 480px) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .cell:nth-child(n + 2) {
+    padding: var(--s-3) 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .cell,
+  .cell:first-child {
+    gap: var(--s-1);
+  }
+
+  .cell:first-child {
+    padding-bottom: var(--s-3);
+    border-bottom: 0;
+  }
+}

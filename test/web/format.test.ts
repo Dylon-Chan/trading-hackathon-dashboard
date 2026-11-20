@@ -59,3 +59,22 @@ describe("times and ages", () => {
     expect(format.humanise("exit-logged-twice")).toBe("Exit logged twice");
   });
 });
+
+describe("formatCountdown", () => {
+  it("writes hours, minutes and seconds for a session countdown", () => {
+    expect(format.formatCountdown(4 * 3600_000 + 12 * 60_000 + 8_000)).toBe("4:12:08");
+    expect(format.formatCountdown(41 * 60_000 + 10_000)).toBe("0:41:10");
+  });
+
+  it("drops the hours under an hour for the next-run countdown, and keeps them above", () => {
+    expect(format.formatCountdown(2 * 60_000 + 41_000, "auto")).toBe("2:41");
+    expect(format.formatCountdown(59 * 60_000 + 59_000, "auto")).toBe("59:59");
+    expect(format.formatCountdown(3600_000, "auto")).toBe("1:00:00");
+  });
+
+  it("rounds up, so a second left never reads zero, and floors at zero once past", () => {
+    expect(format.formatCountdown(1)).toBe("0:00:01");
+    expect(format.formatCountdown(0)).toBe("0:00:00");
+    expect(format.formatCountdown(-5_000)).toBe("0:00:00");
+  });
+});

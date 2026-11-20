@@ -70,6 +70,20 @@ export function formatSeconds(seconds: number): string {
   return rest === 0 ? `${minutes} m` : `${minutes} m ${rest} s`;
 }
 
+const pad2 = (value: number): string => String(value).padStart(2, "0");
+
+/**
+ * Time left, rounded up so a countdown never shows 0:00:00 while a second remains.
+ * "always" writes hours, as a session countdown does. "auto" drops them under an hour, as the next-run countdown does.
+ */
+export function formatCountdown(milliseconds: number, hours: "always" | "auto" = "always"): string {
+  const total = Math.max(0, Math.ceil(milliseconds / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return hours === "always" || h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
+}
+
 export interface AgeParts {
   /** Null reads as "just now". */
   readonly value: number | null;
@@ -111,6 +125,17 @@ export function formatClock(at: Instant, timezone: string, seconds = false): str
     CLOCKS.set(key, format);
   }
   return format.format(at);
+}
+
+const WEEKDAYS = new Map<string, Intl.DateTimeFormat>();
+
+export function formatWeekdayClock(at: Instant, timezone: string): string {
+  let format = WEEKDAYS.get(timezone);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, weekday: "short" });
+    WEEKDAYS.set(timezone, format);
+  }
+  return `${format.format(at)} ${formatClock(at, timezone)}`;
 }
 
 export function humanise(code: string): string {

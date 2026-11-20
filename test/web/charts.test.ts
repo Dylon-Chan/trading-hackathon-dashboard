@@ -5,6 +5,7 @@ import type { Run } from "../../src/contract/vocabulary";
 import { instantFromIso } from "../../src/contract/time";
 import { barPath } from "../../src/web/charts/BarChart";
 import { equityPoints, spreadLabels } from "../../src/web/charts/EquityChart";
+import { polylineLength } from "../../src/web/charts/EquityPlot";
 import { hopSeries } from "../../src/web/charts/hops";
 import { laneOf } from "../../src/web/charts/PipelineTimeline";
 import { sessionFraction } from "../../src/web/charts/time";
@@ -28,6 +29,17 @@ describe("equity points", () => {
     const firstOfSecond = points.find((point) => point.date === "2026-11-18");
     expect(firstOfSecond?.x).toBeGreaterThan(1);
     expect(firstOfSecond?.x).toBeLessThan(1.1);
+  });
+
+  it("measures one day's peak from that day alone", () => {
+    const day = view.days[view.days.length - 1]!;
+    const lifted = { ...day, samples: day.samples.map((sample) => ({ ...sample, drawdownFromPeak: 0.5 })) };
+    const alone = equityPoints([lifted], dashboard.calendar, view.startEquity, true).points;
+    let high = day.open;
+    for (const point of alone) {
+      high = Math.max(high, point.equity);
+      expect(point.peak).toBe(high);
+    }
   });
 
   it("runs left to right", () => {
@@ -122,5 +134,16 @@ describe("direct labels", () => {
     expect(Math.max(...placed)).toBeLessThanOrEqual(200);
     expect(Math.min(...placed)).toBeGreaterThanOrEqual(10);
     expect(new Set(placed).size).toBe(3);
+  });
+});
+
+describe("the length of a drawn line", () => {
+  it("adds the straight segments between the points it passes through", () => {
+    expect(polylineLength([{ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 3, y: 14 }])).toBe(15);
+  });
+
+  it("is zero for no line and for a single point", () => {
+    expect(polylineLength([])).toBe(0);
+    expect(polylineLength([{ x: 5, y: 5 }])).toBe(0);
   });
 });

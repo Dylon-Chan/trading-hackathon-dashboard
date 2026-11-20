@@ -49,15 +49,29 @@ describe("the design rules the brief set, held as tests because no stylelint is 
     expect(offenders(code.filter((file) => file.path !== "data.ts"), /\bfetch\(/)).toEqual([]);
   });
 
-  it("animates nothing on scroll and nothing on load, apart from the side sheet and the route cross-fade", () => {
-    expect(offenders(code, /IntersectionObserver|animation-timeline|scroll-timeline|requestAnimationFrame\([^)]*scroll/)).toEqual([]);
-    const keyframes = styles.flatMap((file) => [...file.text.matchAll(/@keyframes\s+([\w-]+)/g)].map((match) => match[1]));
-    expect(keyframes.filter((name) => name !== "sheet-in")).toEqual([]);
-    expect(offenders(styles.filter((file) => file.path.startsWith("charts/")), /\banimation\s*:|@keyframes/)).toEqual([]);
+  it("drives nothing from scroll position", () => {
+    expect(offenders(code, /animation-timeline|scroll-timeline|useScroll|useInView|whileInView|addEventListener\(["']scroll["']|requestAnimationFrame\([^)]*scroll/)).toEqual([]);
+    expect(offenders(styles, /animation-timeline|scroll-timeline|scroll-driven/)).toEqual([]);
   });
 
-  it("respects prefers-reduced-motion once, globally", () => {
-    expect(styles.find((file) => file.path === "styles/base.css")?.text).toMatch(/prefers-reduced-motion:\s*reduce/);
+  it("keeps every duration, easing, spring and delay in motion.ts", () => {
+    const own = code.filter((file) => file.path !== "motion.ts");
+    expect(offenders(own, /\b(?:duration|stiffness|damping|delay)\s*:\s*\d/)).toEqual([]);
+    expect(offenders(own, /\bease\s*:\s*\[/)).toEqual([]);
+  });
+
+  it("stops every loop and every transition under reduced motion, and pauses the loops in a hidden tab", () => {
+    const base = styles.find((file) => file.path === "styles/base.css")?.text ?? "";
+    const reduced = /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\}/.exec(base)?.[0] ?? "";
+    expect(reduced).toMatch(/animation:\s*none\s*!important/);
+    expect(reduced).toMatch(/transition:\s*none\s*!important/);
+    expect(base).toMatch(/html\[data-hidden\][\s\S]*animation-play-state:\s*paused/);
+  });
+
+  it("starts the reduced-motion switch before the first render", () => {
+    const entry = files.find((file) => file.path === "main.tsx")?.text ?? "";
+    expect(entry.indexOf("watchMotionPreference();")).toBeGreaterThan(-1);
+    expect(entry.indexOf("watchMotionPreference();")).toBeLessThan(entry.indexOf("createRoot(root)"));
   });
 
   it("has no violet", () => {

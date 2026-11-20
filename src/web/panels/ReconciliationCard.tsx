@@ -85,7 +85,7 @@ function DaysTable({ days }: { readonly days: readonly Day[] }): ReactNode {
 
 export function ReconciliationCard({ reporter, reconciliation, error }: { readonly reporter: ReporterCrossCheck | null; readonly reconciliation: TradesView["reconciliation"]; readonly error: SourceStatus["source"] | null }): ReactNode {
   return (
-    <Card title="Reconciliation" span={12} error={error}>
+    <Card title="Reconciliation" span={12} order={1} error={error}>
       <div className={styles["reconcile"]}>
         <section className={styles["reconcileGroup"]}>
           <h3 className={styles["reconcileTitle"]}>

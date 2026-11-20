@@ -1,3 +1,4 @@
+import { m } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { TradingCalendar } from "../../contract/time";
@@ -6,6 +7,8 @@ import { assertNever } from "../../contract/assert";
 import { failed, outcomeWord } from "../charts/PipelineTimeline";
 import { formatSeconds } from "../format";
 import { AGENT_LABELS } from "../labels";
+import { DELAY, DURATION, EASE, SPRING, useStart } from "../motion";
+import { useMediaQuery } from "../ui/useMediaQuery";
 import { Button, Clock, Stat, StatusLamp, Untrusted, type LampTone } from "../ui";
 import styles from "./RunSheet.module.css";
 
@@ -67,9 +70,20 @@ export function RunDetail({ run, calendar }: { readonly run: Run; readonly calen
   );
 }
 
-/** Not modal: the timeline stays usable beside it. */
+const NARROW = "(width < 768px)";
+
+/**
+ * Not modal: the timeline stays usable beside it, so the scrim only dims. The sheet slides in on the `soft` spring from the
+ * right, or up from the bottom on a narrow screen, and its content fades in 60ms later. Closing reverses in `fast`.
+ * Render it inside a `Presence`.
+ */
 export function RunSheet({ run, calendar, onClose }: { readonly run: Run; readonly calendar: TradingCalendar; readonly onClose: () => void }): ReactNode {
   const ref = useRef<HTMLElement>(null);
+  const narrow = useMediaQuery(NARROW);
+  const away = narrow ? { y: "110%" } : { x: "110%" };
+  const slide = useStart(away);
+  const dim = useStart({ opacity: 0 });
+  const unseen = useStart({ opacity: 0 });
   useEffect(() => {
     const previous = document.activeElement;
     ref.current?.focus();
@@ -83,17 +97,46 @@ export function RunSheet({ run, calendar, onClose }: { readonly run: Run; readon
     };
   }, [onClose]);
   return createPortal(
-    <aside className={styles["sheet"]} ref={ref} tabIndex={-1} role="dialog" aria-label={`Run ${run.title.untrusted}`} data-failed={failed(run)}>
-      <div className={styles["head"]}>
-        <h2 className={styles["title"]}>
-          <Untrusted text={run.title} />
-        </h2>
-        <Button kind="quiet" onClick={onClose}>
-          Close
-        </Button>
-      </div>
-      <RunDetail run={run} calendar={calendar} />
-    </aside>,
+    <>
+      <m.div
+        className={styles["scrim"]}
+        aria-hidden="true"
+        initial={dim}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, transition: { duration: DURATION.fast, ease: EASE.out } }}
+        transition={{ duration: DURATION.base, ease: EASE.out }}
+      />
+      <m.aside
+        className={styles["sheet"]}
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-label={`Run ${run.title.untrusted}`}
+        data-failed={failed(run)}
+        initial={slide}
+        animate={{ x: 0, y: 0 }}
+        exit={{ ...away, transition: { duration: DURATION.fast, ease: EASE.out } }}
+        transition={SPRING.soft}
+      >
+        <m.div
+          className={styles["content"]}
+          initial={unseen}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: DURATION.instant } }}
+          transition={{ duration: DURATION.base, ease: EASE.out, delay: DELAY.sheetContent }}
+        >
+          <div className={styles["head"]}>
+            <h2 className={styles["title"]}>
+              <Untrusted text={run.title} />
+            </h2>
+            <Button kind="quiet" onClick={onClose}>
+              Close
+            </Button>
+          </div>
+          <RunDetail run={run} calendar={calendar} />
+        </m.div>
+      </m.aside>
+    </>,
     document.body,
   );
 }

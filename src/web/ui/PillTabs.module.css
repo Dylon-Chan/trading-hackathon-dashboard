@@ -8,6 +8,11 @@
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-inset);
   scrollbar-width: none;
+  user-select: none;
+}
+
+.track[data-dragging='true'] {
+  cursor: grabbing;
 }
 
 .track::-webkit-scrollbar {
@@ -15,26 +20,20 @@
 }
 
 .indicator {
-  position: absolute;
-  top: var(--s-1);
-  bottom: var(--s-1);
-  left: 0;
-  width: 0;
+  z-index: 0;
   background: var(--ink);
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-raised);
   pointer-events: none;
 }
 
-.indicator[data-animate] {
-  transition:
-    transform var(--m-slide) var(--m-ease),
-    width var(--m-slide) var(--m-ease);
+.label {
+  position: relative;
+  z-index: 1;
 }
 
 .tab {
   position: relative;
-  z-index: 1;
   flex: none;
   height: 32px;
   padding: 0 14px;
@@ -45,17 +44,27 @@
   background: none;
   border: 0;
   border-radius: var(--r-pill);
-  transition: color var(--m-in) var(--m-ease);
+  transition: color var(--m-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
-  .tab:not([aria-pressed='true']):not(:disabled):hover {
+  .tab:not([data-lit='true']):not(:disabled):hover {
     color: var(--ink);
   }
 }
 
-.tab[aria-pressed='true'] {
+.tab[data-lit='true'] {
   color: var(--bg);
+}
+
+/* The selected pill is the handle: a touch on it drags the indicator, a touch elsewhere still scrolls the bar. */
+.tab[aria-pressed='true'] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.track[data-dragging='true'] .tab {
+  cursor: grabbing;
 }
 
 .tab:disabled {
@@ -67,6 +76,6 @@
   outline-offset: -2px;
 }
 
-.tab[aria-pressed='true']:focus-visible {
+.tab[data-lit='true']:focus-visible {
   outline-color: var(--bg);
 }

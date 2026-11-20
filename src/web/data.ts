@@ -75,12 +75,18 @@ function browserNow(): Instant {
   return (Date.now() + clockOffsetMilliseconds) as Instant;
 }
 
+/** One second, so the countdowns tick. `useNow` floors to its own step, so a slower reader does not render each tick. */
+const CLOCK_TICK_MILLISECONDS = 1_000;
+
 const clockStore = createStore<Instant>(browserNow(), () => {
-  const timer = window.setInterval(() => {
-    clockStore.set(browserNow());
-  }, 5_000);
+  const tick = (): void => {
+    if (document.visibilityState === "visible") clockStore.set(browserNow());
+  };
+  const timer = window.setInterval(tick, CLOCK_TICK_MILLISECONDS);
+  document.addEventListener("visibilitychange", tick);
   return () => {
     window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", tick);
   };
 });
 
@@ -248,4 +254,11 @@ export function useDecisionFilter(): readonly [DecisionFilter | null, (patch: Pa
     });
   }, []);
   return [filter, update];
+}
+
+/** What a figure needs to tell a poll from a mount or a day switch: the document it came from and the day it describes. */
+export function useFeed(): { readonly epoch: number; readonly scope: string } {
+  const { data } = useDashboard();
+  const [date] = useSelectedDate();
+  return { epoch: data?.generatedAt ?? 0, scope: date ?? "" };
 }

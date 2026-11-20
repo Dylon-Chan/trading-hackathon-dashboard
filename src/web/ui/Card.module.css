@@ -1,27 +1,44 @@
+/* The grid item. It carries the span and the entrance, so the card's own transform stays free for its hover. */
+.cell {
+  display: flex;
+  min-width: 0;
+}
+
 .card {
   position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--s-4);
   min-width: 0;
   padding: var(--s-5);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--elev-1);
   transition:
-    transform var(--m-in) var(--m-ease),
-    border-color var(--m-in) var(--m-ease),
-    box-shadow var(--m-in) var(--m-ease);
+    transform var(--m-fast) var(--ease-out),
+    border-color var(--m-fast) var(--ease-out),
+    box-shadow var(--m-fast) var(--ease-out);
+}
+
+.hero {
+  background: linear-gradient(to bottom, var(--surface-lit), var(--surface));
+  box-shadow: var(--elev-2);
 }
 
 @media (hover: hover) {
   .linked:hover {
     transform: translateY(-2px);
     border-color: var(--line-strong);
-    box-shadow: var(--shadow-card-hover);
-    transition-duration: var(--m-out), var(--m-in), var(--m-out);
+    box-shadow: var(--elev-2);
+    transition-duration: var(--m-base), var(--m-fast), var(--m-base);
   }
+}
+
+.linked:active {
+  transform: translateY(-1px) scale(0.995);
+  transition-duration: var(--m-instant);
 }
 
 .stretch {
@@ -64,9 +81,12 @@
 }
 
 .empty {
-  display: grid;
+  display: flex;
   flex: 1;
-  place-items: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
   min-height: 96px;
   color: var(--muted);
   text-align: center;
@@ -99,11 +119,29 @@
   gap: var(--s-3);
 }
 
+/* A band 20 percent lighter than the block crosses it, once every 1.4s. */
 .skeleton > span {
+  position: relative;
   display: block;
   height: 16px;
+  overflow: hidden;
   border-radius: var(--r-pill);
   background: var(--surface-2);
+}
+
+.skeleton > span::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+  transform: translateX(-100%);
+  animation: shimmer var(--loop-shimmer) linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 .skeleton > span:nth-child(2) {

@@ -5,6 +5,47 @@
   min-width: 0;
 }
 
+.lampDisc {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+/* One ring per beat, then nothing. It starts invisible, so a reader who asked for less motion never sees it. */
+.pulse {
+  position: absolute;
+  inset: 0;
+  background: var(--idle);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: lamp-ring var(--m-draw) var(--ease-out) 1;
+}
+
+.pulse[data-tone='ok'] {
+  background: var(--gain);
+}
+
+.pulse[data-tone='watch'] {
+  background: var(--warn);
+}
+
+.pulse[data-tone='tripped'] {
+  background: var(--loss);
+}
+
+@keyframes lamp-ring {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
 .disc {
   flex: none;
   width: 12px;
@@ -96,6 +137,7 @@
 }
 
 .segment {
+  position: relative;
   flex: 1;
   height: 6px;
   background: var(--surface-2);
@@ -103,9 +145,11 @@
   box-shadow: var(--shadow-inset);
 }
 
-.segment[data-filled='true'] {
+.segmentFill {
+  position: absolute;
+  inset: 0;
   background: var(--ink);
-  box-shadow: none;
+  border-radius: 2px;
 }
 
 .button {
@@ -117,9 +161,9 @@
   border: 1px solid transparent;
   border-radius: var(--r-pill);
   transition:
-    transform var(--m-in) var(--m-ease),
-    background-color var(--m-in) var(--m-ease),
-    border-color var(--m-in) var(--m-ease);
+    transform var(--m-fast) var(--ease-out),
+    background-color var(--m-fast) var(--ease-out),
+    border-color var(--m-fast) var(--ease-out);
 }
 
 .solid {
@@ -150,7 +194,7 @@
 
 .button:active {
   transform: translateY(1px) scale(0.985);
-  transition-duration: var(--m-press);
+  transition-duration: var(--m-instant);
 }
 
 .switch {
@@ -170,7 +214,7 @@
   background: var(--surface-2);
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-inset);
-  transition: background-color var(--m-in) var(--m-ease);
+  transition: background-color var(--m-fast) var(--ease-out);
 }
 
 .switchKnob {
@@ -182,7 +226,7 @@
   background: var(--surface);
   border-radius: 50%;
   box-shadow: var(--shadow-raised);
-  transition: transform var(--m-in) var(--m-ease);
+  transition: transform var(--m-fast) var(--ease-out);
 }
 
 .switchInput {

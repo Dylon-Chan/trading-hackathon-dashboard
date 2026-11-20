@@ -63,6 +63,14 @@ summary {
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+  animation: focus-in var(--m-fast) var(--ease-out) 1;
+}
+
+/* The ring settles in from 6px out. */
+@keyframes focus-in {
+  from {
+    outline-offset: 6px;
+  }
 }
 
 :focus:not(:focus-visible) {
@@ -92,17 +100,11 @@ summary {
   border: 0;
 }
 
+/* The theme change is the only view transition. */
 ::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-old(page),
-::view-transition-new(page) {
-  animation-duration: var(--m-out);
-  animation-timing-function: var(--m-ease);
-}
-
-::view-transition-group(page),
-::view-transition-group(rail) {
-  animation: none;
+::view-transition-new(root) {
+  animation-duration: var(--m-base);
+  animation-timing-function: var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,9 +117,15 @@ summary {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* A hidden tab runs no loop. motion.ts sets the attribute. */
+html[data-hidden] *,
+html[data-hidden] *::before,
+html[data-hidden] *::after {
+  animation-play-state: paused !important;
 }

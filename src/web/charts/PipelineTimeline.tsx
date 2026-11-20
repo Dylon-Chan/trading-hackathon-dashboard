@@ -4,7 +4,10 @@ import { assertNever } from "../../contract/assert";
 import type { Instant, TradingCalendar } from "../../contract/time";
 import type { Run, RunId, RunKind } from "../../contract/vocabulary";
 import { formatClock, formatSeconds } from "../format";
+import { STAGGER, DURATION, useArrivals } from "../motion";
+import { Presence } from "../ui/Motion";
 import { Untrusted } from "../ui/Text";
+import { Mark } from "./Mark";
 import styles from "./Chart.module.css";
 import { TipHead, TipRow, Tooltip } from "./Tooltip";
 import timeline from "./Timeline.module.css";
@@ -90,8 +93,14 @@ const AXIS_HEIGHT = 28;
 const MIN_MARK = 3;
 const HIT_RADIUS = 14;
 
-function minuteOf(at: Instant, calendar: TradingCalendar): number {
+export function minuteOf(at: Instant, calendar: TradingCalendar): number {
   return minutesOfDay(at, calendar) + (at % 60_000) / 60_000;
+}
+
+export function timelineDomain(runs: readonly Run[], calendar: TradingCalendar): { readonly first: number; readonly last: number } {
+  const starts = runs.map((run) => minuteOf(run.startedAt, calendar));
+  const ends = runs.map((run) => minuteOf(run.endedAt ?? run.startedAt, calendar));
+  return { first: Math.min(9 * 60, Math.floor(Math.min(...starts) / 60) * 60), last: Math.max(16 * 60 + 30, Math.ceil(Math.max(...ends) / 60) * 60) };
 }
 
 export function PipelineTimeline(props: {
@@ -104,14 +113,12 @@ export function PipelineTimeline(props: {
   const [frame, width] = useElementWidth();
   const [hover, setHover] = useState<RunId | null>(null);
   const [cursor, setCursor] = useState<{ readonly lane: LaneId; readonly index: number } | null>(null);
+  const arrivals = useArrivals(runs.map((run) => run.id), runs[0]?.date ?? "");
 
   const height = LANES.length * LANE_HEIGHT + AXIS_HEIGHT;
   if (width === 0 || runs.length === 0) return <div ref={frame} className={styles["frame"]} style={{ height }} />;
 
-  const starts = runs.map((run) => minuteOf(run.startedAt, calendar));
-  const ends = runs.map((run) => (run.endedAt === null ? minuteOf(run.startedAt, calendar) : minuteOf(run.endedAt, calendar)));
-  const first = Math.min(9 * 60, Math.floor(Math.min(...starts) / 60) * 60);
-  const last = Math.max(16 * 60 + 30, Math.ceil(Math.max(...ends) / 60) * 60);
+  const { first, last } = timelineDomain(runs, calendar);
   const labelWidth = width < 480 ? NARROW_LABEL_WIDTH : LABEL_WIDTH;
   const plotWidth = Math.max(40, width - labelWidth - 8);
   const x = scaleLinear().domain([first, last]).range([0, plotWidth]);
@@ -192,7 +199,16 @@ export function PipelineTimeline(props: {
                   const emphasised = run.id === selected || run.id === shownId;
                   return (
                     <g key={run.id}>
-                      <rect className={`${timeline["mark"] ?? ""} ${mark ?? ""}`} x={left} y={(LANE_HEIGHT - MARK_HEIGHT) / 2} width={markWidth} height={MARK_HEIGHT} rx={2} />
+                      <Mark
+                        x={left}
+                        y={(LANE_HEIGHT - MARK_HEIGHT) / 2}
+                        width={markWidth}
+                        height={MARK_HEIGHT}
+                        tone={mark ?? ""}
+                        fadeDelay={(left / plotWidth) * (STAGGER.timeline - DURATION.base)}
+                        arrived={arrivals.has(run.id)}
+                        running={run.outcome.kind === "running"}
+                      />
                       {emphasised ? <rect className={timeline["ring"]} x={left - 3} y={(LANE_HEIGHT - MARK_HEIGHT) / 2 - 3} width={markWidth + 6} height={MARK_HEIGHT + 6} rx={4} /> : null}
                     </g>
                   );
@@ -224,8 +240,9 @@ export function PipelineTimeline(props: {
           ))}
         </g>
       </svg>
+      <Presence>
       {shown === null || shown === undefined || anchor === null ? null : (
-        <Tooltip x={anchor.x} y={anchor.y + LANE_HEIGHT + 4} width={width}>
+        <Tooltip key="tip" x={anchor.x} y={anchor.y + LANE_HEIGHT + 4} width={width}>
           <TipHead>
             {formatClock(shown.startedAt, calendar.timezone, true)} ET
           </TipHead>
@@ -238,6 +255,7 @@ export function PipelineTimeline(props: {
           <TipRow name="Credits">{shown.credits.toFixed(1)}</TipRow>
         </Tooltip>
       )}
+      </Presence>
     </div>
   );
 }

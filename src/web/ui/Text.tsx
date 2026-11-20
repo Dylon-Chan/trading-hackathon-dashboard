@@ -4,6 +4,7 @@ import type { UntrustedJson, UntrustedText } from "../../contract/vocabulary";
 import { useNow } from "../data";
 import { ageParts, formatClock, formatDay, formatSigned, type SignedFormat } from "../format";
 import { cx } from "./cx";
+import { Num, type Flash } from "./Motion";
 import styles from "./Text.module.css";
 
 /** The only component that unwraps `UntrustedText`. Emits a text node. Never a link, never HTML. */
@@ -31,6 +32,17 @@ export function Signed({ value, format }: { readonly value: number | null; reado
   return <span className={cx("num", direction === 1 && styles["gain"], direction === -1 && styles["loss"])}>{text}</span>;
 }
 
+/** A signed figure that counts to its value. Its colour follows the sign it ends on. */
+export function SignedNum({ value, format, flash }: { readonly value: number | null; readonly format: SignedFormat; readonly flash?: Flash | undefined }): ReactNode {
+  if (value === null) return <span className={styles["none"]}>{"—"}</span>;
+  const { direction } = formatSigned(value, format);
+  return (
+    <span className={cx(direction === 1 && styles["gain"], direction === -1 && styles["loss"])}>
+      <Num value={value} format={(latest) => formatSigned(latest, format).text} flash={flash} />
+    </span>
+  );
+}
+
 export function Stat({ label, children, size = "stat" }: { readonly label: string; readonly children: ReactNode; readonly size?: "stat" | "hero" }): ReactNode {
   return (
     <div className={styles["stat"]}>
@@ -49,14 +61,16 @@ export function Clock({ at, calendar, withDate = false, seconds = false }: { rea
   );
 }
 
-export function Age({ since }: { readonly since: Instant | null }): ReactNode {
+/** `reserve` holds the width of the longest age, "10 min ago", so a refresh does not move what sits beside it. */
+export function Age({ since, reserve = false }: { readonly since: Instant | null; readonly reserve?: boolean }): ReactNode {
   const now = useNow(15);
-  if (since === null) return <span>never</span>;
+  const className = cx(styles["age"], reserve && styles["ageReserved"]);
+  if (since === null) return <span className={className}>never</span>;
   const { value, unit } = ageParts(Math.max(0, (now - since) / 1000));
   return value === null ? (
-    <span className={styles["age"]}>just now</span>
+    <span className={className}>just now</span>
   ) : (
-    <span className={styles["age"]}>
+    <span className={className}>
       <span className="num">{value}</span> {unit} ago
     </span>
   );

@@ -8,11 +8,29 @@
   --wash: #f5f3f0;
   --ink: #333231;
   --muted: #625f5b;
-  --rail-icon: #adaba9;
   --idle: #8a8782;
+
+  /* The rail is ink in light mode and one step lighter than the ground in dark mode. */
+  --rail: var(--ink);
+  --rail-icon: #adaba9;
+  --rail-icon-hover: var(--bg);
+  --rail-disc: var(--bg);
+  --rail-disc-ink: var(--ink);
 
   --line: rgb(51 50 49 / 0.1);
   --line-strong: rgb(51 50 49 / 0.18);
+  /* A card's own edge. Dark mode draws it lighter, since a shadow cannot lift a card off a dark ground. */
+  --edge: var(--line);
+  /* Ink at a level that dims the page behind a sheet. */
+  --scrim: color-mix(in srgb, var(--ink) 30%, transparent);
+  /* A translucent ground for the sticky header, so the page reads through it. */
+  --ground-glass: color-mix(in srgb, var(--bg) 78%, transparent);
+  /* The top of the lead card: the surface, 3 percent lighter. */
+  --surface-lit: color-mix(in srgb, var(--surface), white 3%);
+  /* The wash a row carries when it arrives live. Neutral, because gain and loss colours are for gain and loss. */
+  --arrive: color-mix(in srgb, var(--ink) 9%, transparent);
+  /* The band of the skeleton shimmer: 20 percent lighter than the block it crosses. */
+  --shimmer: color-mix(in srgb, var(--surface-2), white 20%);
 
   --gain: #2f7d4f;
   --loss: #c2410c;
@@ -36,14 +54,14 @@
   --s-7: 48px;
   --s-8: 64px;
 
-  --shadow-card:
-    0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(51 50 49 / 0.06), 0 12px 32px -12px rgb(51 50 49 / 0.14);
-  --shadow-card-hover:
-    0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 4px rgb(51 50 49 / 0.06), 0 18px 36px -12px rgb(51 50 49 / 0.18);
+  /* Three elevations, each an ambient shadow, a key shadow and a 1px highlight on the top edge.
+     1 for cards, 2 for the hero and a hovered link, 3 for the sheet, tooltips and menus. */
+  --elev-1: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(51 50 49 / 0.06), 0 12px 32px -12px rgb(51 50 49 / 0.14);
+  --elev-2: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 4px rgb(51 50 49 / 0.06), 0 18px 36px -12px rgb(51 50 49 / 0.18);
+  --elev-3: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 4px 8px rgb(51 50 49 / 0.08), 0 24px 48px -12px rgb(51 50 49 / 0.28);
   --shadow-inset: inset 0 1px 2px rgb(51 50 49 / 0.14), inset 0 -1px 0 rgb(255 255 255 / 0.7);
   --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 3px rgb(51 50 49 / 0.16);
   --shadow-rail: 0 8px 24px -8px rgb(51 50 49 / 0.45), 0 1px 0 rgb(255 255 255 / 0.12) inset;
-  --shadow-pop: 0 8px 24px -8px rgb(51 50 49 / 0.28), 0 1px 2px rgb(51 50 49 / 0.12);
 
   --font-text: 'Urbanist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -56,11 +74,20 @@
   --t-cell: 14px;
   --t-label: 13px;
 
-  --m-in: 140ms;
-  --m-out: 200ms;
-  --m-press: 90ms;
-  --m-slide: 240ms;
-  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The same figures as src/web/motion.ts. test/web/motion.test.ts fails when they drift. */
+  --m-instant: 90ms;
+  --m-quick: 120ms;
+  --m-fast: 140ms;
+  --m-base: 220ms;
+  --m-slow: 420ms;
+  --m-draw: 900ms;
+  /* The arrival wash and the loops run in CSS alone, so TypeScript never needs these. */
+  --m-wash: 1200ms;
+  --loop-now: 2400ms;
+  --loop-breathe: 1600ms;
+  --loop-shimmer: 1400ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --rail-w: 56px;
   --rail-inset: 16px;
@@ -74,5 +101,83 @@
   :root {
     --gutter: 16px;
     --grid-gap: 12px;
+  }
+}
+
+/* The dark set is written twice because CSS cannot share one block between a media query and an attribute.
+   test/web/tokens.test.ts fails when the two differ. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #161514;
+  --surface: #1f1e1c;
+  --surface-2: #2a2826;
+  --wash: #272523;
+  --ink: #efece8;
+  --muted: #a8a39c;
+  --idle: #8d8982;
+
+  --rail: #262422;
+  --rail-icon: #9b9791;
+  --rail-icon-hover: var(--ink);
+  --rail-disc: var(--ink);
+  --rail-disc-ink: var(--bg);
+
+  --line: rgb(239 236 232 / 0.12);
+  --line-strong: rgb(239 236 232 / 0.2);
+  --edge: rgb(239 236 232 / 0.16);
+
+  --gain: #35aa76;
+  --loss: #e56636;
+  --series: #5497d9;
+  --warn: #bb881a;
+  --gain-soft: #1f3a2d;
+  --loss-soft: #3b261b;
+  --warn-soft: #473716;
+
+  --elev-1: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --elev-2: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 36px -12px rgb(0 0 0 / 0.7);
+  --elev-3: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 4px 8px rgb(0 0 0 / 0.5), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+  --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.5), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.1) inset, 0 1px 3px rgb(0 0 0 / 0.5);
+  --shadow-rail: 0 8px 24px -8px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.06) inset;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --bg: #161514;
+    --surface: #1f1e1c;
+    --surface-2: #2a2826;
+    --wash: #272523;
+    --ink: #efece8;
+    --muted: #a8a39c;
+    --idle: #8d8982;
+
+    --rail: #262422;
+    --rail-icon: #9b9791;
+    --rail-icon-hover: var(--ink);
+    --rail-disc: var(--ink);
+    --rail-disc-ink: var(--bg);
+
+    --line: rgb(239 236 232 / 0.12);
+    --line-strong: rgb(239 236 232 / 0.2);
+    --edge: rgb(239 236 232 / 0.16);
+
+    --gain: #35aa76;
+    --loss: #e56636;
+    --series: #5497d9;
+    --warn: #bb881a;
+    --gain-soft: #1f3a2d;
+    --loss-soft: #3b261b;
+    --warn-soft: #473716;
+
+    --elev-1: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+    --elev-2: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 36px -12px rgb(0 0 0 / 0.7);
+    --elev-3: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 4px 8px rgb(0 0 0 / 0.5), 0 24px 48px -12px rgb(0 0 0 / 0.8);
+    --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.5), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+    --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.1) inset, 0 1px 3px rgb(0 0 0 / 0.5);
+    --shadow-rail: 0 8px 24px -8px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.06) inset;
   }
 }

@@ -1,8 +1,10 @@
 import { scaleLinear } from "d3-scale";
 import { line } from "d3-shape";
+import { m } from "motion/react";
 import type { ReactNode } from "react";
 import type { LegState } from "../../contract/dashboard";
 import { formatSigned, MINUS } from "../format";
+import { DURATION, SPRING, STAGGER, useAppended, useDraw, useStart } from "../motion";
 import styles from "./Chart.module.css";
 import { useElementWidth } from "./useElementWidth";
 
@@ -11,11 +13,15 @@ const MARGIN = { top: 12, right: 12, bottom: 22, left: 12 } as const;
 /** The x axis runs to the sample the leg's rule needs, so the empty room on the right is the distance still to go. */
 export function CumulativeRChart({ leg, height = 132 }: { readonly leg: LegState; readonly height?: number }): ReactNode {
   const [frame, width] = useElementWidth();
+  const points = [{ n: 0, r: 0 }, ...leg.curve.map((point, index) => ({ n: index + 1, r: point.cumulativeR }))];
+  const { token, kept } = useAppended(leg.curve, (a, b) => a.tradeId === b.tradeId);
+  const offset = useDraw(token, 1 - (kept + 1) / points.length);
+  const pop = useStart({ scale: 0 });
+  const fade = useStart({ opacity: 0 });
   if (width === 0) return <div ref={frame} className={styles["frame"]} style={{ height }} />;
 
   const threshold = leg.reachable.cumulativeRAtOrBelow;
   const sample = leg.reachable.minTrades;
-  const points = [{ n: 0, r: 0 }, ...leg.curve.map((point, index) => ({ n: index + 1, r: point.cumulativeR }))];
   const plotWidth = width - MARGIN.left - MARGIN.right;
   const plotHeight = height - MARGIN.top - MARGIN.bottom;
   const values = points.map((point) => point.r);
@@ -43,14 +49,27 @@ export function CumulativeRChart({ leg, height = 132 }: { readonly leg: LegState
             </text>
           ) : (
             <g>
-              <path className={styles["line"]} d={path} />
-              {points.slice(1).map((point) => (
-                <circle key={point.n} className={styles["dot"]} cx={x(point.n)} cy={y(point.r)} r={4} />
+              <m.path className={styles["line"]} d={path} pathLength={1} strokeDasharray="1 2" style={{ strokeDashoffset: offset }} />
+              {points.slice(1).map((point, index) => (
+                <m.circle
+                  key={point.n}
+                  className={styles["dot"]}
+                  cx={x(point.n)}
+                  cy={y(point.r)}
+                  r={4}
+                  initial={pop}
+                  animate={{ scale: 1 }}
+                  transition={{ ...SPRING.snappy, delay: DURATION.draw + index * STAGGER.item }}
+                />
               ))}
               {last === undefined ? null : (
-                <text className={styles["labelText"]} x={x(last.n)} y={y(last.r) - 12} textAnchor={last.n >= sample ? "end" : "middle"}>
+                <m.text
+                  initial={fade}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: DURATION.base, delay: DURATION.draw }}
+                  className={styles["labelText"]} x={x(last.n)} y={y(last.r) - 12} textAnchor={last.n >= sample ? "end" : "middle"}>
                   {formatSigned(last.r, "r").text}
-                </text>
+                </m.text>
               )}
             </g>
           )}
